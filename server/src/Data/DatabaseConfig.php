@@ -21,11 +21,13 @@ use TamOs\Config\Config;
  * statement failing — an unknown variable on an unsupported server included — fails the connect,
  * so the application never runs under transaction semantics it was not tested with. A per-
  * transaction SET TRANSACTION (Database::transaction / snapshot) still overrides the default.
+ * The init command also sets the session wait_timeout to 120 s, so an idle gap
+ * (a migration step, a backup or restore pause) is not cut by a short server default (the host's is 20 s).
  */
 final class DatabaseConfig
 {
     public const CONNECT_TIMEOUT_SECONDS = 5;
-    public const INIT_COMMAND = "SET time_zone='+00:00', sql_mode='STRICT_ALL_TABLES,ONLY_FULL_GROUP_BY,NO_ENGINE_SUBSTITUTION,ERROR_FOR_DIVISION_BY_ZERO', innodb_snapshot_isolation=OFF";
+    public const INIT_COMMAND = "SET time_zone='+00:00', sql_mode='STRICT_ALL_TABLES,ONLY_FULL_GROUP_BY,NO_ENGINE_SUBSTITUTION,ERROR_FOR_DIVISION_BY_ZERO', wait_timeout=120, innodb_snapshot_isolation=OFF";
     public const ISOLATION_SQL = 'SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ';
     private const KEYS = ['host', 'port', 'name', 'user', 'pass'];
 

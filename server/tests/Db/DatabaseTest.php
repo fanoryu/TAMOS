@@ -48,6 +48,11 @@ return [
             assertSame(array_fill(0, count($isolation), 'REPEATABLE-READ'), $isolation, 'session isolation');
         }
     },
+    'session: every fresh connection sets wait_timeout to 120 s, whatever the server default (Hostinger: 20 s)' => static function () use ($second): void {
+        foreach ([testDatabase(), $second(), $second()] as $db) {
+            assertSame(120, (int) $db->select('SELECT @@SESSION.wait_timeout AS s')[0]['s'], 'session wait_timeout');
+        }
+    },
     'statements are natively prepared and bound' => static function (): void {
         $db = testDatabase();
         $count = static fn (): int => (int) $db->select("SELECT VARIABLE_VALUE AS v FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME = 'COM_STMT_PREPARE'")[0]['v'];
