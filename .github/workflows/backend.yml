@@ -9,8 +9,8 @@ name: Backend
 # It is the authoritative database integration environment; it never reaches Hostinger.
 # GO-1 (2026-11-27): it runs twice — MariaDB 10.11.19 (the control, check name `backend-db`) and
 # MariaDB 11.8.9 (the production target, with the Hostinger defaults observed in H-1:
-# innodb_snapshot_isolation=ON, global isolation READ-COMMITTED), each in its own throw-away
-# container.
+# innodb_snapshot_isolation=ON, global isolation READ-COMMITTED; D-1 2026-11-30: wait_timeout=20),
+# each in its own throw-away container.
 on:
   push:
     branches: [main]
@@ -82,14 +82,17 @@ jobs:
             version: 10.11.19
             global_isolation: REPEATABLE-READ
             global_snapshot: 'OFF'
+            global_wait_timeout: '28800'
           # 11.8 production target: digest resolved from registry-1.docker.io on 2026-11-27
           # (library/mariadb:11.8.9 index). Its default innodb_snapshot_isolation is ON, as on
-          # Hostinger; the global isolation is set to READ-COMMITTED below to match H-1.
+          # Hostinger; the global isolation is set to READ-COMMITTED and the global wait_timeout
+          # to 20 s below, to match H-1 and the D-1 host observation.
           - check: backend-db (MariaDB 11.8.9)
             image: mariadb:11.8.9@sha256:e1d5495f445654134f226f55a41ce0da227116f6f27f283101f405c794d841fc
             version: 11.8.9
             global_isolation: READ-COMMITTED
             global_snapshot: 'ON'
+            global_wait_timeout: '20'
     services:
       mariadb:
         image: ${{ matrix.image }}
@@ -158,22 +161,27 @@ jobs:
           EXPECT_VERSION: ${{ matrix.version }}
           EXPECT_ISOLATION: ${{ matrix.global_isolation }}
           EXPECT_SNAPSHOT: ${{ matrix.global_snapshot }}
+          EXPECT_WAIT: ${{ matrix.global_wait_timeout }}
         run: |
           set -euo pipefail
           root_sql() { docker exec -i "$SERVICE_ID" sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot --batch --skip-column-names'; }
           if [ "$EXPECT_ISOLATION" = "READ-COMMITTED" ]; then
             echo "SET GLOBAL TRANSACTION ISOLATION LEVEL READ COMMITTED;" | root_sql
           fi
+          if [ "$EXPECT_WAIT" = "20" ]; then
+            echo "SET GLOBAL wait_timeout = 20;" | root_sql
+          fi
           got=$(root_sql <<'SQL'
           SELECT CONCAT_WS('|', VERSION(),
             (SELECT GROUP_CONCAT(DISTINCT VARIABLE_VALUE) FROM information_schema.GLOBAL_VARIABLES WHERE VARIABLE_NAME IN ('TX_ISOLATION', 'TRANSACTION_ISOLATION')),
-            (SELECT VARIABLE_VALUE FROM information_schema.GLOBAL_VARIABLES WHERE VARIABLE_NAME = 'INNODB_SNAPSHOT_ISOLATION'));
+            (SELECT VARIABLE_VALUE FROM information_schema.GLOBAL_VARIABLES WHERE VARIABLE_NAME = 'INNODB_SNAPSHOT_ISOLATION'),
+            (SELECT VARIABLE_VALUE FROM information_schema.GLOBAL_VARIABLES WHERE VARIABLE_NAME = 'WAIT_TIMEOUT'));
           SQL
           )
           echo "server globals: $got"
           case "$got" in
-            "$EXPECT_VERSION"-MariaDB*"|$EXPECT_ISOLATION|$EXPECT_SNAPSHOT") ;;
-            *) echo "::error::Expected $EXPECT_VERSION|$EXPECT_ISOLATION|$EXPECT_SNAPSHOT, got [$got]. Not running the suite."; exit 1 ;;
+            "$EXPECT_VERSION"-MariaDB*"|$EXPECT_ISOLATION|$EXPECT_SNAPSHOT|$EXPECT_WAIT") ;;
+            *) echo "::error::Expected $EXPECT_VERSION|$EXPECT_ISOLATION|$EXPECT_SNAPSHOT|$EXPECT_WAIT, got [$got]. Not running the suite."; exit 1 ;;
           esac
 
       # The application's own DatabaseConfig::connect() — the production code path, under the CI
@@ -189,13 +197,13 @@ jobs:
               'name' => getenv('TAMOS_TEST_DB_NAME'), 'user' => getenv('TAMOS_TEST_DB_USER'), 'pass' => getenv('TAMOS_TEST_DB_PASS')]);
           for ($i = 1; $i <= 2; $i++) {
               $s = $cfg->connect()->prepare("SELECT CURRENT_USER() AS account, VARIABLE_NAME AS name, VARIABLE_VALUE AS value FROM information_schema.SESSION_VARIABLES
-                  WHERE VARIABLE_NAME IN ('TX_ISOLATION', 'TRANSACTION_ISOLATION', 'INNODB_SNAPSHOT_ISOLATION', 'TIME_ZONE') ORDER BY VARIABLE_NAME");
+                  WHERE VARIABLE_NAME IN ('TX_ISOLATION', 'TRANSACTION_ISOLATION', 'INNODB_SNAPSHOT_ISOLATION', 'TIME_ZONE', 'WAIT_TIMEOUT') ORDER BY VARIABLE_NAME");
               $s->execute();
               $rows = $s->fetchAll();
               $session = array_column($rows, 'value', 'name');
               echo "fresh connection $i (", $rows[0]['account'] ?? '?', "): ", json_encode($session), "\n";
               $isolation = array_unique(array_values(array_intersect_key($session, ['TX_ISOLATION' => 1, 'TRANSACTION_ISOLATION' => 1])));
-              if ($isolation !== ['REPEATABLE-READ'] || ($session['INNODB_SNAPSHOT_ISOLATION'] ?? null) !== 'OFF' || ($session['TIME_ZONE'] ?? null) !== '+00:00') {
+              if ($isolation !== ['REPEATABLE-READ'] || ($session['INNODB_SNAPSHOT_ISOLATION'] ?? null) !== 'OFF' || ($session['TIME_ZONE'] ?? null) !== '+00:00' || ($session['WAIT_TIMEOUT'] ?? null) !== '120') {
                   fwrite(STDERR, "::error::session settings are not pinned\n");
                   exit(1);
               }

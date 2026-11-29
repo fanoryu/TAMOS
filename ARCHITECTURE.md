@@ -849,7 +849,7 @@ migration or database-backed route: `/api/health` never touches it, and `/api/re
 
 | Class | Role |
 |---|---|
-| `DatabaseConfig` | Validates the optional `db` config section (`host`, `port`, `name`, `user`, `pass`) only when the database is first used, and is the only code that opens a PDO connection. The password is `#[\SensitiveParameter]` and masked in debug output |
+| `DatabaseConfig` | Validates the optional `db` config section (`host`, `port`, `name`, `user`, `pass`) only when the database is first used, and is the only code that opens a PDO connection. The password is `#[\SensitiveParameter]` and masked in debug output. Every new connection's init command pins UTC, the strict `sql_mode`, `wait_timeout=120` (the host's default is 20 s) and `innodb_snapshot_isolation=OFF`, then REPEATABLE READ; all session-scoped, never global |
 | `Database` | One lazy, non-persistent connection per request. Only prepared `select()` / `execute()` with positional int / string / bool / null parameters, and `transaction()` — nested calls refused, any throwable rolls back and is rethrown, no retry |
 | `DatabaseError` | Message-free classification: `unavailable` (connect failure, lost connection, no config) and `transient` (deadlock 1213, lock-wait 1205) answer 503; `failure` answers 500. Only SQLSTATE and driver code are kept, and they reach the log, never a client |
 

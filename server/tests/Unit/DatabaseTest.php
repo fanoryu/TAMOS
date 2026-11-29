@@ -99,6 +99,8 @@ return [
     'every connection pins snapshot isolation OFF and REPEATABLE READ as session-scoped statements' => static function (): void {
         assertTrue(str_ends_with(DatabaseConfig::INIT_COMMAND, ', innodb_snapshot_isolation=OFF'), 'init command');
         assertTrue(!str_contains(strtoupper(DatabaseConfig::INIT_COMMAND), 'GLOBAL'), 'no global setting');
+        assertTrue(str_contains(DatabaseConfig::INIT_COMMAND, ', wait_timeout=120, '), 'session wait_timeout in the init command');
+        assertTrue(str_starts_with(DatabaseConfig::INIT_COMMAND, "SET time_zone='+00:00', sql_mode='STRICT_ALL_TABLES,ONLY_FULL_GROUP_BY,NO_ENGINE_SUBSTITUTION,ERROR_FOR_DIVISION_BY_ZERO', "), 'time zone and sql_mode unchanged');
         assertSame('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ', DatabaseConfig::ISOLATION_SQL);
     },
     'lost connections are unavailable; everything else is failure' => static function () use ($pdoError): void {
