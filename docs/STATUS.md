@@ -81,6 +81,12 @@ the matching expense transaction. The backend is AWP-01 (PR #94, merge commit f1
 AWP-01 in PR #94: a read-only role Home page in SESSION built from existing reads, and unified money and status
 presentation in the SESSION payroll, overtime and ledger views. All of it is merged source in the v3.0.0
 candidate: not deployed and not released.
+After that snapshot, CR-01, PAY-DRIFT-1, ARCH-OT-1, AWP-05 and the MariaDB 11.8 / session wait-timeout fixes merged
+(PRs #100–#112). The v3.0.0 final candidate (3 December 2026, release integration branch `release/3.0.0`, not yet
+merged) adds the UX-OPS-1 CEO batch operations (Monthly Overtime Worksheet, bulk payroll, Payment Execution Center),
+the searchable employee list, compact UI, sidebar icons, motion polish and the corrections F-01, F-03 and F-04; database
+schema head 42. Its installation archive `TAM-OS-NEXT-v3.0.0.zip` (SHA-256 `2cff532c…`, candidate digest `f39aaedd…`)
+is built and verified, not installed. See [RELEASE_NOTES](../RELEASE_NOTES.md) for the readiness table.
 The Distribution-1 package and backend source exist. These are source implementation statements, not
 hosting acceptance. Detailed milestone, PR and verification records remain in
 [AI_CONTEXT](../AI_CONTEXT.md), [CHANGELOG](../CHANGELOG.md), [Milestones](05-milestones/Milestones.md)
@@ -96,12 +102,13 @@ has migrated; Phase 1 has no category-level reporting (PD-4). Phase 2 has no rec
 Finance/HR roles or maker-checker (the CEO-only control of PD-1 is a deferred production risk) and no
 category-level reporting. Refer to
 [release scope](../RELEASE_NOTES.md) and the [forward roadmap](01-roadmap/Milestone_Roadmap.md).
-CR-01 is decided and prepared, not merged: [ADR-017](03-adr/ADR-017-CEO-Assigned-Financial-Post-for-Reimbursements.md)
-(Accepted 2026-11-20, after this snapshot) has the CEO assign a reimbursement's Financial Post at approval.
-Migration 0042 is authored as source only; it has not been run against any database. The CR-01 implementation is
-prepared on the branch `feature/cr01-ceo-reimbursement-allocation` and is not in the snapshot above. Its PHP and
-MariaDB verification is pending in GitHub CI (it is not run locally). CR-01 has no release or deployment
-authorization, and none of this changes the gate values above.
+CR-01 ([ADR-017](03-adr/ADR-017-CEO-Assigned-Financial-Post-for-Reimbursements.md), Accepted 2026-11-20) merged in
+PR #100: the CEO assigns a reimbursement's Financial Post at approval; migration 0042 is the schema head. CR-01 has no
+release or deployment authorization, and none of this changes the gate values above.
+Overtime duplicates (F-04): the server refuses an approval only on an exact match (same employee, month, day and
+hours already Approved). Same-day records with different hours are not detected, and there is no
+acknowledge-with-reason path; operational policy is to consolidate same-employee, same-date overtime into one record
+before approval (details in [RELEASE_NOTES](../RELEASE_NOTES.md)).
 
 Hosting runtime/header/database/security evidence remains incomplete; repository checks and local
 fabricated-data tests cannot establish production readiness. The [backend runbook](BACKEND-DEPLOYMENT-RUNBOOK.md)
@@ -133,7 +140,10 @@ and live verification.
 ## Deployment gates
 
 Gate D and Gate R are HOLD; Hostinger is NO-GO (Owner decision D-2, 2026-11-09; see Status contract).
-No host access, staging deployment, production cutover or release is authorized. See
+No host access, staging deployment, production cutover or release is authorized.
+For the v3.0.0 final candidate (3 December 2026): installation package ready and verified; target-server readiness
+UNVERIFIED; Owner-led installation PENDING; E12 external security review OPEN; Phase E (production cutover) NO-GO.
+No installation or operational acceptance has taken place. See
 [DEPLOYMENT section 8](DEPLOYMENT.md) and the [backend runbook](BACKEND-DEPLOYMENT-RUNBOOK.md).
 
 Prior 2026-11-07 roadmap proposal reported D4 Windows OPEN, D5 B1 LIMITED PASS, SC4 OPEN and backend

@@ -37,6 +37,14 @@ deployment-specific configuration or secrets. A ready-to-use template for this l
 > needs the backend under `server/` and HTTPS. Its deployment — staging first, fabricated data, separately gated — and
 > its rollback follow [`BACKEND-DEPLOYMENT-RUNBOOK.md`](BACKEND-DEPLOYMENT-RUNBOOK.md). The text below describes the
 > published v2.11.0 and is kept as written.
+>
+> **v3.0.0 installation archive (3 December 2026).** For an Owner-led installation on a server the Owner controls,
+> the final archive `TAM-OS-NEXT-v3.0.0.zip` (SHA-256 `2cff532c…`) carries the web root, the private backend,
+> migrations 0001–0042, templates with placeholders only, and the installation, update, backup and recovery guide
+> [`tools/deployment/PANDUAN-INSTALASI.md`](../tools/deployment/PANDUAN-INSTALASI.md) (Bahasa Indonesia). It is staged
+> from source by `tools/deployment/stage-rc.js`. The installation has not taken place; target-server readiness is
+> unverified, E12 is OPEN and Phase E is NO-GO. Backups follow the guide's backup procedure (`BACKUP.md` in the
+> archive) and the encrypted off-host requirement of [`DATA-SAFETY.md`](DATA-SAFETY.md).
 
 The published release (v2.11.0) is a single-page, client-only application that uses **no backend, database or API**
 (`AUTH_MODE` LOCAL; the backend under `server/` is source only and not deployed — §8; AFI-5b (PR #62, merged into

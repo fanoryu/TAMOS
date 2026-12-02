@@ -106,6 +106,13 @@ which switched the source to the sign-in (SESSION) mode and removed "Acting as".
 needs production login and authenticated end-to-end tests to pass (SDR-0002 §22 items 1 and 8). Reports about
 unreleased source are welcome through the same private channel.
 
+The v3.0.0 final candidate (3 December 2026) adds an installation archive, `TAM-OS-NEXT-v3.0.0.zip`, for an Owner-led
+installation; it is not installed and target-server security is unverified (E12 external review OPEN). In SESSION mode
+the server authorizes every write; CEO batch pages call the same per-record endpoints and gain no new permission. The
+CEO break-glass password reset runs on the server as the locked bootstrap database account with column-level grants
+only (`tools/deployment/sql/05-bootstrap-recovery-grants.sql`). The archive carries placeholders, never credentials,
+tokens or keys; configuration stays outside the web root.
+
 - **There is no authentication.** The "Acting as" principal is a **local, trust-based application
   context**, not a login. It is spoofable by anyone who can open the application, and it is
   documented in-source as **not a security boundary**.

@@ -19,6 +19,59 @@ migration); `ACTIONS` **21** (20 at v2.11.0; BF-4a2 added `account.manage`).
 > released or deployed. The artifacts below predate Phase 1 and UI-INT-1, so a release needs a fresh candidate build
 > record and separate Owner authorization; every HOLD and NO-GO gate is unchanged.
 
+## Final candidate and installation package (3 December 2026)
+
+This section supersedes the figures above for the current candidate. Everything in it is source and packaging
+evidence; none of it is an installation, a deployment or an operational acceptance.
+
+| Readiness | State |
+|---|---|
+| Software (source + tests) | Independently reviewed and accepted (F-01, F-02R, F-03, F-04, HIGH-01, HIGH-02 closed) |
+| Installation package | Final archive built and verified; not yet installed anywhere |
+| Target server | **Unverified** — no host evidence exists |
+| Owner installation (WinSCP) | **Pending** |
+| E12 external security review | **OPEN** |
+| Phase E (production cutover) | **NO-GO** |
+
+**What the final candidate adds** (details in [`CHANGELOG.md`](CHANGELOG.md), *Unreleased*): the CEO batch
+operations of UX-OPS-1 — Monthly Overtime Worksheet, bulk payroll, Payment Execution Center — the searchable
+employee list, compact SESSION layout with sidebar icons, motion polish and persisted theme/sidebar preferences,
+and the release-blocker corrections F-01 (worksheet submission reservation), F-03 (batch overtime approval) and
+F-04 (server-enforced duplicate overtime protection). Since the earlier figures, Finance Phase 2, CR-01, PAY-DRIFT-1,
+ARCH-OT-1, AWP-05 and the MariaDB 11.8 fixes also merged. Database schema head **42** (migrations 0001–0042; no
+0043), 67 routes, `ACTIONS` 24, frontend package 49 files.
+
+**Overtime duplicate policy (F-04).** Overtime for the same employee and date is consolidated into **one** record
+before approval. The server refuses to approve a record (409) while another record of the same employee, month, day
+and hours is already Approved. This exact-match guard has known limits:
+
+- It compares **hours exactly**: two records for the same day with different hours (for example 3 h and 2 h) are not
+  detected and can both be approved — consolidation is the operator's responsibility.
+- A record without a day matches only other records without a day in the same month; a dated and an undated record
+  are never compared.
+- It looks only at **Approved** records: equivalent Draft, Submitted or Reviewed records can coexist until one is
+  approved; the next approval is then refused.
+- A genuine second entry with the same day and hours cannot be approved; there is no acknowledge-with-reason path in
+  v3.0.0 (that would need migration 0043, which the Owner declined). Consolidate it into one record instead.
+
+**Installation package.** `TAM-OS-NEXT-v3.0.0.zip` — 1,239,060 bytes, SHA-256
+`2cff532c9ba3e82afff87c19988f9e49fc6f1813e282e835638936073e5ae5ce`, one top folder, 273 entries. It wraps the
+accepted candidate staged by `tools/deployment/stage-rc.js` (candidate digest
+`f39aaeddfe650096940fb82fbbd0113df6e308471ea582b50838b250cbe15430`, `SHA256SUMS.txt` SHA-256
+`540376aead4101edd4330e9d3192c17dbcf88d79ed1633353bdf95f210c7e89e`): the web root, private PHP application,
+migrations, configuration and SQL templates (placeholders only), the installation guide `PANDUAN-INSTALASI.md` and
+`BACKUP.md`. It contains no database, business data, credentials, tokens or keys. Its web root carries the built
+frontend package (`dist/package-manifest.json` package digest
+`ed6ae0ba077e8e46a11ae4b75244f004e34cd70fa91358c0ccc51b966f960b38`).
+The installation procedure for this archive is `tools/deployment/PANDUAN-INSTALASI.md`; the Hostinger runbook below
+remains the governed path for a Hostinger deployment.
+
+**Verified (local engineering evidence, final candidate).** `tools/verify-build.js` 3164/3164, all 48 runtime
+harnesses and the enterprise suite, the PHP backend and database suites, the release-publish selftest, the backend
+boundary check, a clean-install rehearsal and the F-02R update/recovery matrix, on fabricated data only, recorded
+during the independent review cycle and re-run on the release integration branch where noted in its pull request.
+Local evidence is not host evidence.
+
 **Why this is a major version.** Since v2.11.0 the product changed how it is delivered, what it needs to run and what
 it offers. A v2.11.0 user cannot simply replace the file:
 
@@ -79,7 +132,7 @@ the backend suite passed 901/0 with the database suite (431) and the real-backen
 `main` @ `8ef3d6be` (disposable loopback PHP 8.3.36 + MariaDB 10.11.19, fabricated data). Local evidence is not host
 evidence.
 
-**Artifacts (candidate build).** `tam-os-v3.0.0-package.zip` (3,124,997 bytes, SHA-256 `3b6dcecb796fa74f88aca9b509f70b0a91ae74b8daf7cf6d24093afe00247d58`) and
+**Artifacts (earlier candidate build, 2026-11-05; superseded by the final candidate section above).** `tam-os-v3.0.0-package.zip` (3,124,997 bytes, SHA-256 `3b6dcecb796fa74f88aca9b509f70b0a91ae74b8daf7cf6d24093afe00247d58`) and
 `dist/package-manifest.json` (SHA-256 `1451ab44997828b39758ad4b0c780566497c9ca40ed8144e2c32287649a7ab27`); package digest `819f74acb9c22f0a3a88ece162fa60612f23f3ecf409932aa6561e728884b2c5`. The backend is deployed from the
 same commit by `git archive` (runbook §2.1); it is not a release asset.
 
