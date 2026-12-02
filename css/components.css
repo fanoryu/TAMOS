@@ -283,3 +283,229 @@ td .ux-money{display:inline-block;text-align:right;}
 .ux-list .mono{font-size:var(--fs-1);color:var(--text-faint);overflow-wrap:anywhere;}
 @media(max-width:768px){.ux-chip, .ux-card-actions .btn{min-height:44px;}}
 @media(prefers-reduced-motion:reduce){.ux-chip, .ux-badge{transition:none;}}
+
+/* SESSION enterprise surfaces. The LOCAL shell keeps its own layout. */
+#app:has(> .main #authTitle) > .sidebar{
+  padding-top:var(--space-5);height:100dvh;
+}
+#app:has(> .main #authTitle) > .sidebar .nav{
+  flex:1;min-height:0;overflow:auto;scrollbar-width:thin;
+}
+#app:has(> .main #authTitle) > .sidebar .nav-group-head{
+  min-height:36px;text-transform:uppercase;font-size:11px;letter-spacing:.07em;
+}
+#app:has(> .main #authTitle) > .sidebar .nav-item{
+  border-radius:var(--radius-md);min-height:42px;font-size:13px;
+}
+#app:has(> .main #authTitle) > .sidebar .nav-item.active{
+  font-weight:700;color:var(--interactive);background:var(--interactive-soft);
+}
+#app:has(> .main #authTitle) > .sidebar .sidebar-foot{
+  padding-top:var(--space-4);padding-bottom:var(--space-2);
+}
+#app > .main:has(#authTitle) {max-width:1600px;width:100%;}
+#app > .main:has(#authTitle) .page-head{align-items:center;gap:var(--space-3);}
+#app > .main:has(#authTitle) .page-head h1{font-size:clamp(26px,3vw,36px);font-weight:720;letter-spacing:-.035em;}
+#app > .main:has(#authTitle) .card,
+.auth-screen .auth-card{
+  min-width:0;border:1px solid var(--border-soft);border-radius:var(--radius-lg);
+  box-shadow:0 1px 2px rgba(25,41,68,.06);background:var(--surface);
+}
+#app > .main:has(#authTitle) .section-title{letter-spacing:-.012em;line-height:1.35;}
+#app > .main:has(#authTitle) .table-wrap{max-width:100%;overflow:auto;scrollbar-width:thin;}
+#app > .main:has(#authTitle) .table-wrap table{min-width:max-content;}
+#app > .main:has(#authTitle) .table-wrap th,
+#app > .main:has(#authTitle) .table-wrap td{padding:var(--space-3);vertical-align:middle;}
+#app > .main:has(#authTitle) .table-wrap thead th{background:var(--surface-2);color:var(--text-dim);}
+#app > .main:has(#authTitle) .table-wrap td:has(> .ux-money){text-align:right;}
+#app > .main:has(#authTitle) .btn,.auth-screen .btn{min-height:40px;border-radius:var(--radius-md);font-weight:650;}
+#app > .main:has(#authTitle) .btn:focus-visible,.auth-screen button:focus-visible,
+#app:has(> .main #authTitle) > .sidebar button:focus-visible{
+  outline:2px solid var(--interactive);outline-offset:2px;
+}
+#app > .main:has(#authTitle) .auth-message-warn{padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:var(--warn-soft);color:var(--ink-attention);}
+.auth-screen{min-height:100dvh;}
+.auth-screen .auth-card{max-width:450px;padding:clamp(var(--space-4),5vw,var(--space-6));gap:var(--space-4);}
+.auth-screen .auth-title{font-size:clamp(23px,4vw,30px);letter-spacing:-.03em;}
+.auth-screen input.input{min-height:44px;}
+.auth-screen .auth-actions{flex-wrap:wrap;align-items:center;}
+.auth-brand{display:flex;align-items:center;gap:var(--space-2);font-weight:720;color:var(--text);}
+.auth-brand img{width:34px;height:34px;}
+.enterprise-home{display:grid;gap:var(--space-5);min-width:0;}
+.enterprise-period{margin:0;color:var(--text-dim);font-weight:650;font-size:var(--fs-3);}
+.enterprise-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:var(--space-3);}
+.enterprise-kpi{margin:0;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4);border-top:3px solid var(--interactive);border-radius:var(--radius-md);background:var(--surface-2);min-width:0;}
+.enterprise-kpi dt{font-weight:650;color:var(--text-dim);font-size:var(--fs-3);}
+.enterprise-kpi dd{margin:0;font-size:clamp(19px,2.2vw,28px);font-weight:720;letter-spacing:-.026em;line-height:1.2;overflow-wrap:anywhere;}
+.enterprise-kpi dd .ux-money{white-space:normal;}
+.enterprise-kpi:nth-child(3){border-top-color:var(--identity-teal);}
+.enterprise-home .ux-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:var(--space-4);}
+.enterprise-home .ux-card{gap:var(--space-3);}
+.enterprise-quick-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);}
+@media(max-width:768px){
+  .enterprise-home{gap:var(--space-4);}
+  .enterprise-home .ux-home-grid{grid-template-columns:minmax(0,1fr);}
+  #app > .main:has(#authTitle) .btn,.auth-screen .btn{min-height:44px;}
+}
+@media(prefers-reduced-motion:reduce){
+  #app:has(> .main #authTitle) > .sidebar{transition:none;}
+}
+
+/* Approval actions stay in the detail's flow and give way to its confirmation panel. */
+.session-workflow-bar{
+  position:sticky;top:var(--space-2);z-index:5;min-width:0;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-2);
+  padding:var(--space-2) var(--space-3);margin-block:var(--space-3);
+  border:1px solid var(--border-soft);border-radius:var(--radius-md);background:var(--surface);
+  box-shadow:0 2px 4px rgba(25,41,68,.12);
+}
+.session-workflow-summary{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-width:0;}
+.session-workflow-bar .head-controls,.session-workflow-bar .auth-actions{flex-wrap:wrap;min-width:0;margin:0;}
+.session-workflow-bar .ux-money{white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:768px){
+  .session-workflow-bar{top:calc(44px + var(--space-3));}
+  .session-workflow-bar .head-controls,.session-workflow-bar .auth-actions{justify-content:flex-start;}
+}
+@media(max-height:480px){
+  .session-workflow-bar{position:static;}
+}
+
+/* UX-OPS-1 (Owner GO 2026-12-02): selection columns, batch bars, the batch card, the overtime
+   worksheet, the Payments page and the employee list tools. Scoped to these classes only; the bar
+   stays below the sidebar, the profile menu and every overlay (z-index 4). */
+.ux-pick-cell{width:36px;text-align:center;}
+.ux-pick{width:18px;height:18px;margin:0;accent-color:var(--interactive);cursor:pointer;}
+.ux-pick:disabled{cursor:not-allowed;}
+tr.ux-row-picked td{background:var(--accent-soft);}
+tr.ux-row-invalid td{background:var(--surface-2);}
+.ux-batch-bar{
+  position:sticky;top:var(--space-2);z-index:4;min-width:0;
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);
+  padding:var(--space-2) var(--space-3);margin-block:var(--space-3);
+  border:1px solid var(--border-soft);border-radius:var(--radius-md);background:var(--surface);
+  box-shadow:0 2px 4px rgba(25,41,68,.12);
+}
+.ux-batch-bar .hint{flex-basis:100%;margin:0;}
+.ux-batch-count{font-weight:600;margin-right:var(--space-2);}
+.ux-pay-form label{font-size:var(--fs-2);color:var(--text-dim);}
+.ux-pay-form .input{width:auto;min-width:0;}
+.ux-batch{margin-bottom:var(--space-4);}
+.ux-batch .ux-kv{max-width:420px;margin-block:var(--space-3);}
+.ux-batch-excluded{margin:0 0 var(--space-3);padding-left:var(--space-5);}
+.ux-batch-progress{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-block:var(--space-3);}
+.ux-batch-progress progress{width:min(320px,100%);height:10px;accent-color:var(--interactive);}
+.ux-sheet td{vertical-align:top;}
+.ux-sheet .input{width:100%;min-width:90px;}
+.ux-sheet td:nth-child(4) .input{min-width:64px;max-width:90px;}
+.ux-list-tools{flex-wrap:wrap;align-items:center;}
+.ux-list-tools .input[type="search"]{min-width:0;width:min(320px,100%);}
+@media(max-width:768px){
+  .ux-batch-bar{top:calc(44px + var(--space-3));}
+  .ux-pick{width:22px;height:22px;}
+  .ux-pay-form .input,.ux-list-tools .input[type="search"]{width:100%;}
+}
+@media(max-height:480px){
+  .ux-batch-bar{position:static;}
+}
+
+/* UX-OPS-1 compact refinement (Owner GO 2026-12-02 "Acceptance data & compact UI refinement").
+   SESSION surfaces only; the LOCAL shell is unchanged. Desktop controls are about 32px high with one
+   type style; at 768px and below every control keeps a 44px touch target. Expanded navigation shows
+   labels only; the collapsed desktop rail keeps its icons (each item keeps its title / accessible name). */
+#app > .main:has(#authTitle) .btn{
+  min-height:32px;padding:0 var(--space-3);display:inline-flex;align-items:center;justify-content:center;
+  gap:var(--space-1);font-size:var(--fs-3);font-weight:600;line-height:1.2;white-space:nowrap;
+}
+#app > .main:has(#authTitle) .btn-sm{min-height:28px;padding:0 var(--space-2);font-size:var(--fs-2);}
+#app > .main:has(#authTitle) .btn-icon{min-width:32px;padding:0;font-size:var(--fs-5);line-height:1;}
+#app > .main:has(#authTitle) .btn-danger{border-color:var(--brick);}
+#app > .main:has(#authTitle) .input,
+#app > .main:has(#authTitle) select{min-height:32px;padding:var(--space-1) var(--space-2);font-size:var(--fs-3);}
+#app > .main:has(#authTitle) textarea.input{min-height:64px;}
+#app > .main:has(#authTitle) .page-head{margin-bottom:var(--space-4);}
+#app > .main:has(#authTitle) .page-head h1{font-size:clamp(22px,2.4vw,28px);}
+#app > .main:has(#authTitle) .breadcrumb{margin-bottom:var(--space-2);}
+#app > .main:has(#authTitle) .card{padding:var(--space-4) var(--space-5);}
+#app > .main:has(#authTitle) .card > :first-child{margin-top:0;}
+#app > .main:has(#authTitle) .section-title{margin:var(--space-5) 0 var(--space-2);}
+#app > .main:has(#authTitle) .section-title + .hint,
+#app > .main:has(#authTitle) .section-title + p{margin-top:0;}
+#app > .main:has(#authTitle) .hint{margin:var(--space-1) 0 var(--space-3);line-height:1.45;}
+#app > .main:has(#authTitle) .head-controls,
+#app > .main:has(#authTitle) .auth-actions{gap:var(--space-2);margin-block:var(--space-2);}
+#app > .main:has(#authTitle) .head-controls > label{font-size:var(--fs-2);font-weight:600;color:var(--text-dim);margin-left:var(--space-1);}
+#app > .main:has(#authTitle) .head-controls > label:first-child{margin-left:0;}
+#app > .main:has(#authTitle) .empty{padding:var(--space-4);}
+#app > .main:has(#authTitle) .table-wrap th,
+#app > .main:has(#authTitle) .table-wrap td{padding:var(--space-2) var(--space-3);}
+#app > .main:has(#authTitle) .table-wrap thead th{font-size:var(--fs-2);}
+#app > .main:has(#authTitle) .table-wrap td .btn{min-height:28px;padding:0 var(--space-2);font-size:var(--fs-2);}
+#app > .main:has(#authTitle) .auth-message{margin-block:var(--space-2);}
+#app > .main:has(#authTitle) .auth-lead{font-size:var(--fs-3);line-height:1.5;margin-bottom:var(--space-3);}
+#app > .main:has(#authTitle) .card > .ux-kv{max-width:520px;margin-block:var(--space-3);}
+/* One toolbar row: filters / month on the left, the page actions or Export CSV on the right. */
+.ux-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-block:var(--space-2) var(--space-3);min-width:0;}
+.ux-toolbar > .head-controls,.ux-toolbar > .auth-actions{margin:0;flex-wrap:wrap;min-width:0;}
+.ux-toolbar > .auth-actions{margin-left:auto;}
+/* Sidebar: labels only in the expanded and drawer navigation; tighter rows. */
+#app:has(> .main #authTitle) > .sidebar .nav{gap:var(--space-1);}
+#app:has(> .main #authTitle) > .sidebar .nav-group-head{min-height:28px;padding:var(--space-1) var(--space-3);}
+#app:has(> .main #authTitle) > .sidebar .nav-item{min-height:32px;padding:var(--space-1) var(--space-3);}
+#app:has(> .main #authTitle) > .sidebar .nav .ic{display:none;}
+#app:has(> .main #authTitle) > .sidebar .sidebar-profile-btn{min-height:40px;}
+@media(min-width:769px){
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav-item{min-height:36px;}
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav-group-head{min-height:var(--space-2);padding:0;}
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav .ic{display:inline-block;}
+  /* Final sidebar icons: one 20px line SVG per item, centred; its stroke follows the item colour. */
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav .ic{width:20px;height:20px;line-height:0;}
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav .ic .nav-svg{display:block;width:20px;height:20px;}
+}
+@media(max-width:768px){
+  #app > .main:has(#authTitle) .btn,
+  #app > .main:has(#authTitle) .table-wrap td .btn{min-height:44px;padding:0 var(--space-3);font-size:var(--fs-3);}
+  #app > .main:has(#authTitle) .btn-icon{min-width:44px;}
+  #app > .main:has(#authTitle) .input,
+  #app > .main:has(#authTitle) select{min-height:44px;}
+  #app > .main:has(#authTitle) .card{padding:var(--space-3);}
+  #app:has(> .main #authTitle) > .sidebar .nav-item{min-height:44px;}
+  .ux-toolbar > .auth-actions{margin-left:0;}
+}
+/* UX-OPS-1 final motion polish (Owner GO 2026-12-02): one easing curve and four durations, shared by every
+   SESSION transition and animation (kept here, not in tokens.css, which stays byte-identical). Reduced motion sets every duration to zero (nothing moves, nothing waits). */
+:root{
+  --motion-ease:cubic-bezier(.2,0,0,1);
+  --motion-fast:120ms;     /* hover / active colours, profile menu */
+  --motion-dialog:150ms;   /* confirmation panels */
+  --motion-page:170ms;     /* page entry after a navigation */
+  --motion-panel:200ms;    /* sidebar collapse width, mobile drawer slide */
+  --motion-shift:5px;      /* page entry vertical travel */
+}
+@media(prefers-reduced-motion:reduce){
+  :root{--motion-fast:0ms;--motion-dialog:0ms;--motion-page:0ms;--motion-panel:0ms;--motion-shift:0px;}
+}
+/* UX-OPS-1 final motion polish (Owner GO 2026-12-02): SESSION surfaces only, built on the motion tokens.
+   Page entry and confirmation panels animate only through a class the workspace adds after a navigation or
+   when a panel first appears (js/ui/session-workspace-view.js); an ordinary repaint never replays them.
+   Only opacity and transform move, so nothing shifts the layout. */
+@keyframes sw-page-enter{from{opacity:0;transform:translateY(var(--motion-shift));}to{opacity:1;transform:none;}}
+@keyframes sw-pop{from{opacity:0;transform:scale(.97);}to{opacity:1;transform:none;}}
+@keyframes sw-drawer-leave{from{transform:translateX(0);}to{transform:translateX(-100%);}}
+#app > .main.sw-page-enter > :not(.breadcrumb){animation:sw-page-enter var(--motion-page) var(--motion-ease) backwards;}
+#app > .main:has(#authTitle) .sw-dialog-enter{animation:sw-pop var(--motion-dialog) var(--motion-ease) backwards;transform-origin:50% 0;}
+#app:has(> .main #authTitle) .sidebar-profile-menu.sw-menu-enter{animation:sw-pop var(--motion-fast) var(--motion-ease) backwards;transform-origin:0 100%;}
+#app:has(> .main #authTitle) > .sidebar{transition:width var(--motion-panel) var(--motion-ease);}
+#app > .main:has(#authTitle) .btn,.auth-screen .btn,#app:has(> .main #authTitle) > .sidebar .btn,
+#app:has(> .main #authTitle) > .sidebar .nav-item,#app:has(> .main #authTitle) > .sidebar .sidebar-collapse-btn{
+  transition:background-color var(--motion-fast) var(--motion-ease),border-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease),box-shadow var(--motion-fast) var(--motion-ease),filter var(--motion-fast) var(--motion-ease);
+}
+@media(max-width:768px){
+  #app:has(> .main #authTitle) > .sidebar{transition:transform var(--motion-panel) var(--motion-ease);}
+  #app:has(> .main #authTitle) > .sidebar.sw-drawer-leave{animation:sw-drawer-leave var(--motion-panel) var(--motion-ease) backwards;}
+}
+@media(prefers-reduced-motion:reduce){
+  #app > .main.sw-page-enter > :not(.breadcrumb),#app > .main:has(#authTitle) .sw-dialog-enter,
+  #app:has(> .main #authTitle) .sidebar-profile-menu.sw-menu-enter,#app:has(> .main #authTitle) > .sidebar.sw-drawer-leave{animation:none;}
+  #app:has(> .main #authTitle) > .sidebar{transition:none;}
+}

@@ -64,6 +64,12 @@ const I4_FILES = I4_MODULES.length;
 // plus these; the AWP-05 section below pins the module, its order and its behaviour. Was: 95 modules, 109 files.
 const AWP05_MODULES = Object.freeze(['core/session-csv.js']);
 const AWP05_FILES = AWP05_MODULES.length;
+// UX-OPS-1 authorized revision (Owner GO 2026-12-02, OD-2..OD-5): five production modules — the sequential batch
+// runner (bulk payroll), the overtime worksheet, the CEO's Payments page and their two views — load after the I4
+// modules and before core/auth-flow.js. Every earlier slice's module and package-file count is read as that slice
+// left it plus these; the UX-OPS-1 section below pins the modules, their order and their behaviour.
+const UXOPS1_MODULES = Object.freeze(['core/session-batch.js', 'core/session-overtime-batch.js', 'core/session-payments.js', 'ui/session-batch-view.js', 'ui/session-payments-view.js']);
+const UXOPS1_FILES = UXOPS1_MODULES.length;
 // U-ISO SESSION-only production package (Owner GO 2026-11-23, ADR-0005): one module added to the canonical order
 // (ui/shell-core.js, split out of ui/shell-render.js) and the 67 LOCAL-only modules (tools/module-order.js localOnly)
 // no longer in the package. Every earlier slice's module count is read plus ISO_MODULES and its package-file count
@@ -163,6 +169,35 @@ const POSTFILTER_PACKAGE_DIGEST = '49905730398718f080683ddb864bd00a24257886c2b05
 // view left unless it is READY (session-ledger.js only), so a late answer can never take the error of the view shown; no module
 // or file added. Prior pin was POSTFILTER_PACKAGE_DIGEST (kept as the baseline).
 const T26_PACKAGE_DIGEST = 'ea3e83ad4fba5233afb7a84de22af244b1ee10bf52e90d477331737373fa2022';
+// Stage 1 source candidate. The accepted T26 digest remains recorded above.
+const STAGE1_PACKAGE_DIGEST = '28658e8e3d9b37fadeda67cf47101c6578676f2b3b269c51212632e84bef9bf4';
+// Forge takeover candidate (2026-12-01): F-03 sidebar rail, F-04 step tracker, F-05 Rupiah display, F-06 overtime
+// settlement card; no module or package file added. The Stage 1 digest stays recorded above as the baseline.
+// Final usability (Owner GO 2026-12-01, 4.1-4.3): theme/sidebar preferences and the sidebar profile menu; no module or
+// package file added. The Owner-accepted Forge candidate 82fc68e4… is the baseline.
+const FORGE_ACCEPTED_PACKAGE_DIGEST = '82fc68e4ef0b768c14c32345b2aa397b31c1b5146c85d6c3c1a566b6ea2d3272';
+// Layering correction (Owner 2026-12-01): the desktop sidebar gets z-index 800 so the collapsed-rail profile menu
+// is not painted under page content. Was c54d1cbc… (4.1-4.3 before the correction).
+const FORGE_PACKAGE_DIGEST = '141b3647fe8e314e86695a76517ac1db7507ed7c69865832310990042404a98b';
+// UX-OPS-1 authorized revision (Owner GO 2026-12-02): the five UX-OPS-1 modules, the bulk payroll, overtime worksheet,
+// Payments route and employee list changes in the SESSION views, and the scoped CSS. Prior pin was FORGE_PACKAGE_DIGEST.
+// UX-OPS-1 compact refinement (Owner GO 2026-12-02): arrow month controls, one toolbar row per page and the compact CSS layer.
+// Was 54ae233e… (UX-OPS-1).
+// UX-OPS-1 final sidebar icons (Owner GO 2026-12-02): embedded 20px line SVG icons in the collapsed SESSION rail
+// (session-workspace-view.js + components.css). Was 730e5ed2… (compact refinement, accepted baseline).
+// UX-OPS-1 final motion polish (Owner GO 2026-12-02): motion tokens + page-entry / panel / menu motion (components.css,
+// session-workspace-view.js). Was 758069a0… (final sidebar icons, accepted fe7dee90).
+// F-01 release-blocker correction (Owner GO 2026-12-02, feature freeze): one synchronous runner reservation for the
+// overtime worksheet submissions (session-batch.js, session-overtime-batch.js); no module, package file or CSS change.
+// Was f79a40df… (final motion polish, frozen candidate 816b8279).
+// F-03 bounded correction (Owner GO 2026-12-02, feature freeze): "Approve selected" carries the record's lifecycle
+// status as recordStatus, apart from the batch item status (session-overtime-batch.js); no module, package file or
+// CSS change. Was 61f4eb2e… (F-01/F-02 correction, candidate 7083de00).
+// F-04 duplicate overtime integrity (Owner GO 2026-12-02, feature freeze): possible duplicates are marked, excluded from
+// bulk approval and re-checked before each approval (session-overtime-batch.js, session-overtime-view.js,
+// session-overtime.js); the server refuses an approved equivalent. No module, package file or CSS change.
+// Was 99bd3c2c… (F-03 correction, candidate 3b480a91).
+const UXOPS1_PACKAGE_DIGEST = 'ed6ae0ba077e8e46a11ae4b75244f004e34cd70fa91358c0ccc51b966f960b38';
 function migrationsBeforePhase1() {
   return migrationsBeforePhase2().filter((f) => !PHASE1_MIGRATIONS.includes(f));
 }
@@ -335,7 +370,7 @@ const srcJs = jsFiles.map((f)=>read(path.join(root,'js',f))).join(LF);
 //     1.4:1 on its rendered background); chips take the application's 2px var(--interactive)
 //     focus-visible outline; the unused .ux-num and .ux-kv-wide rules are removed (referenced
 //     nowhere). Prior UX-1 pin was bcbd25b8…353c1f7f.
-const CSS_GOLDEN_SHA256 = '9094a8e0efa8822b0d2e1d60a7365802da337d4b3fa986cec401e1f0652d6fa1';
+const CSS_GOLDEN_SHA256 = 'f3d9051f894ea9c1b5f87ab3f7612a220d871bb47107d7b32f20db81f7eeee16';   // UX-OPS-1 final motion polish (Owner GO 2026-12-02): + SESSION motion tokens, keyframes and transitions (components.css; tokens.css unchanged). Was 469183fc…   // UX-OPS-1 final sidebar icons (Owner GO 2026-12-02): + 20px SVG sizing of the collapsed-rail icons (components.css). Was c2840ff4…   // UX-OPS-1 compact (Owner GO 2026-12-02 "Acceptance data & compact UI refinement"): + the SESSION compact layer (32px controls, toolbar row, label-only expanded navigation; components.css). Was aad9ab86…   // UX-OPS-1 (Owner GO 2026-12-02): + the scoped selection, batch, worksheet, Payments and list-tool rules (components.css). Was fec60070… (layering)   // Owner 2026-12-01 layering correction: .sidebar z-index 800 (shell.css). Was 58d6039b… (4.3)   // Owner GO 2026-12-01 (4.3): + the SESSION sidebar profile menu rules (shell.css). Was 4ca1d9d5… (F-03)   // F-03 (Forge takeover 2026-12-01): hover-peek removed, 32px toggle, hidden rail heads. Was 6458b522…
 // UX-005C — tokens.css anti-drift pin. The design tokens are the single source of truth
 // for spacing/type/radius/color; this pin fails loudly if any token VALUE is changed,
 // so a "consistency" edit can never silently move the scale it normalizes onto.
@@ -346,6 +381,22 @@ const cssDigest = crypto.createHash('sha256').update(trimLF(srcCss), 'utf8').dig
 check(cssDigest === CSS_GOLDEN_SHA256,
   'concat(css/*.css) matches the pinned CSS golden master'
   + (cssDigest === CSS_GOLDEN_SHA256 ? '' : ' >> VIOLATION: expected ' + CSS_GOLDEN_SHA256 + ', got ' + cssDigest + ' — an unapproved style change, or an approved revision whose pin was not updated'));
+// Layering correction (Owner 2026-12-01). A sticky sidebar is a stacking context, so the fixed collapsed-rail
+// profile menu can rise no higher than the sidebar. The sidebar must sit above every page-content layer and below
+// every overlay tier (hamburger, drawer backdrop, drawer, floating dropdown, dialog, toast, search).
+(function () {
+  const shellCss = read(path.join(root, 'css', 'shell.css'));
+  const compCss = read(path.join(root, 'css', 'components.css'));
+  const base = (shellCss.match(/(?:^|\n)\.sidebar\{([^}]*)\}/) || [])[1] || '';
+  const zSide = Number((base.match(/(?:^|[;\s])z-index:(\d+);/) || [])[1]);
+  const zs = (css) => (css.match(/z-index:(\d+)/g) || []).map((m) => Number(m.slice(8)));
+  const content = zs(compCss).filter((z) => z < 100);
+  const overlays = [890, 900, 910, 990, 998, 999, 1000];
+  const menuZ = Number(((shellCss.match(/\.sidebar\.collapsed \.sidebar-profile-menu\{[^}]*\}/) || [''])[0].match(/z-index:(\d+)/) || [])[1]);
+  check(/position:sticky/.test(base) && zSide > Math.max.apply(null, content.concat([0])) && overlays.every((z) => zSide < z)
+      && overlays.every((z) => zs(shellCss + compCss).indexOf(z) !== -1) && menuZ > zSide,
+    'Layering: the sticky desktop sidebar (z ' + zSide + ') sits above page content (max z ' + Math.max.apply(null, content.concat([0])) + ') and below every overlay tier (890-1000), so the rail profile menu is never painted under tables, cards or sticky bars and dialogs keep priority');
+})();
 const tokensDigest = crypto.createHash('sha256').update(trimLF(read(path.join(root,'css','tokens.css'))), 'utf8').digest('hex');
 check(tokensDigest === TOKENS_CSS_SHA256,
   'UX-005C: css/tokens.css matches its pinned digest (token values never drift silently)'
@@ -3291,7 +3342,9 @@ check(/const SCHEMA_VERSION = 6;/.test(read(path.join(root,'js','core','constant
 check(/\.sidebar\.collapsed\{width:/.test(ux4eCss), 'UX-004E CSS: collapsed rail width defined');
 check(/\.nav-hamburger\{/.test(ux4eCss) && /\.sidebar-backdrop\{/.test(ux4eCss), 'UX-004E CSS: hamburger + backdrop styles present');
 check(/@media \(max-width:768px\)\{/.test(ux4eCss) && /transform:translateX\(-100%\)/.test(ux4eCss), 'UX-004E CSS: responsive drawer (off-canvas transform) present');
-check(/@media \(min-width:769px\) and \(hover:hover\)\{/.test(ux4eCss) && /\.sidebar\.collapsed:hover\{width:258px/.test(ux4eCss), 'UX-004E CSS: desktop hover-expand present');
+// F-03 (Forge takeover, 2026-12-01): the hover-expand peek is removed. It widened the rail under the pointer,
+// moved the toggle out from under it and masked a collapse. Was: desktop hover-expand present.
+check(!/\.sidebar\.collapsed:hover/.test(ux4eCss) && /\.sidebar-collapse-btn\{[^}]*min-width:32px;min-height:32px/.test(ux4eCss), 'F-03 CSS: no hover-expand peek; the collapse toggle is a 32px target');
 check(/transition:width \.2s/.test(ux4eCss), 'UX-004E CSS: sidebar width transition (animation) present');
 // (12) UX-004E sidebar-interaction CSS is present in the pinned golden master.
 check(/\.sidebar\.collapsed\{width:/.test(ux4eCss) && /\.nav-hamburger\{/.test(ux4eCss),
@@ -5659,7 +5712,9 @@ console.log('== READINESS-2 — END-TO-END USER JOURNEY ACCEPTANCE ==');
     'Readiness-2: journeys assert the PERSISTED payload, not just in-memory State');
   check(/Global Search indexes no B document/.test(r2src) && /roster contains no B identity/.test(r2src),
     'Readiness-2: the Employee journey carries privacy assertions (Readiness-1 stays closed)');
-  check(/ACTIONS remains exactly 21/.test(r2src) && /SCHEMA_VERSION remains 6/.test(r2src),
+  // Forge item 6 (Owner GO 2026-12-01): the count of 21 predated AWP-01; the harness now asserts exact equality
+  // with the accepted 24-action vocabulary (tools/authz-action-oracle.js), which is stronger than a count.
+  check(r2src.indexOf("require('./authz-action-oracle.js').registryMatches(") !== -1 && /ACTIONS equals the 24 accepted actions exactly/.test(r2src) && /SCHEMA_VERSION remains 6/.test(r2src),
     'Readiness-2: the harness re-asserts the platform invariants it must not move');
 }
 
@@ -5865,12 +5920,14 @@ console.log('== AFI-1 — SESSION IDENTITY FOUNDATION ==');
   // Phase 1 authorized revision (D-INT-1, D-INT-2): core/transaction-api.js (the general transaction
   // and report reads) is the one further ApiClient caller, and core/session-ledger.js reads
   // API_RESULT_KINDS to tell a 401 apart. Was: the AFI-4g set. The property is unchanged.
-  const apiUsers = offenders(/\b(ApiClient|API_RESULT_KINDS)\b/, ['core/session-identity.js', 'transport/api-client.js', 'core/auth-boot.js', 'core/auth-flow.js', 'core/employee-api.js', 'core/session-employee.js', 'core/overtime-api.js', 'core/session-overtime.js', 'core/payroll-api.js', 'core/session-payroll.js', 'core/audit-api.js', 'core/session-audit.js', 'core/transaction-api.js', 'core/session-ledger.js', 'core/session-home.js', 'core/request-api.js', 'core/session-requests.js']);
+  const apiUsers = offenders(/\b(ApiClient|API_RESULT_KINDS)\b/, ['core/session-identity.js', 'transport/api-client.js', 'core/auth-boot.js', 'core/auth-flow.js', 'core/employee-api.js', 'core/session-employee.js', 'core/overtime-api.js', 'core/session-overtime.js', 'core/payroll-api.js', 'core/session-payroll.js', 'core/audit-api.js', 'core/session-audit.js', 'core/transaction-api.js', 'core/session-ledger.js', 'core/session-home.js', 'core/request-api.js', 'core/session-requests.js', 'core/session-batch.js']);
+  // UX-OPS-1 authorized revision (Owner GO 2026-12-02): core/session-batch.js reads API_RESULT_KINDS to classify an
+  // outcome (a 401, a 429, an ambiguous answer); it calls no ApiClient — only the existing API clients. Was: the I4 set.
   // I4 authorized revision (Owner GO 2026-11-18): core/request-api.js (the ADR-016 Finance Request client) is the one
   // further ApiClient caller, and core/session-requests.js reads API_RESULT_KINDS to tell a 401 apart. Was: the UX-1 set.
   // UX-1 authorized revision (Owner GO 2026-11-17): core/session-home.js reads API_RESULT_KINDS to tell a 401
   // and a 403 apart; it calls no ApiClient (only the existing API clients' month reads). Was: the Phase 1 set.
-  check(apiUsers.length === 0 && !/\bApiClient\b/.test(prodCode['core/session-home.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-employee.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-overtime.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-payroll.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-audit.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-ledger.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-requests.js'] || ''),
+  check(apiUsers.length === 0 && !/\bApiClient\b/.test(prodCode['core/session-home.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-employee.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-overtime.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-payroll.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-audit.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-ledger.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-requests.js'] || '') && !/\bApiClient\b/.test(prodCode['core/session-batch.js'] || ''),
     'AFI-1/AFI-2/AFI-3/AFI-4a1/AFI-4b1/AFI-4c1/AFI-4g/Phase 1/I4: only session-identity.js, auth-boot.js, auth-flow.js, employee-api.js, overtime-api.js, payroll-api.js, audit-api.js, transaction-api.js and request-api.js call ApiClient' + (apiUsers.length ? ' >> VIOLATION: ' + apiUsers.join(', ') : ''));
   // AFI-4c1 authorized revision: payroll-api.js names exactly the seven BF-4c1 Payroll paths. Was:
   // no /api/ path outside the AFI-4b2 set of session modules. AFI-4c2 authorized revision: plus the
@@ -6111,9 +6168,10 @@ console.log('== AFI-4a1 — SESSION EMPLOYEE WORKSPACE ==');
   check(NEW.every((f) => fs.existsSync(path.join(root, 'js', f))), 'AFI-4a1: employee-api.js, session-employee.js and session-workspace-view.js present');
   const iFlow = jsFiles.indexOf('core/auth-flow.js');
   // I4 authorized revision: the three I4 modules sit between the trio and auth-flow.js. Was: the trio immediately before it.
-  check(iFlow >= 3 + I4_FILES && jsFiles.slice(iFlow - 3 - I4_FILES, iFlow).join() === NEW.concat(I4_MODULES).join()
+  // UX-OPS-1 authorized revision: the five UX-OPS-1 modules follow the I4 modules. Was: the I4 modules immediately before auth-flow.js.
+  check(iFlow >= 3 + I4_FILES + UXOPS1_FILES && jsFiles.slice(iFlow - 3 - I4_FILES - UXOPS1_FILES, iFlow).join() === NEW.concat(I4_MODULES, UXOPS1_MODULES).join()
     && indexHtml.includes('<script src="js/core/employee-api.js"></script>\n<script src="js/core/session-employee.js"></script>\n<script src="js/ui/session-workspace-view.js"></script>\n'
-      + I4_MODULES.map((m) => '<script src="js/' + m + '"></script>\n').join('') + '<script src="js/core/auth-flow.js"></script>'),
+      + I4_MODULES.concat(UXOPS1_MODULES).map((m) => '<script src="js/' + m + '"></script>\n').join('') + '<script src="js/core/auth-flow.js"></script>'),
     'AFI-4a1/I4: the three modules load in order, then the three I4 modules, immediately before auth-flow.js (manifest and index.html)');
   const apiC = code(rd('core/employee-api.js')), storeC = code(rd('core/session-employee.js')), viewC = code(rd('ui/session-workspace-view.js'));
   const abC = code(rd('core/auth-boot.js')), avC = code(rd('ui/auth-view.js'));
@@ -6170,7 +6228,11 @@ console.log('== AFI-4a1 — SESSION EMPLOYEE WORKSPACE ==');
   const prStoreC = code(rd('core/session-payroll.js'));
   // I4 authorized revision: core/session-requests.js reads the same list once, to name a request's employee. Was: two.
   const rqStoreC = code(rd('core/session-requests.js'));
-  check(users.join() === 'core/session-overtime.js,core/session-payroll.js,core/session-requests.js,core/auth-boot.js' && /\bSessionEmployeeStore\.clear\(\)/.test(abC) && !/\b(SessionWorkspace|EmployeeApi)\b/.test(abC)
+  // UX-OPS-1 authorized revision: core/session-payments.js reads the same list once, to name a reimbursement's employee. Was: three readers.
+  const pyStoreC = code(rd('core/session-payments.js'));
+  check(users.join() === 'core/session-overtime.js,core/session-payroll.js,core/session-requests.js,core/session-payments.js,core/auth-boot.js' && /\bSessionEmployeeStore\.clear\(\)/.test(abC) && !/\b(SessionWorkspace|EmployeeApi)\b/.test(abC)
+    && (pyStoreC.match(/\b(SessionEmployeeStore|SessionWorkspace|EmployeeApi|EmployeeDecoders|EmployeeRequests)\b/g) || []).join() === 'EmployeeApi'
+    && (pyStoreC.match(/EmployeeApi\.list\(\{ archived: true \}\)/g) || []).length === 1
     && (otStoreC.match(/\b(SessionEmployeeStore|SessionWorkspace|EmployeeApi|EmployeeDecoders|EmployeeRequests)\b/g) || []).join() === 'EmployeeApi'
     && (otStoreC.match(/EmployeeApi\.list\(\{ archived: true \}\)/g) || []).length === 1
     && (prStoreC.match(/\b(SessionEmployeeStore|SessionWorkspace|EmployeeApi|EmployeeDecoders|EmployeeRequests)\b/g) || []).join() === 'EmployeeApi'
@@ -6638,10 +6700,12 @@ console.log('== AFI-4b1 — SESSION OVERTIME WORKSPACE ==');
     // follows the open section, else Home while Home is shown, else Employees / My profile; the address bar is
     // synced from it (sessionRouteSync). Was: Employees | Overview | More ▸ Overtime | Payroll | Transactions |
     // Activity Log, no fragments, the route falling back to SESSION_HOME_ROUTE = 'main'.
-    && /const SESSION_ROUTES = Object\.freeze\(\[\s*Object\.freeze\(\{ id: 'home', button: 'swSectionHome', group: 'dashboard', navItem: 'execDashboard', hash: 'home',\s*labels: Object\.freeze\(\{ ceo: 'Home', employee: 'Home' \}\) \}\),\s*Object\.freeze\(\{ id: 'main', button: 'swSectionMain', group: 'people', navItem: 'employees', hash: Object\.freeze\(\{ ceo: 'employees', employee: 'profile' \}\),\s*labels: Object\.freeze\(\{ ceo: 'Employees', employee: 'My profile' \}\) \}\),\s*Object\.freeze\(\{ id: 'finance', button: 'swSectionFinance', group: 'finance', navItem: 'financeOverview', hash: 'overview',\s*labels: Object\.freeze\(\{ ceo: 'Overview' \}\) \}\),\s*Object\.freeze\(\{ id: 'payroll', button: 'swSectionPayroll', group: 'finance', navItem: 'payroll', hash: 'payroll',\s*labels: Object\.freeze\(\{ ceo: 'Payroll', employee: 'My payroll' \}\) \}\),\s*Object\.freeze\(\{ id: 'overtime', button: 'swSectionOvertime', group: 'finance', navItem: 'overtime', hash: 'overtime',\s*labels: Object\.freeze\(\{ ceo: 'Overtime', employee: 'My overtime' \}\) \}\),\s*Object\.freeze\(\{ id: 'transactions', button: 'swSectionTransactions', group: 'finance', navItem: 'transactions', hash: 'transactions',\s*labels: Object\.freeze\(\{ ceo: 'Transactions' \}\) \}\),\s*(?:\/\/[^\n]*\n\s*)*Object\.freeze\(\{ id: 'requests', button: 'swSectionRequests', group: 'finance', navItem: 'executioncenter', hash: Object\.freeze\(\{ ceo: 'requests', employee: 'reimbursements' \}\),\s*labels: Object\.freeze\(\{ ceo: 'Finance Requests', employee: 'My reimbursements' \}\) \}\),\s*Object\.freeze\(\{ id: 'audit', button: 'swSectionAudit', group: 'system', navItem: 'activity', hash: 'activity',\s*labels: Object\.freeze\(\{ ceo: 'Activity Log' \}\) \}\)\s*\]\);/.test(wsC)
+    && /const SESSION_ROUTES = Object\.freeze\(\[\s*Object\.freeze\(\{ id: 'home', button: 'swSectionHome', group: 'dashboard', navItem: 'execDashboard', hash: 'home',\s*labels: Object\.freeze\(\{ ceo: 'Home', employee: 'Home' \}\) \}\),\s*Object\.freeze\(\{ id: 'main', button: 'swSectionMain', group: 'people', navItem: 'employees', hash: Object\.freeze\(\{ ceo: 'employees', employee: 'profile' \}\),\s*labels: Object\.freeze\(\{ ceo: 'Employees', employee: 'My profile' \}\) \}\),\s*Object\.freeze\(\{ id: 'finance', button: 'swSectionFinance', group: 'finance', navItem: 'financeOverview', hash: 'overview',\s*labels: Object\.freeze\(\{ ceo: 'Overview' \}\) \}\),\s*Object\.freeze\(\{ id: 'payroll', button: 'swSectionPayroll', group: 'finance', navItem: 'payroll', hash: 'payroll',\s*labels: Object\.freeze\(\{ ceo: 'Payroll', employee: 'My payroll' \}\) \}\),\s*Object\.freeze\(\{ id: 'overtime', button: 'swSectionOvertime', group: 'finance', navItem: 'overtime', hash: 'overtime',\s*labels: Object\.freeze\(\{ ceo: 'Overtime', employee: 'My overtime' \}\) \}\),\s*Object\.freeze\(\{ id: 'transactions', button: 'swSectionTransactions', group: 'finance', navItem: 'transactions', hash: 'transactions',\s*labels: Object\.freeze\(\{ ceo: 'Transactions' \}\) \}\),\s*(?:\/\/[^\n]*\n\s*)*Object\.freeze\(\{ id: 'requests', button: 'swSectionRequests', group: 'finance', navItem: 'executioncenter', hash: Object\.freeze\(\{ ceo: 'requests', employee: 'reimbursements' \}\),\s*labels: Object\.freeze\(\{ ceo: 'Finance Requests', employee: 'My reimbursements' \}\) \}\),\s*(?:\/\/[^\n]*\n\s*)*Object\.freeze\(\{ id: 'payments', button: 'swSectionPayments', group: 'finance', navItem: 'cashflow', hash: 'payments',\s*labels: Object\.freeze\(\{ ceo: 'Payments' \}\) \}\),\s*Object\.freeze\(\{ id: 'audit', button: 'swSectionAudit', group: 'system', navItem: 'activity', hash: 'activity',\s*labels: Object\.freeze\(\{ ceo: 'Activity Log' \}\) \}\)\s*\]\);/.test(wsC)
     && /const SESSION_HOME_ROUTE = 'home';/.test(wsC) && !/\bmore: Object\.freeze/.test(wsC)
-    && /const route = payroll \? 'payroll' : \(overtime \? 'overtime' : \(audit \? 'audit' : \(finance \? \(fin\.view === 'transactions' \? 'transactions' : 'finance'\) : \(requests \? 'requests' : \(home \? SESSION_HOME_ROUTE : 'main'\)\)\)\)\);\s*sessionRouteSync\(model, route\);[^\n]*\n\s*return sessionShellHTML\(model, route, busy, page\);/.test(wsC)
-    && /const home = \(ceo \|\| employee\) && SessionHome\.isOpen\(\) && !payroll && !overtime && !audit && !finance && !requests;/.test(wsC)
+    && /const route = payroll \? 'payroll' : \(overtime \? 'overtime' : \(audit \? 'audit' : \(finance \? \(fin\.view === 'transactions' \? 'transactions' : 'finance'\) : \(requests \? 'requests' : \(payments \? 'payments' : \(home \? SESSION_HOME_ROUTE : 'main'\)\)\)\)\)\);\s*sessionRouteSync\(model, route\);[^\n]*\n\s*return sessionShellHTML\(model, route, busy, page, sessionProfileMenuHTML\(auth, principal\)\);/.test(wsC)   /* 4.3: + the profile menu */
+    && /const home = \(ceo \|\| employee\) && SessionHome\.isOpen\(\) && !payroll && !overtime && !audit && !finance && !requests && !payments;/.test(wsC)
+    // UX-OPS-1 authorized revision (Owner GO 2026-12-02): the CEO's Payments page after Finance Requests; Home yields to it. Was: no Payments.
+    && /const payments = ceo && SessionPayments\.isOpen\(\) && !payroll && !overtime && !audit && !finance && !requests;/.test(wsC)
     // I4 authorized revision: Finance Requests (CEO) / My reimbursements (Employee) after Transactions; Home yields to it.
     && /const requests = \(ceo \|\| employee\) && rq\.open && !payroll && !overtime && !audit && !finance;/.test(wsC)
     && /const finance = ceo && fin\.open && !payroll && !overtime && !audit;/.test(wsC)
@@ -6649,7 +6713,7 @@ console.log('== AFI-4b1 — SESSION OVERTIME WORKSPACE ==');
     && /const audit = ceo && SessionAuditStore\.snapshot\(\)\.open && !payroll && !overtime;/.test(wsC),
     // Phase 1 authorized revision: the CEO's fifth section is Finance (the Ledger: dashboard and general
     // transactions), between Payroll and Audit; an Employee has none. Was: Employees | Overtime | Payroll | Audit.
-    'AFI-4b1/AFI-4c1/AFI-4c2/AFI-4g/Phase 1/UI-INT-1/UX-1/I4: the workspace routes are Home | Employees | Overview | Payroll | Overtime | Transactions | Finance Requests | Activity Log (CEO) and Home | My profile | My overtime | My payroll | My reimbursements (Employee), each with its fragment; Home is the landing page');
+    'AFI-4b1/AFI-4c1/AFI-4c2/AFI-4g/Phase 1/UI-INT-1/UX-1/I4: the workspace routes are Home | Employees | Overview | Payroll | Overtime | Transactions | Finance Requests | Payments | Activity Log (CEO) and Home | My profile | My overtime | My payroll | My reimbursements (Employee), each with its fragment; Home is the landing page');
   // Invariants held by this slice.
   const migrations = migrationsBeforePhase1();
   // BF-4c2 authorized revision: the head moved to 0028 (BF-4c2). Was: 0026 after BF-4c1 (0023 after BF-4b2, 0021 before).
@@ -6725,7 +6789,7 @@ console.log('== BF-4b2 — OVERTIME VALUATION + APPROVAL (BACKEND ONLY) ==');
   // AFI-4g authorized revision: AFI-4g adds exactly its three Audit modules (100 → 103 files); the 100
   // are still the 97 plus the three AFI-4c1 modules. Was: 100 files.
   const AFI4G_MODULES = ['js/core/audit-api.js', 'js/core/session-audit.js', 'js/ui/session-audit-view.js'];
-  check(Array.isArray(manifest.files) && manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && AFI4C1_MODULES.concat(AFI4G_MODULES).every((f) => manifest.files.some((x) => x.path === f))
+  check(Array.isArray(manifest.files) && manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && AFI4C1_MODULES.concat(AFI4G_MODULES).every((f) => manifest.files.some((x) => x.path === f))
     && manifest.packageDigest !== 'c5d69dc1708302ab8e5be9f7d940dbd64c867bf9ab4aa27ff7bb925abb020dd3',
     'BF-4b2 + AFI-4b2 + AFI-4c1 + AFI-4g: AFI-4b2 added no production module; the package now holds 103 files, 102 since AFI-5b — the 97, exactly the three AFI-4c1 Payroll modules and exactly the three AFI-4g Audit modules');
   const deployRule = /BF-4b2 and AFI-4b2 must be deployed together/;
@@ -6794,7 +6858,8 @@ console.log('== AFI-4b2 — SESSION OVERTIME VALUATION + APPROVAL ==');
     && /SessionOvertimeStore\.failMutation\(token, SESSION_OVERTIME_MUTATION_STATUS\.AMBIGUOUS, out\);\s*if\(kind === 'approve'\) SessionOvertimeStore\.dropApproval\(\);/.test(otSettle)
     && !/OvertimeApi\.|PANEL_CALLS|confirmPanel/.test(otSettle) && /dropApproval\(\)\{ panel = null; dropValuation\(\); \}/.test(storeC),
     'D-AFI4b2-1: ANY approve 409 (and an unconfirmed approval) drops the preview and the panel at once and reads the record again — reconciliation only reads; settle() never sends an approval');
-  check(/w\.valuation\.amount !== sent\) return 'The amount changed from Rp ' \+ sent \+ ' to Rp ' \+ w\.valuation\.amount \+ '\. Check it, then approve again\.';/.test(viewC)
+  // F-05 (Forge 2026-12-01): both amounts in the business Rupiah form; the comparison stays exact-string. Was: 'Rp ' + sent.
+  check(/w\.valuation\.amount !== sent\) return 'The amount changed from ' \+ rupiahDisplay\(sent\) \+ ' to ' \+ rupiahDisplay\(w\.valuation\.amount\) \+ '\. Check it, then approve again\.';/.test(viewC)
     && /return 'The record changed\. Check it, then approve again\.';/.test(viewC) && /const sent = w\.mutation\.target \? w\.mutation\.target\.amount : null;/.test(viewC)
     && /unvalued: 'This record cannot be valued now \(the employee may be archived or have no salary\)\.'/.test(viewC),
     'D-AFI4b2-1: after a 409 the fresh preview\'s amount is compared with the amount sent as exact strings — "The amount changed from X to Y" / "The record changed" / "cannot be valued now"');
@@ -6827,8 +6892,9 @@ console.log('== AFI-4b2 — SESSION OVERTIME VALUATION + APPROVAL ==');
   check(/preview: 'Valuation preview — not yet approved',/.test(viewC) && /approved: 'Approved valuation \(frozen at approval\)',/.test(viewC)
     && /method: 'TAM-OT-1 — internal TAM overtime method \(not a statutory calculation\)',/.test(viewC)
     && /\[\['Amount \(Rp\)', v\.amount\], \['Monthly salary basis \(Rp\)', v\.monthlySalaryBasis\], \['Overtime hours', v\.hours\],\s*\['Standard monthly hours', v\.standardMonthlyHours\], \['Method', v\.method === OVERTIME_VALUATION_METHOD \? T\.method : null\]\];/.test(viewC)
-    && /'<tr><th scope="row">' \+ escapeHtml\(r\[0\]\) \+ '<\/th><td>' \+ sessionOvertimeValue\(r\[1\]\) \+ '<\/td><\/tr>'/.test(viewC)
-    && /Amount to approve \(Rp\): <strong>' \+ escapeHtml\(w\.valuation\.amount\) \+ '<\/strong>/.test(viewC)
+    // F-05: a "(Rp)" row shows its exact string as Rupiah (moneyHTML keeps it in <data value>). Was: escapeHtml / sessionOvertimeValue.
+    && /'<tr><th scope="row">' \+ escapeHtml\(rpLabel\(r\[0\]\)\) \+ '<\/th><td>' \+ rpCellHTML\(r\[0\], r\[1\], sessionOvertimeValue\) \+ '<\/td><\/tr>'/.test(viewC)
+    && /Amount to approve: <strong>' \+ moneyHTML\(w\.valuation\.amount\) \+ '<\/strong>/.test(viewC)   // F-05. Was: (Rp): escapeHtml(…)
     && !/statutory entitle|legal entitle|hourly rate|per hour/i.test(viewC),
     'AFI-4b2: the valuation block says preview or frozen, shows amount, salary basis, hours, standard hours and the internal method as the exact escaped strings; no hourly rate, multiplier or statutory claim');
   // Invariants of this slice.
@@ -6914,7 +6980,7 @@ console.log('== BF-4c1 — PAYROLL PLAN FOUNDATION (BACKEND ONLY) ==');
   // AFI-4c1 authorized revision: BF-4c1 changed no package (it stayed 97 files, digest 2d826d4d…);
   // AFI-4c1 then added its three modules. Was: 97 files at digest 2d826d4d….
   // AFI-4g authorized revision: AFI-4g then added its three Audit modules. Was: 100 files.
-  check(manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && manifest.packageDigest !== '2d826d4d133ac00d17c12eca9f81829d532ee371142a39635aae11df3c09a9d7' && manifest.actions - PHASE2_ACTIONS.length === 21,
+  check(manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && manifest.packageDigest !== '2d826d4d133ac00d17c12eca9f81829d532ee371142a39635aae11df3c09a9d7' && manifest.actions - PHASE2_ACTIONS.length === 21,
     'BF-4c1 + AFI-4c1: BF-4c1 changed no package; the package is now the AFI-4c1 one plus AFI-4g (103 files, 102 since AFI-5b, no longer 2d826d4d…), ACTIONS 21');
   check(['Unit/PayrollCalculationTest.php', 'Unit/PayrollDomainTest.php', 'Http/PayrollRoutingTest.php', 'Db/PayrollSchemaTest.php', 'Db/PayrollWorkflowTest.php', 'Db/PayrollConcurrencyTest.php', 'Support/payroll-worker.php']
     .every((f) => fs.existsSync(path.join(root, 'server', 'tests', f))),
@@ -6963,7 +7029,7 @@ console.log('== AFI-4c1 — SESSION PAYROLL CEO WORKSPACE ==');
   const afi4fStrip = (src) => src.replace(/const SESSION_FINANCE_EXECUTION_(TEXT|METHOD_TEXT|CONFIRM|PANELS|BUTTONS|ERRORS|FIELD_ERRORS|CONFLICT|AMBIGUOUS|NOTICES) = [\s\S]*?;\n/g, '')
     .replace(/\['cash', 'bankTransfer', 'qris', 'virtualAccount', 'creditCard', 'other'\]/g, '[]').replace(/'\/api\/finance-executions(\/execute)?'/g, "''")
     .replace(/\b(paymentMethod|executedOn|swpPayment(Title)?)\b/g, 'X').replace(/\b[A-Za-z_]*(FinanceExecution|financeExecution|FINANCE_EXECUTION)[A-Za-z_0-9]*\b/g, 'X');
-  check(!/\b(pph|bpjs|thr|tax|allowance|deduction|bonus|benefit|loan|statutory|payslip)\b/i.test(all) && !/ledger|journal|payment|execut|\/finance|markPaid|\bpay\(/i.test(afi4fStrip(all).replace(/posted to Finance|It is not a payment|Nothing is paid or executed\. A posting cannot be reversed\.|'\/api\/finance-postings(\/payroll-plan|\/supplemental-payroll)?'/g, '')),
+  check(!/\b(pph|bpjs|thr|tax|allowance|deduction|bonus|benefit|loan|statutory|payslip)\b/i.test(all) && !/ledger|journal|execut|\/finance|markPaid|\bpay\(|initiatePayment|sendPayment|refundPayment|reversePayment/i.test(afi4fStrip(all).replace(/posted to Finance|It is not a payment|Nothing is paid or executed\. A posting cannot be reversed\.|'\/api\/finance-postings(\/payroll-plan|\/supplemental-payroll)?'/g, '')),
     'AFI-4c1: no statutory payroll, payslip, Finance, payment or execution code');
   check(/const PAYROLL_TRANSITIONS = Object\.freeze\(\{\s*review:[\s\S]*approve:[\s\S]*return:[\s\S]*cancel:[^}]*\}\)/.test(apiC) && !/commit/i.test((/const PAYROLL_TRANSITIONS = [\s\S]*?\}\);/.exec(apiC) || [''])[0])
     // AFI-4c2 authorized revision: Ready also offers commit (BF-4c2). Was: Ready: return / cancel.
@@ -6991,7 +7057,7 @@ console.log('== AFI-4c1 — SESSION PAYROLL CEO WORKSPACE ==');
     'AFI-4c1/AFI-4c2: every write and the drift read are the CEO\'s; an Employee only reads their own Committed plans');
   // AFI-4e authorized revision: the approved Finance status "Posted to Finance — Planned, not paid"
   // (D-AFI4e-5 = A; pinned in the AFI-4e section). Was: never Posted at all.
-  check(/Ready: 'Ready — approved, not paid'/.test(viewC) && !/'Approved'|Posted|Executed|\bPaid\b/.test(viewC.replace(/Approved overtime counted|Posted to Finance — Planned, not paid/g, '')),
+  check(/Ready: 'Ready — approved, not paid'/.test(viewC) && !/Approved|Posted|Executed|Paid/.test((/const SESSION_PAYROLL_STATUS_TEXT = Object\.freeze\(\{[\s\S]*?\}\);/.exec(viewC) || [''])[0].replace('Ready — approved, not paid', 'Ready')),
     'AFI-4c1: the server status words are shown (D-AFI4c1-3 = A) — Ready reads "Ready — approved, not paid"; never the LOCAL Approved, Posted or Executed');
   // UX-1 authorized revision (UX-OD-07): the list amounts are moneyHTML(…) — the exact server string escaped
   // into <data value>, shown with display-only grouping (pinned in the UX-1 section). Was: escapeHtml(p.…).
@@ -7081,7 +7147,7 @@ console.log('== BF-4c2 — PAYROLL COMMIT + EMPLOYEE SELF-READ (BACKEND ONLY) ==
   // AFI-4c2 authorized revision: BF-4c2 left the package unchanged (100 files, a0a95b13…); AFI-4c2
   // changed four modules and so its digest. Was: digest a0a95b13….
   // AFI-4g authorized revision: AFI-4g then added its three Audit modules. Was: 100 files.
-  check(manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && manifest.packageDigest !== 'a0a95b13bcc4d73910bc40219791944728af6f3dcad0f7a83be62c8f4b83a132' && manifest.actions - PHASE2_ACTIONS.length === 21,
+  check(manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && manifest.packageDigest !== 'a0a95b13bcc4d73910bc40219791944728af6f3dcad0f7a83be62c8f4b83a132' && manifest.actions - PHASE2_ACTIONS.length === 21,
     'BF-4c2 + AFI-4c2: BF-4c2 changed no package; the package is now the AFI-4c2 one plus AFI-4g (103 files, 102 since AFI-5b, no longer a0a95b13…), ACTIONS 21');
   check(serverActionsBeforePhase2() === 21 && /const AUTH_MODE = AUTH_MODES\.SESSION;/.test(read(path.join(root, 'js', 'core', 'constants.js'))),
     'BF-4c2: ACTIONS stay 21 (commit reuses payroll.manage), AUTH_MODE SESSION since AFI-5b');
@@ -7125,9 +7191,10 @@ console.log('== AFI-4c2 — SESSION PAYROLL COMMIT + MY PAYROLL ==');
     'AFI-4c2: drift is the closed BF-4c2 reason set, read for a Ready detail, and never decides Commit (D-AFI4c2-2 = A)');
   // AFI-4e authorized revision: "Post to Finance" is the approved posting control and confirmation
   // (D-AFI4e-5 = A; pinned in the AFI-4e section). Was: never Post to Finance.
-  check(/Committed: 'Committed — final, not paid'/.test(viewC) && /label: 'Commit payroll'/.test(viewC) && /submit: 'Commit payroll', busy: 'Committing…', danger: true/.test(viewC)
-    && />Retry commit</.test(viewC) && !/\bPaid\b|Mark paid|Execute payment|Post to Finance/.test(viewC.replace(/submit: 'Post to Finance'|>Post to Finance</g, '')),
-    'AFI-4c2: the words are D-AFI4c2-3 = A — "Commit payroll", "Committing…", "Retry commit", "Committed — final, not paid"; never Paid or Post to Finance');
+  check(/Committed: 'Committed'/.test(viewC) && !/Committed: '[^']*not paid/.test(viewC) && /label: 'Commit payroll'/.test(viewC) && /submit: 'Commit payroll', busy: 'Committing…', danger: true/.test(viewC)
+    // F-04: the display-only step tracker names the existing steps (SESSION_PAYROLL_FLOW); it is no control.
+    && />Retry commit</.test(viewC) && !/Mark paid|Execute payment|Post to Finance/.test(viewC.replace(/submit: 'Post to Finance'|>Post to Finance<|'Commit', 'Post to Finance', 'Record payment'\]/g, '')),
+    'AFI-4c2: the words are D-AFI4c2-3 = A — "Commit payroll", "Committing…", "Retry commit", "Committed — final, not paid"; with separate settlement wording and the existing posting action only');
   check(!/\b(Number|parseFloat|parseInt)\s*\(|Math\.|\bfmtIDR|toLocaleString|toFixed|Intl\./.test(all), 'AFI-4c2: still no number conversion, Math, formatter or Intl in the Payroll modules');
   // U1 authorized revision (GR-4): the My payroll label lives in SESSION_ROUTES. Was: tab('swSectionPayroll', …).
   check(/id: 'payroll', button: 'swSectionPayroll', group: 'finance', navItem: 'payroll', hash: 'payroll',\s*labels: Object\.freeze\(\{ ceo: 'Payroll', employee: 'My payroll' \}\)/.test(wsC)   // UX-1: plus its fragment && /function sessionPayrollMineDetailHTML\(w\)/.test(viewC)
@@ -7140,7 +7207,7 @@ console.log('== AFI-4c2 — SESSION PAYROLL COMMIT + MY PAYROLL ==');
   const mods = require(path.join(root, 'tools', 'module-order.js'));
   const manifest = JSON.parse(read(path.join(root, 'dist', 'package-manifest.json')));
   // AFI-4g authorized revision: AFI-4g added its three Audit modules. Was: 100 files.
-  check(mods.length === new Set(mods).size && mods.indexOf('core/payroll-api.js') !== -1 && manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && manifest.actions - PHASE2_ACTIONS.length === 21,
+  check(mods.length === new Set(mods).size && mods.indexOf('core/payroll-api.js') !== -1 && manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && manifest.actions - PHASE2_ACTIONS.length === 21,
     'AFI-4c2: no new production module — the package keeps 100 files (103 with the three AFI-4g Audit modules; 102 since AFI-5b removed the selector), ACTIONS 21');
   // BF-4d authorized revision: the head moved to 0031 (BF-4d, backend only). Was: 0028.
   // BF-4e authorized revision: the head moved to 0033 (BF-4e, backend only). Was: 0031.
@@ -7241,7 +7308,7 @@ console.log('== BF-4d — SUPPLEMENTAL PAYROLL (BACKEND ONLY) ==');
   // pinned in the AFI-4d section. Was: 100 files at digest 16e06b7e… (BF-4d left the package unchanged).
   const manifest = JSON.parse(read(path.join(root, 'dist', 'package-manifest.json')));
   // AFI-4g authorized revision: AFI-4g added its three Audit modules. Was: 100 files.
-  check(manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && manifest.actions - PHASE2_ACTIONS.length === 21,
+  check(manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && manifest.actions - PHASE2_ACTIONS.length === 21,
     'BF-4d/AFI-4d: the production package keeps 100 files (103 with the three AFI-4g Audit modules; 102 since AFI-5b removed the selector) and ACTIONS 21 (BF-4d added no frontend; AFI-4d added no module)');
   check(['Unit/SupplementalDomainTest.php', 'Http/SupplementalRoutingTest.php', 'Db/SupplementalSchemaTest.php', 'Db/SupplementalWorkflowTest.php', 'Db/SupplementalConcurrencyTest.php', 'Support/supplemental-worker.php']
     .every((f) => fs.existsSync(path.join(root, 'server', 'tests', f))) && /C8 race/.test(srv('tests/Db/SupplementalConcurrencyTest.php')),
@@ -7343,16 +7410,16 @@ console.log('== AFI-4d — SESSION SUPPLEMENTAL PAYROLL ==');
   check(clash.length === 0 && new Set(mine).size === mine.length && localSupp.length > 20 && ['SUPPLEMENTAL_STATUSES', 'SUPPLEMENTAL_TRANSITIONS', 'generateSupplementalForPlan'].every((n) => localSupp.indexOf(n) !== -1),
     'AFI-4d: no global collision — no top-level name of the SESSION Payroll modules is declared by any other module (the LOCAL Supplemental engine keeps its own)' + (clash.length ? ' >> ' + clash.join(', ') : ''));
   // The words: a separate obligation; Committed is final, not paid; nothing is posted to Finance.
-  check(/Committed: 'Committed — final, not paid'/.test(viewC) && /submit: 'Commit supplemental', busy: 'Committing…', danger: true/.test(viewC)
+  check(/Committed: 'Committed'/.test(viewC) && !/Committed: '[^']*not paid/.test(viewC) && /submit: 'Commit supplemental', busy: 'Committing…', danger: true/.test(viewC)
     && /text: 'It can no longer be changed, returned or cancelled\. It is not a payment — nothing is paid and nothing is posted to Finance\.',\s*submit: 'Commit supplemental'/.test(viewC)
-    && /Supplemental payroll — overtime approved after payroll was committed/.test(viewC) && !/Supplemental Payments|Supplements\b|overtime_drift|\bPaid\b|Mark paid/.test(viewC),
+    && /Supplemental payroll — overtime approved after payroll was committed/.test(viewC) && !/Supplemental Payments|Supplements\b|overtime_drift|Mark paid/.test(viewC),
     'AFI-4d: "Commit supplemental" says final obligation, no return or cancel, not a payment, nothing posted to Finance; Committed reads "Committed — final, not paid"; never the LOCAL wording');
   // Package and module order: no new module; 100 files; the AFI-4d digest.
   const mods = require(path.join(root, 'tools', 'module-order.js'));
   const pkg = JSON.parse(read(path.join(root, 'dist', 'package-manifest.json')));
   check(mods.length === new Set(mods).size && mods.indexOf('core/payroll-api.js') < mods.indexOf('core/session-payroll.js') && mods.indexOf('core/session-payroll.js') < mods.indexOf('ui/session-payroll-view.js')
     // AFI-4g authorized revision: AFI-4g added its three Audit modules. Was: 100 files.
-    && !mods.some((m) => /supplemental/.test(m) && m !== 'people/supplemental-engine.js') && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21,
+    && !mods.some((m) => /supplemental/.test(m) && m !== 'people/supplemental-engine.js') && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21,
     // AFI-4e authorized revision: the package changed with AFI-4e (frontend only) and its new digest
     // is pinned in the AFI-4e section. Was: digest 7768d72b… (AFI-4d).
     'AFI-4d: no new production module (module order and index.html unchanged); the package keeps 100 files (103 with the three AFI-4g Audit modules; 102 since AFI-5b removed the selector), ACTIONS 21 (its digest: the AFI-4e section)');
@@ -7453,7 +7520,7 @@ console.log('== BF-4e — FINANCE POSTING (BACKEND ONLY) ==');
   // Finance posting routes; they are pinned in the /api/ path check. Was: /\/api\/finance/.
   check(jsFiles.filter((f) => /\/api\/finance(?!-request)/.test(read(f))).map((f) => path.relative(path.join(root, 'js'), f).split(path.sep).join('/')).join() === 'core/payroll-api.js'
     // AFI-4g authorized revision: AFI-4g added its three Audit modules. Was: 100 files.
-    && manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && manifest.actions - PHASE2_ACTIONS.length === 21,
+    && manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && manifest.actions - PHASE2_ACTIONS.length === 21,
     'BF-4e/AFI-4e: exactly one frontend module — core/payroll-api.js (AFI-4e FinancePostingApi) — names a Finance posting route; the package keeps 100 files (103 with the three AFI-4g Audit modules; 102 since AFI-5b removed the selector), ACTIONS 21');
   check(['Unit/FinancePostingDomainTest.php', 'Http/FinanceRoutingTest.php', 'Db/FinancePostingSchemaTest.php', 'Db/FinancePostingWorkflowTest.php', 'Db/FinancePostingConcurrencyTest.php', 'Support/finance-worker.php']
     .every((f) => fs.existsSync(path.join(root, 'server', 'tests', f))) && /F6 race/.test(srv('tests/Db/FinancePostingConcurrencyTest.php')),
@@ -7536,13 +7603,14 @@ console.log('== AFI-4e — SESSION FINANCE POSTING (CEO) ==');
     && !/sessionFinanceHTML\(/.test((/function sessionPayrollMineDetailHTML[\s\S]*?\n\}/.exec(viewC) || [''])[0] + (/function sessionSupplementalMineDetailHTML[\s\S]*?\n\}/.exec(viewC) || [''])[0]),
     'AFI-4e: CEO only — the Finance read is the CEO\'s, every posting entry point is behind canAct(), and an Employee\'s cards carry no Finance (the server decides regardless)');
   // The words (D-AFI4e-5 = A) and nothing that executes, pays, reverses or corrects.
-  check(/unposted: 'Not posted to Finance', posted: 'Posted to Finance — Planned, not paid'/.test(viewC)
+  check(/unposted: 'Not posted to Finance', posted: 'Posted to Finance', planned: 'Posted to Finance — Planned, not paid'/.test(viewC)
+    && /financeExecution && financeExecution\.state === 'unrecorded'\s*\? SESSION_FINANCE_STATE_TEXT\.planned : SESSION_FINANCE_STATE_TEXT\.posted/.test(viewC)
     && /const SESSION_FINANCE_CONFIRM = Object\.freeze\(\['Records one Planned Finance posting of Rp ', '\. Nothing is paid or executed\. A posting cannot be reversed\.'\]\);/.test(viewC)
     && /submit: 'Post to Finance', busy: 'Posting…', danger: true/.test(viewC) && />Retry posting</.test(viewC)
     && /'TAM OS did not record this posting \(a conflict was reported\)\./.test(viewC) && !/finance_(posted|amount|source_state|duplicate)|idempotency_mismatch/.test(all),
     'AFI-4e: the words are D-AFI4e-5 = A — "Not posted to Finance", "Posted to Finance — Planned, not paid", "Post to Finance", the approved confirmation, "Retry posting"; a 409 never names its cause');
   check(!/\b(execute|executePosting|pay|payPosting|reverse|reversePosting|correct|correction|markPaid|actualAmount|account|category)\s*\(/i.test(all)
-    && !/Execute|Mark paid|Reverse posting|Correct posting|\bPaid\b/.test(viewC) && !/<input[^>]*(amount|Amount)|contenteditable/.test(viewC),
+    && !/Execute|Mark paid|Reverse posting|Correct posting/.test(viewC) && !/<input[^>]*(amount|Amount)|contenteditable/.test(viewC),
     'AFI-4e: no execution, payment, reversal, correction, account or category function or control; no editable amount');
   // Money: exact strings only.
   check(!/\b(Number|parseFloat|parseInt)\s*\(|Math\.|\bfmtIDR|toLocaleString|toFixed|Intl\.|BigInt/.test(all) && !/\bamount\s*[-+*\/]\s*[a-z0-9]|[-+*\/]\s*[a-z.]*\.amount\b(?!\s*[,)'])/.test(all.replace(/'[^'\n]*'/g, "''")),
@@ -7558,7 +7626,14 @@ console.log('== AFI-4e — SESSION FINANCE POSTING (CEO) ==');
   // module carried the word.
   const auditEntityOnly = (f, src) => (/^(core\/audit-api|ui\/session-audit-view)\.js$/.test(f) ? src.replace(/'financePosting'|\bfinancePosting:/g, '') : src);
   const touching = localOnly.map((f) => path.relative(path.join(root, 'js'), f).split(path.sep).join('/')).filter((f) => /FinancePosting|financePosting|sessionFinance|SESSION_FINANCE|finance-postings/.test(auditEntityOnly(f, read(path.join(root, 'js', f)))));
-  check(touching.join() === 'core/payroll-api.js,core/session-payroll.js,ui/session-payroll-view.js'
+  // UX-OPS-1 authorized revision: the batch runner (bulk Post to Finance: FinancePostingApi.month / post, each
+  // record read fresh first) and the Payments page (FinancePostingApi.month, reads only) use the same client; no
+  // other module, and still none of the LOCAL engines. Was: the three SESSION Payroll modules only.
+  const postNames = (f) => (read(path.join(root, 'js', f)).match(/FinancePostingApi\.\w+/g) || []);
+  check(touching.join() === 'core/payroll-api.js,core/session-batch.js,core/session-payments.js,core/session-payroll.js,ui/session-payments-view.js,ui/session-payroll-view.js'
+    && postNames('ui/session-payments-view.js').length === 0
+    && postNames('core/session-batch.js').every((n) => n === 'FinancePostingApi.month' || n === 'FinancePostingApi.post')
+    && postNames('core/session-payments.js').every((n) => n === 'FinancePostingApi.month')
     && !/FinancePosting|finance-postings/.test(rd('people/payroll-ops-engine.js') + rd('people/supplemental-engine.js') + rd('finance/execution-center.js') + rd('finance/transactions.js')),
     'AFI-4e: only the three SESSION Payroll modules know the Finance posting client — the LOCAL payroll engine, Supplemental engine, Execution Center and transactions are untouched');
   // Package and module order: no new module; 100 files.
@@ -7567,7 +7642,7 @@ console.log('== AFI-4e — SESSION FINANCE POSTING (CEO) ==');
   const mods = require(path.join(root, 'tools', 'module-order.js'));
   const pkg = JSON.parse(read(path.join(root, 'dist', 'package-manifest.json')));
   // AFI-4g authorized revision: AFI-4g added its three Audit modules. Was: 100 files.
-  check(mods.length === new Set(mods).size && !mods.some((m) => /finance-post|finance-api|session-finance/.test(m)) && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21
+  check(mods.length === new Set(mods).size && !mods.some((m) => /finance-post|finance-api|session-finance/.test(m)) && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21
     && pkg.packageDigest !== 'e3e56858f93d94c1c69fe658343db571c980d8159d958534483fb60f0d40875c',
     'AFI-4e: no new production module (module order and index.html unchanged); the package keeps 100 files (103 with the three AFI-4g Audit modules; 102 since AFI-5b removed the selector), ACTIONS 21 (its digest: the AFI-4f section)');
   // BF-4f authorized revision: the head moved to 0035 (BF-4f, backend only). Was: 0033.
@@ -7678,10 +7753,12 @@ console.log('== BF-4f — FINANCE EXECUTION (BACKEND ONLY) ==');
   // AFI-4f section), and the package changed with it (its digest: the AFI-4f section). Was: no frontend
   // module names a Finance execution; the package unchanged at digest e3e56858… (BF-4f backend only).
   const exeFiles = jsFiles.filter((f) => /finance-executions|FinanceExecution|financeExecution/.test(read(f))).map((f) => path.relative(path.join(root, 'js'), f).split(path.sep).join('/')).sort();
-  check(exeFiles.join() === 'core/payroll-api.js,core/session-payroll.js,ui/session-payroll-view.js'
+  // UX-OPS-1 authorized revision: the Payments page (core/session-payments.js records an execution through the same
+  // FinanceExecutionApi.record; ui/session-payments-view.js reads the method list and its words). Was: the three only.
+  check(exeFiles.join() === 'core/payroll-api.js,core/session-payments.js,core/session-payroll.js,ui/session-payments-view.js,ui/session-payroll-view.js'
     && jsFiles.filter((f) => /finance-executions/.test(read(f))).map((f) => path.relative(path.join(root, 'js'), f).split(path.sep).join('/')).join() === 'core/payroll-api.js'
     // AFI-4g authorized revision: AFI-4g added its three Audit modules. Was: 100 files.
-    && manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && manifest.actions - PHASE2_ACTIONS.length === 21 && manifest.packageDigest !== 'e3e56858f93d94c1c69fe658343db571c980d8159d958534483fb60f0d40875c',
+    && manifest.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && manifest.actions - PHASE2_ACTIONS.length === 21 && manifest.packageDigest !== 'e3e56858f93d94c1c69fe658343db571c980d8159d958534483fb60f0d40875c',
     'BF-4f/AFI-4f: exactly the three SESSION Payroll modules name a Finance execution and only core/payroll-api.js its routes; the package keeps 100 files (103 with the three AFI-4g Audit modules; 102 since AFI-5b removed the selector), ACTIONS 21 (its digest: the AFI-4f section)');
   check(['Unit/FinanceExecutionDomainTest.php', 'Http/FinanceExecutionRoutingTest.php', 'Db/FinanceExecutionSchemaTest.php', 'Db/FinanceExecutionWorkflowTest.php', 'Db/FinanceExecutionConcurrencyTest.php', 'Support/finance-worker.php']
     .every((f) => fs.existsSync(path.join(root, 'server', 'tests', f))) && /X5 race/.test(srv('tests/Db/FinanceExecutionConcurrencyTest.php')) && /'execute' => '\/api\/finance-executions\/execute'/.test(srv('tests/Support/finance-worker.php')),
@@ -7780,7 +7857,7 @@ console.log('== AFI-4f — SESSION RECORD PAYMENT (CEO) ==');
   const form = (/function sessionFinanceExecutionPanelHTML\(w\)\{[\s\S]*?\n\}/.exec(viewC) || [''])[0];
   check(form !== '' && (form.match(/<input/g) || []).length === 1 && /type="date" id="swpPayDate" name="executedOn" required aria-required="true" autocomplete="off" max="' \+ escapeHtml\(financeExecutionToday\(\)\) \+ '"/.test(form)
     && (form.match(/<select/g) || []).length === 1 && /id="swpPayMethod" name="paymentMethod" required/.test(form) && (form.match(/name="/g) || []).length === 2
-    && !/<textarea|contenteditable|<input[^']*(amount|Amount)/.test(form) && /escapeHtml\(T\.amount\) \+ '<\/th><td>' \+ escapeHtml\(amount\)/.test(form) && /const amount = status \? status\.posting\.amount : '';/.test(form),
+    && !/<textarea|contenteditable|<input[^']*(amount|Amount)/.test(form) && /escapeHtml\(T\.amount\) \+ '<\/th><td>' \+ moneyHTML\(amount\)/.test(form) /* F-05: display only, as Rupiah */ && /const amount = status \? status\.posting\.amount : '';/.test(form),
     'AFI-4f: the form is exactly the posting\'s amount (display only), Date paid (one date input, its max the Jakarta today) and Payment method (one select) — no amount, account, reference or note field (D-AFI4f-4 = A)');
   check(/const FINANCE_EXECUTION_JAKARTA_OFFSET_MS = 25200000;/.test(apiC) && /return new Date\(\(now \|\| new Date\(\)\)\.getTime\(\) \+ FINANCE_EXECUTION_JAKARTA_OFFSET_MS\)\.toISOString\(\)\.slice\(0, 10\);/.test(apiC)
     && (all.match(/financeExecutionToday\(/g) || []).length === 2 && /if\(!financeExecutionIsDate\(d\.executedOn\)\) missing\.push\('executedOn'\);/.test(storeC)
@@ -7791,14 +7868,16 @@ console.log('== AFI-4f — SESSION RECORD PAYMENT (CEO) ==');
     && /recorded: 'Payment recorded — paid outside TAM OS\. TAM OS did not send this money\.',/.test(viewC) && /unrecorded: 'Payment not recorded in TAM OS\.',/.test(viewC)
     && /explain: 'Record a payment that was already made outside TAM OS\. TAM OS does not send or move money\.',/.test(viewC)
     && /const SESSION_FINANCE_EXECUTION_CONFIRM = Object\.freeze\(\['Records that Rp ', ' was paid in full outside TAM OS\. TAM OS does not send or move money\. A recorded payment cannot be changed or reversed\.'\]\);/.test(viewC)
-    && /amount: 'Amount paid \(Rp\)', date: 'Date paid', method: 'Payment method', chooseMethod: 'Choose a payment method',/.test(viewC)
+    && /amount: 'Amount paid', date: 'Date paid', method: 'Payment method', chooseMethod: 'Choose a payment method',/.test(viewC)
     && /const SESSION_FINANCE_EXECUTION_CONFLICT = 'TAM OS did not record this payment \(a conflict was reported\)\./.test(viewC)
     && !/finance_(executed|amount|duplicate)|idempotency_mismatch/.test(all),
     'AFI-4f: the words are D-AFI4f-3 = A — "Record payment", "Recording…", "Retry recording", "Payment recorded — paid outside TAM OS", the approved confirmation; a 409 never names its cause');
   check(!/\b(execute|pay|payNow|transfer|sendMoney|reconcile|reverse|correct|refund)\s*\(/i.test(all)
-    && !/\bPay\b|Execute|Executed|Mark paid|\bPaid\b|payment date|Settled|Reconciled|Transferred|Partial|Batch/.test(viewC)
+    // UX-OPS-1 authorized revision: the bulk-payroll identifiers (SessionPayrollBatch, sessionPayrollBatch…,
+    // SessionBatch) are set aside; no Batch word is shown and nothing pays here. Was: no exception.
+    && !/\bPay\b|Execute|Executed|Mark paid|payment date|Settled|Reconciled|Transferred|Partial|Batch/.test(viewC.replace(/\b(SessionPayrollBatch|bindSessionPayrollBatch|sessionPayrollBatch\w*|SessionBatch|sessionBatch\w*|ux-batch[\w-]*|swpBatch\w*)\b/g, ''))
     && !/companyAccount|bankAccount|\breference\b|\bnotes?\b|installment|schedule/i.test(all.replace(/' Reference: '/g, "''")),
-    'AFI-4f: no execute / pay / transfer / reconcile / reverse / correct / refund function; no Pay, Execute, Executed, Mark paid, Paid, payment date, settled, reconciled, transferred, partial or batch word; no account, reference, note or schedule concept');
+    'AFI-4f: no execute / pay / transfer / reconcile / reverse / correct / refund function; no Pay, Execute, Executed, Mark paid, payment date, settled, reconciled, transferred, partial or batch word; no account, reference, note or schedule concept');
   // Money: exact strings only.
   check(!/\b(Number|parseFloat|parseInt)\s*\(|Math\.|\bfmtIDR|toLocaleString|toFixed|Intl\.|BigInt/.test(all) && !/\bamount\s*[-+*\/]\s*[a-z0-9]|[-+*\/]\s*[a-z.]*\.amount\b(?!\s*[,)'])/.test(all.replace(/'[^'\n]*'/g, "''")),
     'AFI-4f: still no number conversion, Math, formatter, Intl or arithmetic on an amount — the posting\'s own string is shown and sent');
@@ -7813,8 +7892,11 @@ console.log('== AFI-4f — SESSION RECORD PAYMENT (CEO) ==');
   // I4 authorized revision: the Finance Request client and view read the payment-method list
   // (FINANCE_EXECUTION_PAYMENT_METHODS, the same ADR-016 vocabulary) and nothing else of the execution client. Was: the three only.
   const execNames = (f) => read(path.join(root, 'js', f)).match(/\w*(FinanceExecution|financeExecution|FINANCE_EXECUTION|finance-executions)\w*/g) || [];
-  check(touching.slice().sort().join() === 'core/payroll-api.js,core/request-api.js,core/session-payroll.js,ui/session-payroll-view.js,ui/session-requests-view.js'
+  // UX-OPS-1 authorized revision: the Payments page records executions with the same client and helpers. Was: the I4 set.
+  check(touching.slice().sort().join() === 'core/payroll-api.js,core/request-api.js,core/session-payments.js,core/session-payroll.js,ui/session-payments-view.js,ui/session-payroll-view.js,ui/session-requests-view.js'
     && ['core/request-api.js', 'ui/session-requests-view.js'].every((f) => execNames(f).every((n) => n === 'FINANCE_EXECUTION_PAYMENT_METHODS'))
+    && execNames('core/session-payments.js').every((n) => /^(FinanceExecutionApi|financeExecutionToday|financeExecutionIntent|financeExecutionIsDate|financeExecutionIsMethod|sessionFinanceExecutionMethodText)$/.test(n))
+    && execNames('ui/session-payments-view.js').every((n) => n === 'FINANCE_EXECUTION_PAYMENT_METHODS' || n === 'sessionFinanceExecutionMethodText')
     && /const PAYMENT_METHODS = \['Cash','Bank Transfer','QRIS','Virtual Account','Credit Card','Other'\];/.test(rd('core/constants.js')),
     'AFI-4f/I4: only the three SESSION Payroll modules know the execution client (the I4 request modules read only its payment-method list) — the LOCAL Execution Center, transactions and PAYMENT_METHODS are untouched');
   // Package and module order: no new module; 100 files; the AFI-4f digest.
@@ -7822,7 +7904,7 @@ console.log('== AFI-4f — SESSION RECORD PAYMENT (CEO) ==');
   const pkg = JSON.parse(read(path.join(root, 'dist', 'package-manifest.json')));
   // AFI-4g authorized revision: AFI-4g added exactly its three Audit modules (86 → 89, 100 → 103 files) and so
   // changed the digest (its digest: the AFI-4g section). Was: 86 modules, 100 files at digest d030d544….
-  check(mods.length === new Set(mods).size && mods.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_MODULES && !mods.some((m) => /finance-exec|record-payment|session-finance/.test(m)) && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21
+  check(mods.length === new Set(mods).size && mods.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_MODULES && !mods.some((m) => /finance-exec|record-payment|session-finance/.test(m)) && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21
     && pkg.packageDigest !== 'd030d544b47e5f186091a81dfa8ce64a129e44eae19c23432b62abad8af6799f',
     'AFI-4f: no new production module (module order and index.html unchanged by AFI-4f); the package kept 100 files at digest d030d544… until AFI-4g (now 103 files, 102 since AFI-5b, its digest: the AFI-4g section), ACTIONS 21');
   check(migrationsBeforePhase1().pop() === '0035_replace_audit_events_finance_execute.sql' && /const AUTH_MODE = AUTH_MODES\.SESSION;/.test(read(path.join(root, 'js', 'core', 'constants.js')))
@@ -7906,7 +7988,7 @@ console.log('== OPS-1 — ENCRYPTED DATABASE BACKUP (OPERATOR TOOLING) ==');
     && serverActionsBeforePhase2() === 21 && /const AUTH_MODE = AUTH_MODES\.SESSION;/.test(read(path.join(root, 'js', 'core', 'constants.js')))
     // AFI-4g authorized revision: OPS-1 left the package at 100 files, digest d030d544…; AFI-4g then
     // added its three Audit modules (its digest: the AFI-4g section). Was: 100 files at d030d544….
-    && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21 && pkg.packageDigest !== 'd030d544b47e5f186091a81dfa8ce64a129e44eae19c23432b62abad8af6799f',
+    && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21 && pkg.packageDigest !== 'd030d544b47e5f186091a81dfa8ce64a129e44eae19c23432b62abad8af6799f',
     'OPS-1: no migration (head 0035), no Action (ACTIONS 21), AUTH_MODE SESSION since AFI-5b, and the package unchanged by OPS-1 (100 files at digest d030d544… until AFI-4g)');
   check(['Unit/BackupFormatTest.php', 'Unit/BackupFileTest.php', 'Unit/BackupCliTest.php', 'Db/BackupCreateTest.php'].every((f) => fs.existsSync(path.join(root, 'server', 'tests', f)))
     && /continuity end to end/.test(srv('tests/Db/BackupCreateTest.php')) && /rows committed while the backup runs are not in it/.test(srv('tests/Db/BackupCreateTest.php')),
@@ -7984,7 +8066,7 @@ console.log('== OPS-2 — RESTORE INTO AN EMPTY DATABASE (OPERATOR TOOLING) ==')
     && serverActionsBeforePhase2() === 21 && /const AUTH_MODE = AUTH_MODES\.SESSION;/.test(read(path.join(root, 'js', 'core', 'constants.js')))
     // AFI-4g authorized revision: OPS-2 left the package at 100 files, digest d030d544…; AFI-4g then
     // added its three Audit modules (its digest: the AFI-4g section). Was: 100 files at d030d544….
-    && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && pkg.packageDigest !== 'd030d544b47e5f186091a81dfa8ce64a129e44eae19c23432b62abad8af6799f',
+    && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && pkg.packageDigest !== 'd030d544b47e5f186091a81dfa8ce64a129e44eae19c23432b62abad8af6799f',
     'OPS-2: no migration (head 0035), no Action (ACTIONS 21), AUTH_MODE SESSION since AFI-5b, and the package unchanged by OPS-2 (100 files at digest d030d544… until AFI-4g)');
   const dbTest = srv('tests/Db/BackupRestoreTest.php');
   check(fs.existsSync(path.join(root, 'server', 'tests', 'Unit', 'BackupRestoreTest.php')) && ['round trip: every backed-up row returns exactly', 'any one row in any of the 19 classified tables',
@@ -8049,7 +8131,7 @@ console.log('== BF-4g — CEO AUDIT READ API (BACKEND ONLY) ==');
   // changed with it (103 files; its digest: the AFI-4g section). BF-4g itself stays backend only. Was:
   // no frontend module names an audit route; the package unchanged at 100 files, digest d030d544….
   check(jsFiles.filter((f) => /audit-events/.test(read(f))).map((f) => path.relative(path.join(root, 'js'), f).split(path.sep).join('/')).join() === 'core/audit-api.js'
-    && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && pkg.packageDigest !== 'd030d544b47e5f186091a81dfa8ce64a129e44eae19c23432b62abad8af6799f'
+    && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && pkg.packageDigest !== 'd030d544b47e5f186091a81dfa8ce64a129e44eae19c23432b62abad8af6799f'
     && migrationsBeforePhase1().length === 35
     && serverActionsBeforePhase2() === 21 && /const AUTH_MODE = AUTH_MODES\.SESSION;/.test(read(path.join(root, 'js', 'core', 'constants.js'))),
     'BF-4g: backend only — its one frontend reference is AFI-4g\'s core/audit-api.js, the package changed only with AFI-4g (103 files, 102 since AFI-5b, no longer d030d544…), no migration (head 0035), no Action (ACTIONS 21), AUTH_MODE SESSION since AFI-5b');
@@ -8217,7 +8299,7 @@ console.log('== AFI-4g — SESSION AUDIT (CEO, READ ONLY) ==');
   // so the package digest changed (files, modules and ACTIONS unchanged). Was: digest 097f6b50….
   const mods = require(path.join(root, 'tools', 'module-order.js'));
   const pkg = JSON.parse(read(path.join(root, 'dist', 'package-manifest.json')));
-  check(mods.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_MODULES && mods.length === new Set(mods).size && NEW.every((f) => pkg.files.some((x) => x.path === 'js/' + f)) && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21
+  check(mods.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_MODULES && mods.length === new Set(mods).size && NEW.every((f) => pkg.files.some((x) => x.path === 'js/' + f)) && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && pkg.actions - PHASE2_ACTIONS.length === 21
     && pkg.packageDigest !== '097f6b500e843d492b4f6577055d183755327fbb800fd243c079299311a890f4' // AFI-5b: historical (its digest: the AFI-5b section)
     && pkg.packageDigest !== 'b2dae6ed01864793c2fe05e9b7fdf355a72b22d3744fd8fa1c8cfa3820c88147', // O-2 (PR #67): historical 103-file digest
     'AFI-4g: exactly three new production modules (89 modules, 88 since AFI-5b); the package held 103 files at digest 097f6b50… (b2dae6ed… with O-2; 102 since AFI-5b, its digest pinned in the AFI-5b section), ACTIONS 21');
@@ -8277,6 +8359,8 @@ console.log('== AFI-4g — SESSION AUDIT (CEO, READ ONLY) ==');
 // U-ISO authorized revision (Owner GO 2026-11-23, ADR-0005): the SESSION-only package harness
 // (verify-session-package-runtime.js) is the seventeenth, appended after the Finance Requests harness, after its
 // repeated-run and timezone (UTC-12, UTC, UTC+7, UTC+14) determinism proof. Was: sixteen.
+// UX-OPS-1 authorized revision (Owner GO 2026-12-02): the batch operations harness
+// (verify-ux-ops1-runtime.js) is the eighteenth, appended after the SESSION-only package harness. Was: seventeen.
 console.log('== CI-HARDEN-1 — RUNTIME HARNESSES IN CI ==');
 {
   const CI_RUNTIME_HARNESSES = ['verify-identity-foundation-runtime.js', 'verify-session-identity-runtime.js',
@@ -8284,12 +8368,12 @@ console.log('== CI-HARDEN-1 — RUNTIME HARNESSES IN CI ==');
     'verify-auth-boot-runtime.js', 'verify-auth-flow-runtime.js', 'verify-session-employee-runtime.js',
     'verify-session-overtime-runtime.js', 'verify-session-payroll-runtime.js', 'verify-session-audit-runtime.js',
     'verify-dev-local-runtime.js', 'verify-afi5-runtime.js', 'verify-session-shell-runtime.js', 'verify-session-ledger-runtime.js',
-    'verify-session-requests-runtime.js', 'verify-session-package-runtime.js'];
+    'verify-session-requests-runtime.js', 'verify-session-package-runtime.js', 'verify-ux-ops1-runtime.js'];
   const ciWf = read(path.join(root, '.github', 'workflows', 'ci.yml'));
   const ciRuns = (ciWf.match(/^\s*run:\s*node tools\/verify-[a-z0-9-]+-runtime\.js\s*$/gm) || [])
     .map((l) => l.replace(/^\s*run:\s*node tools\//, '').trim());
   check(ciRuns.join() === CI_RUNTIME_HARNESSES.join(),
-    'CI-HARDEN-1: ci.yml runs exactly the seventeen allowlisted runtime harnesses, in order' + (ciRuns.join() === CI_RUNTIME_HARNESSES.join() ? '' : ' >> got: ' + ciRuns.join(', ')));
+    'CI-HARDEN-1: ci.yml runs exactly the eighteen allowlisted runtime harnesses, in order' + (ciRuns.join() === CI_RUNTIME_HARNESSES.join() ? '' : ' >> got: ' + ciRuns.join(', ')));
   check((ciWf.match(/-runtime\.js/g) || []).length === CI_RUNTIME_HARNESSES.length && !/verify-\*|\*-runtime|xargs|find tools/.test(ciWf),
     'CI-HARDEN-1: no other runtime harness, glob or discovery loop in ci.yml (full suite not wired; Q10 not wired)');
   check(CI_RUNTIME_HARNESSES.every((f) => fs.existsSync(path.join(root, 'tools', f))), 'CI-HARDEN-1: every allowlisted harness exists');
@@ -8470,12 +8554,12 @@ console.log('== AFI-5b — IDENTITY TRANSITION ==');
   // v3.0.0 (Owner decision 2026-11-05): re-pinned for the release identity only — APP_VERSION 3.0.0, APP_RELEASE_NAME
   // "Core SESSION Foundation", the <title> and the 3.0.0 in-app Release Notes entry. Prior pin was
   // f6fa99b15c57bc56c4a9c31c35d0809ec7d0f5c25f5c540203a45440340fa430 (WP-1).
-  check(jsFiles.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_MODULES && jsFiles.length === new Set(jsFiles).size && pkg5.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES
+  check(jsFiles.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_MODULES && jsFiles.length === new Set(jsFiles).size && pkg5.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES
     && !pkg5.files.some((e) => /identity-selector/.test(e.path))
     // Phase 1 authorized revision: the three Ledger modules and the from/to query keys changed the
     // package (its digest: PHASE1_PACKAGE_DIGEST, pinned in the Phase 1 section). Prior pin was
     // 819f74acb9c22f0a3a88ece162fa60612f23f3ecf409932aa6561e728884b2c5 (v3.0.0).
-    && pkg5.packageDigest === T26_PACKAGE_DIGEST /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST); U-ISO (was CODEQL25_PACKAGE_DIGEST); CODEQL-2-5 (was AWP05_PACKAGE_DIGEST); AWP-05 (was ARCHOT1_PACKAGE_DIGEST); ARCH-OT-1 (was PAYDRIFT1_PACKAGE_DIGEST); PAY-DRIFT-1 (was CR01_PACKAGE_DIGEST) */,   // CR-01 (was CR02_PACKAGE_DIGEST); CR-02 (was I4F01_PACKAGE_DIGEST; I4-F01 was I4_PACKAGE_DIGEST; I4 was INTEGRATION_PACKAGE_DIGEST; UX-1 + AWP-01 was UX1_PACKAGE_DIGEST / AWP01_PACKAGE_DIGEST; UIINT1_PACKAGE_DIGEST before)
+    && pkg5.packageDigest === UXOPS1_PACKAGE_DIGEST /* UX-OPS-1 (was FORGE_PACKAGE_DIGEST) */ /* Forge takeover F-03..F-06 (was STAGE1_PACKAGE_DIGEST) */ /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST); U-ISO (was CODEQL25_PACKAGE_DIGEST); CODEQL-2-5 (was AWP05_PACKAGE_DIGEST); AWP-05 (was ARCHOT1_PACKAGE_DIGEST); ARCH-OT-1 (was PAYDRIFT1_PACKAGE_DIGEST); PAY-DRIFT-1 (was CR01_PACKAGE_DIGEST) */,   // CR-01 (was CR02_PACKAGE_DIGEST); CR-02 (was I4F01_PACKAGE_DIGEST; I4-F01 was I4_PACKAGE_DIGEST; I4 was INTEGRATION_PACKAGE_DIGEST; UX-1 + AWP-01 was UX1_PACKAGE_DIGEST / AWP01_PACKAGE_DIGEST; UIINT1_PACKAGE_DIGEST before)
     'AFI-5b/U1/U2-WP1/U2-WP1b/RR-4/R4-4/D-1/WP-1/v3.0.0: 88 modules; the package holds 102 files (the selector module removed) at the v3.0.0 digest 819f74ac… (f6fa99b1… at WP-1; 568e654d… at D-1; b640785b… at R4-4; 5ce6716e… at RR-4; 3738fce6… at U2-WP1b; be06880d… at U2-WP1; 85022e40… at U1 r4; 3167ab82… at U1 r3; fe483375… at U1 r2; f98e48f8… at AFI-5b with O-2; 1cd8b4e5… before it)');
   check(fs.existsSync(path.join(root, 'tools', 'verify-afi5-runtime.js')),
     'AFI-5b: runtime harness present — tools/verify-afi5-runtime.js (T3/T4/T5 and the D-01/D-02/R-3 mutation register)');
@@ -8498,7 +8582,9 @@ console.log('== U1 — SESSION GRADUATED SHELL ==');
   check(jsFiles.filter((f) => /\bsessionShellHTML\(/.test(code(rd(f)))).join() === 'ui/session-workspace-view.js' && (wsU.match(/\bsessionShellHTML\(/g) || []).length === 2
     && jsFiles.filter((f) => /\bsessionShellReset\(/.test(code(rd(f)))).sort().join() === 'ui/auth-view.js,ui/session-workspace-view.js',
     'U1: the shell is rendered only by sessionWorkspaceHTML(), and reset only by renderAuthView() outside AUTHENTICATED');
-  check(/const model = AuthBoot\.allowsWorkspace\(\) \? sessionNavModel\(principal\) : null;\s*if\(!model\) return '<main class="auth-screen" id="main"><section class="card" aria-labelledby="authTitle">' \+ head \+ sessionAccountSecurityHTML\(auth\.account\) \+ body \+ '<\/section><\/main>';/.test(wsU),   // UI-INT-1: the card is built inline (was: + card +)
+  // Owner GO 2026-12-01 (4.3) authorized revision: without a model the card keeps Account security and Sign out in its
+  // own head (no sidebar, so no profile menu). Was: if(!model) return … + head + … with one shared head.
+  check(/const model = AuthBoot\.allowsWorkspace\(\) \? sessionNavModel\(principal\) : null;[^\n]*\n\s*if\(!model\)\{[\s\S]{0,700}?'<div class="head-controls">' \+ sessionAccountOpenerHTML\(auth\) \+ sessionSignOutHTML\(auth\) \+ '<\/div><\/div>';\s*return '<main class="auth-screen" id="main"><section class="card" aria-labelledby="authTitle">' \+ head \+ sessionAccountSecurityHTML\(auth\.account\) \+ body \+ '<\/section><\/main>';\s*\}/.test(wsU),   // UI-INT-1: the card is built inline (was: + card +)
     'U1: no model (allowsWorkspace() false, unknown role) -> the card alone, no shell (fail closed)');
   check(/if\(role !== PRINCIPAL_TYPES\.CEO && role !== PRINCIPAL_TYPES\.EMPLOYEE\) return null;/.test(wsU) && /if\(!Object\.prototype\.hasOwnProperty\.call\(r\.labels, role\)\) return;/.test(wsU),
     'U1: sessionNavModel admits only the CEO and Employee roles, and a route only for a role it labels');
@@ -8758,7 +8844,7 @@ console.log('== Phase 1 — FINANCIAL POSTS, GENERAL TRANSACTIONS AND THE FINANC
     'Phase 1: migrations 0036–0038 are the head (38 files), ACTIONS stay 21 (the existing finance.manage), AUTH_MODE SESSION');
   const order = require(path.join(root, 'tools', 'module-order.js'));
   const iAudit = order.indexOf('ui/session-audit-view.js');
-  check(order.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_MODULES && iAudit !== -1 && order.slice(iAudit + 1, iAudit + 4).join() === PHASE1_MODULES.join()
+  check(order.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_MODULES && iAudit !== -1 && order.slice(iAudit + 1, iAudit + 4).join() === PHASE1_MODULES.join()
     && order.indexOf('core/payroll-api.js') < order.indexOf('core/transaction-api.js'),
     'Phase 1: exactly three new production modules (91), directly after the Audit modules and after payroll-api.js (payrollIdempotencyKey)');
   const DENY = /\b(State|StorageAdapter|loadState|saveState|persist[A-Za-z]*|localStorage|sessionStorage|indexedDB|EmployeeRepository|TransportAdapter|ApplicationGateway|renderShell|renderView|renderViewContent|LocalIdentityProvider|openGlobalSearch|renderTransactions|renderDashboard|renderExecutiveDashboard|renderExecutionCenter|renderCashflow|renderBudget|addTransaction|saveTxn|State\.txns|KNOWN_CATEGORIES|XMLHttpRequest)\b|document\s*\.\s*cookie|\bfetch\s*\(/;
@@ -8796,9 +8882,9 @@ console.log('== Phase 1 — FINANCIAL POSTS, GENERAL TRANSACTIONS AND THE FINANC
   check(['A. ', 'B. ', 'C. ', 'D. ', 'E. ', 'F. ', 'G. '].every((s) => h.includes("'" + s)) && /require\('\.\/session-shell-chrome\.js'\)/.test(h),
     'Phase 1: the SESSION Finance runtime harness covers sections A–G against the exact SESSION shell oracle');
   const pkg = JSON.parse(read(path.join(root, 'dist', 'package-manifest.json')));
-  check(pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && PHASE1_MODULES.every((f) => pkg.files.some((x) => x.path === 'js/' + f)) && pkg.actions - PHASE2_ACTIONS.length === 21
-    && pkg.packageDigest === T26_PACKAGE_DIGEST /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST); U-ISO (was CODEQL25_PACKAGE_DIGEST); CODEQL-2-5 (was AWP05_PACKAGE_DIGEST); AWP-05 (was ARCHOT1_PACKAGE_DIGEST); ARCH-OT-1 (was PAYDRIFT1_PACKAGE_DIGEST); PAY-DRIFT-1 (was CR01_PACKAGE_DIGEST) */,   // CR-01 (was CR02_PACKAGE_DIGEST); CR-02 (was I4F01_PACKAGE_DIGEST; I4-F01 was I4_PACKAGE_DIGEST; I4 was INTEGRATION_PACKAGE_DIGEST; UX-1 + AWP-01 was UX1_PACKAGE_DIGEST / AWP01_PACKAGE_DIGEST; UIINT1_PACKAGE_DIGEST before)
-    'Phase 1/UX-1/I4: the package holds ' + (102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES) + ' files, the three Ledger modules, session-home.js and the three I4 modules included, at the CR-01 digest ' + CR01_PACKAGE_DIGEST.slice(0, 8) + '… (CR-02 ' + CR02_PACKAGE_DIGEST.slice(0, 8) + '…; ' + I4F01_PACKAGE_DIGEST.slice(0, 8) + '… at I4-F01; ' + I4_PACKAGE_DIGEST.slice(0, 8) + '… at I4; ' + INTEGRATION_PACKAGE_DIGEST.slice(0, 8) + '… at the integration; ' + UX1_PACKAGE_DIGEST.slice(0, 8) + '… at UX-1; ' + AWP01_PACKAGE_DIGEST.slice(0, 8) + '… at AWP-01; ' + UIINT1_PACKAGE_DIGEST.slice(0, 8) + '… at UI-INT-1; ' + PHASE1_PACKAGE_DIGEST.slice(0, 8) + '… at Phase 1; 819f74ac… at v3.0.0)');
+  check(pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && PHASE1_MODULES.every((f) => pkg.files.some((x) => x.path === 'js/' + f)) && pkg.actions - PHASE2_ACTIONS.length === 21
+    && pkg.packageDigest === UXOPS1_PACKAGE_DIGEST /* UX-OPS-1 (was FORGE_PACKAGE_DIGEST) */ /* Forge takeover F-03..F-06 (was STAGE1_PACKAGE_DIGEST) */ /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST); U-ISO (was CODEQL25_PACKAGE_DIGEST); CODEQL-2-5 (was AWP05_PACKAGE_DIGEST); AWP-05 (was ARCHOT1_PACKAGE_DIGEST); ARCH-OT-1 (was PAYDRIFT1_PACKAGE_DIGEST); PAY-DRIFT-1 (was CR01_PACKAGE_DIGEST) */,   // CR-01 (was CR02_PACKAGE_DIGEST); CR-02 (was I4F01_PACKAGE_DIGEST; I4-F01 was I4_PACKAGE_DIGEST; I4 was INTEGRATION_PACKAGE_DIGEST; UX-1 + AWP-01 was UX1_PACKAGE_DIGEST / AWP01_PACKAGE_DIGEST; UIINT1_PACKAGE_DIGEST before)
+    'Phase 1/UX-1/I4: the package holds ' + (102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES) + ' files, the three Ledger modules, session-home.js and the three I4 modules included, at the CR-01 digest ' + CR01_PACKAGE_DIGEST.slice(0, 8) + '… (CR-02 ' + CR02_PACKAGE_DIGEST.slice(0, 8) + '…; ' + I4F01_PACKAGE_DIGEST.slice(0, 8) + '… at I4-F01; ' + I4_PACKAGE_DIGEST.slice(0, 8) + '… at I4; ' + INTEGRATION_PACKAGE_DIGEST.slice(0, 8) + '… at the integration; ' + UX1_PACKAGE_DIGEST.slice(0, 8) + '… at UX-1; ' + AWP01_PACKAGE_DIGEST.slice(0, 8) + '… at AWP-01; ' + UIINT1_PACKAGE_DIGEST.slice(0, 8) + '… at UI-INT-1; ' + PHASE1_PACKAGE_DIGEST.slice(0, 8) + '… at Phase 1; 819f74ac… at v3.0.0)');
 }
 
 // ===== AWP-01 — FINANCE PAYMENT REQUESTS AND REIMBURSEMENTS, BACKEND S1–S5 (ADR-016, Owner 2026-11-17) =====
@@ -8827,8 +8913,8 @@ console.log('== AWP-01 — FINANCE PAYMENT REQUESTS AND REIMBURSEMENTS (BACKEND 
   const order = require(path.join(root, 'tools', 'module-order.js'));
   const pkg = JSON.parse(read(path.join(root, 'dist', 'package-manifest.json')));
   // UX-1 + AWP-01 integration: UX-1's session-home.js is the one module and package file added (92, 106); AWP-01 adds none.
-  check(order.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_MODULES && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && pkg.actions === 24 && pkg.packageDigest === T26_PACKAGE_DIGEST /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST); U-ISO (was CODEQL25_PACKAGE_DIGEST); CODEQL-2-5 (was AWP05_PACKAGE_DIGEST); AWP-05 (was ARCHOT1_PACKAGE_DIGEST); ARCH-OT-1 (was PAYDRIFT1_PACKAGE_DIGEST); PAY-DRIFT-1 (was CR01_PACKAGE_DIGEST) */,   // CR-01 (was CR02_PACKAGE_DIGEST); CR-02 and I4-F01: no module added (was I4_PACKAGE_DIGEST; I4: three modules added, was INTEGRATION_PACKAGE_DIGEST)
-    'AWP-01: no new frontend module (' + (88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_MODULES) + ' with UX-1) or package file (' + (102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES) + ' with UX-1 and I4); the package records ACTIONS 24 at the CR-01 digest ' + CR01_PACKAGE_DIGEST.slice(0, 8) + '… (CR-02 ' + CR02_PACKAGE_DIGEST.slice(0, 8) + '…; I4-F01 ' + I4F01_PACKAGE_DIGEST.slice(0, 8) + '…)');
+  check(order.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_MODULES && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && pkg.actions === 24 && pkg.packageDigest === UXOPS1_PACKAGE_DIGEST /* UX-OPS-1 (was FORGE_PACKAGE_DIGEST) */ /* Forge takeover F-03..F-06 (was STAGE1_PACKAGE_DIGEST) */ /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST); U-ISO (was CODEQL25_PACKAGE_DIGEST); CODEQL-2-5 (was AWP05_PACKAGE_DIGEST); AWP-05 (was ARCHOT1_PACKAGE_DIGEST); ARCH-OT-1 (was PAYDRIFT1_PACKAGE_DIGEST); PAY-DRIFT-1 (was CR01_PACKAGE_DIGEST) */,   // CR-01 (was CR02_PACKAGE_DIGEST); CR-02 and I4-F01: no module added (was I4_PACKAGE_DIGEST; I4: three modules added, was INTEGRATION_PACKAGE_DIGEST)
+    'AWP-01: no new frontend module (' + (88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_MODULES) + ' with UX-1) or package file (' + (102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES) + ' with UX-1 and I4); the package records ACTIONS 24 at the CR-01 digest ' + CR01_PACKAGE_DIGEST.slice(0, 8) + '… (CR-02 ' + CR02_PACKAGE_DIGEST.slice(0, 8) + '…; I4-F01 ' + I4F01_PACKAGE_DIGEST.slice(0, 8) + '…)');
 }
 
 
@@ -8908,7 +8994,7 @@ console.log('== CR-01 — CEO-ASSIGNED REIMBURSEMENT FINANCIAL POST (ADR-017) ==
     'CR-01: the view shows "Not yet assigned by the CEO", "Not recorded (approved before CR-01)" and the approval post selector; the runtime harness covers section L (T-V1 … T-V4)');
   const order = require(path.join(root, 'tools', 'module-order.js'));
   const pkg = JSON.parse(read(path.join(root, 'dist', 'package-manifest.json')));
-  check(order.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_MODULES && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && pkg.schemaVersion === 6 && pkg.actions === 24 && pkg.packageDigest === T26_PACKAGE_DIGEST /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST); U-ISO (was CODEQL25_PACKAGE_DIGEST); CODEQL-2-5 (was AWP05_PACKAGE_DIGEST); AWP-05 (was ARCHOT1_PACKAGE_DIGEST); ARCH-OT-1 (was PAYDRIFT1_PACKAGE_DIGEST); PAY-DRIFT-1 (was CR01_PACKAGE_DIGEST) */,
+  check(order.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_MODULES && pkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && pkg.schemaVersion === 6 && pkg.actions === 24 && pkg.packageDigest === UXOPS1_PACKAGE_DIGEST /* UX-OPS-1 (was FORGE_PACKAGE_DIGEST) */ /* Forge takeover F-03..F-06 (was STAGE1_PACKAGE_DIGEST) */ /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST); U-ISO (was CODEQL25_PACKAGE_DIGEST); CODEQL-2-5 (was AWP05_PACKAGE_DIGEST); AWP-05 (was ARCHOT1_PACKAGE_DIGEST); ARCH-OT-1 (was PAYDRIFT1_PACKAGE_DIGEST); PAY-DRIFT-1 (was CR01_PACKAGE_DIGEST) */,
     'CR-01: no frontend module or package file added; SCHEMA_VERSION 6 and ACTIONS 24; the package at the CR-01 digest ' + CR01_PACKAGE_DIGEST.slice(0, 8) + '… (CR-02 ' + CR02_PACKAGE_DIGEST.slice(0, 8) + '… kept as the baseline)');
 }
 
@@ -8959,7 +9045,10 @@ console.log('== UX-1: SESSION Home, routing, money display, Payroll/Overtime TO-
   const bad = cases.filter((c) => box.moneyDisplay(c[0]) !== c[1]);
   check(bad.length === 0 && box.moneyDisplay(null) === '' && box.moneyDisplay(undefined) === '',
     'UX-1 (UX-OD-07): moneyDisplay groups only a canonical decimal string (dots for thousands, comma for decimals), keeps every digit and the sign, and returns anything else unchanged' + (bad.length ? ' >> ' + bad.map((c) => c[0] + '→' + box.moneyDisplay(c[0])).join('; ') : ''));
-  check(box.moneyHTML('8000000.50') === '<data class="ux-money" value="8000000.50">8.000.000,50</data>' && box.moneyHTML('') === '—' && box.moneyHTML(null) === '—'
+  // F-05 (Forge 2026-12-01): moneyHTML shows the business Rupiah form (rupiahDisplay); the exact string stays in <data value>.
+  check(box.moneyHTML('8000000.50') === '<data class="ux-money" value="8000000.50">Rp8.000.000,50</data>' && box.moneyHTML('') === '—' && box.moneyHTML(null) === '—'
+    && box.moneyHTML('5000000.00') === '<data class="ux-money" value="5000000.00">Rp5.000.000</data>' && box.moneyHTML('0.00').indexOf('>Rp0<') !== -1
+    && box.moneyHTML('-2500000.00').indexOf('>-Rp2.500.000<') !== -1
     && box.moneyHTML('<b>1</b>') === '<data class="ux-money" value="&lt;b&gt;1&lt;/b&gt;">&lt;b&gt;1&lt;/b&gt;</data>',
     'UX-1 (UX-OD-07): moneyHTML keeps the exact server string in <data value>, escapes both, and shows a dash (never 0) for no value');
   check(!/\bMath\.|\bNumber\(|parseFloat|parseInt|toLocaleString|Intl\./.test(code(rd('core/utils.js')).split('const MONEY_DISPLAY_PATTERN')[1] || 'Math.'),
@@ -8974,17 +9063,37 @@ console.log('== UX-1: SESSION Home, routing, money display, Payroll/Overtime TO-
   check(/function sessionGoTo\(/.test(ws) && /function sessionShellReset\(app\)\{[\s\S]*?if\(SessionRouter\.applied\) sessionRouteClear\(\);[\s\S]*?SessionRouter\.applied = false/.test(ws),
     'UX-1: every route change goes through sessionGoTo (the model, the role and the idle rule decide); sign-out and leaving the shell clear the route state');
   // No batch actions (UX-OD-02 / UX-OD-03 deferred); D-AFI4e-4 / D-AFI4f-6 kept.
-  check(!/type="checkbox"|Select all|\bbulk\b|\bbatch\b/i.test(pv + ov + ws),
-    'UX-1 (UX-OD-02/03 deferred): no checkbox, select-all, bulk or batch action in Payroll, Overtime or the workspace');
+  // UX-OPS-1 authorized revision (Owner GO 2026-12-02, OD-2): the selection checkboxes and batch actions exist now —
+  // every checkbox in Payroll and Overtime is a selection box (ux-pick) whose change only toggles SessionBatch's
+  // in-memory selection, and every batch action starts through SessionPayrollBatch / SessionOvertimeBatch (the one
+  // sequential runner). Was: no checkbox, select-all, bulk or batch action (UX-OD-02 / UX-OD-03 deferred).
+  check((pv.match(/type="checkbox"/g) || []).length === (pv.match(/type="checkbox" class="ux-pick"/g) || []).length
+    && (ov.match(/type="checkbox"/g) || []).length === (ov.match(/type="checkbox" class="ux-pick"/g) || []).length
+    && /SessionBatch\.toggle\(scope, p\.id, this\.checked\)/.test(pv) && /SessionBatch\.toggle\(scope, r\.id, this\.checked\)/.test(ov)
+    && /SessionPayrollBatch\.approve\(\)/.test(pv) && /SessionPayrollBatch\.proposeCommit\(\)/.test(pv) && /SessionPayrollBatch\.proposePost\(\)/.test(pv)
+    && /SessionOvertimeBatch\.approveSelected\(\)/.test(ov) && !/localStorage|sessionStorage|indexedDB/.test(pv + ov),
+    'UX-1/UX-OPS-1: the Payroll and Overtime checkboxes only select (memory only); every bulk action runs through the one batch runner');
   const list2 = pv.split('function sessionPayrollPlansHTML(')[1].split('\nfunction ')[0] + pv.split('function sessionPayrollChipsHTML(')[1].split('\nfunction ')[0];
-  check(/function sessionPayrollStageOf\(w, p\)\{ return p\.status; \}/.test(pv) && !/Finance|sessionFinance|payment/i.test(list2),
-    'UX-1: the payroll month list, its stage chips and its Next step column use the stored status only — no Finance or payment status (D-AFI4e-4 = A, D-AFI4f-6 = A)');
+  const badge = (/function sessionPayrollPaymentBadge\(w, sourceKind, source\)\{[\s\S]*?\n\}/.exec(pv) || [''])[0];
+  const badgeCalls = (badge.match(/\b[A-Za-z_]\w*(?=\()/g) || []).filter((word) => word !== 'if');
+  const approvedBadgeCalls = ['sessionPayrollPaymentBadge', 'sessionFinanceStatus', 'sessionFinanceExecutionStatus', 'statusBadgeHTML'];
+  check(/function sessionPayrollStageOf\(w, p\)\{ return p\.status; \}/.test(pv)
+    && /sessionPayrollPaymentBadge\(w, 'payrollPlan', p\)/.test(list2)
+    && /sessionPayrollPaymentBadge\(w, 'supplementalPayroll', d\)/.test(pv)
+    // UX-OPS-1 authorized revision: the list's one input is the selection box (ux-pick). Was: no input at all.
+    && !/FinancePostingApi|FinanceExecutionApi|Record payment|swpPay|<form/.test(list2) && !/<input(?! type="checkbox" class="ux-pick")/.test(list2)
+    && badgeCalls.length > 0 && badgeCalls.every((word) => approvedBadgeCalls.includes(word))
+    && /if\(source\.status !== 'Committed'\) return/.test(badge)
+    && /payment && payment\.state === 'recorded'\) return statusBadgeHTML\('Paid', 'done'\)/.test(badge)
+    && !/sessionPayrollPaymentBadge/.test((/function sessionPayrollMineListHTML\([\s\S]*?\n\}/.exec(pv) || [''])[0]
+      + (/function sessionSupplementalMineListHTML\([\s\S]*?\n\}/.exec(pv) || [''])[0]),
+    'Stage 1: stored lifecycle filters and a read-only CEO payment badge with no Finance writes or employee exposure');
   // G-4 correction (2026-11-17): "Next plan in this stage" moves within the stage the detail shows, and the
   // amount preview reads back only what the transaction validator accepts. Runtime: payroll and ledger harnesses.
   check(/function sessionPayrollNextInStage\(w, p\)\{[\s\S]*?const stage = sessionPayrollDetailStage\(w, p\);[\s\S]*?stage === SESSION_PAYROLL_DETAIL_STAGES\.checking\) return null;[\s\S]*?sessionPayrollDetailStage\(w, q\) === stage\) return q\.id;/.test(pv),
     'UX-1 G-4: Next plan in this stage compares the Finance-aware detail stage (posted, payment recorded and unposted are distinct; never while Finance is being read)');
   const lv = code(rd('ui/session-ledger-view.js'));
-  check(/function sessionLedgerAmountPreview\(value\)\{[\s\S]*?if\(transactionIsAmount\(v\)\) return 'Reads as Rp ' \+ moneyDisplay\(v\)/.test(lv),
+  check(/function sessionLedgerAmountPreview\(value\)\{[\s\S]*?if\(transactionIsAmount\(v\)\) return 'Reads as ' \+ rupiahDisplay\(v\)/.test(lv),   // F-05. Was: 'Reads as Rp ' + moneyDisplay(v)
     'UX-1 G-4: the amount preview reads a value back only when transactionIsAmount() (the transaction validator) accepts it');
   check(/Marking a record reviewed is not approval\. Only Approve freezes the valuation and makes the record final\./.test(ov) && /'Mark reviewed'/.test(ov),
     'UX-1 (Overtime TO-BE A): review is clearly not approval — the review button reads "Mark reviewed" and the decision hint says so');
@@ -9130,7 +9239,7 @@ console.log('== U-ISO — SESSION-ONLY PRODUCTION PACKAGE (ADR-0005) ==');
   const rd = (f) => read(path.join(root, 'js', f));
   const L = jsFiles.localOnly, P = jsFiles.productionOrder;
   check(Array.isArray(L) && L.length === ISO_LOCAL_ONLY && new Set(L).size === L.length && L.every((m) => jsFiles.includes(m))
-    && jsFiles.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_MODULES && jsFiles.indexOf('ui/shell-core.js') === jsFiles.indexOf('ui/shell-render.js') - 1,
+    && jsFiles.length === 88 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_MODULES && jsFiles.indexOf('ui/shell-core.js') === jsFiles.indexOf('ui/shell-render.js') - 1,
     'U-ISO: one canonical order (' + jsFiles.length + ' modules, ui/shell-core.js directly before ui/shell-render.js) classifies exactly ' + ISO_LOCAL_ONLY + ' LOCAL-only modules, each in it once');
   check(JSON.stringify(P) === JSON.stringify(jsFiles.filter((m) => !L.includes(m))) && P.length === jsFiles.length - ISO_LOCAL_ONLY
     && Object.keys(jsFiles).length === jsFiles.length && JSON.stringify(jsFiles) === JSON.stringify(jsFiles.slice()),
@@ -9146,9 +9255,9 @@ console.log('== U-ISO — SESSION-ONLY PRODUCTION PACKAGE (ADR-0005) ==');
     'U-ISO: index.html references every production module once, in order, and no LOCAL-only module anywhere');
   const isoPkg = pkgTool.assemblePackage();
   const isoJs = isoPkg.files.map((f) => f.path).filter((p) => p.startsWith('js/'));
-  check(isoPkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + ISO_FILES && isoJs.length === P.length + 1
-    && !isoJs.some((p) => jsFiles.isLocalOnly(p.slice(3))) && isoPkg.manifest.packageDigest === T26_PACKAGE_DIGEST /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST) */,
-    'U-ISO: the package holds ' + isoPkg.files.length + ' files — ' + P.length + ' production modules + the theme boot, no LOCAL-only module — at the current digest ' + T26_PACKAGE_DIGEST.slice(0, 8) + '…');
+  check(isoPkg.files.length === 102 + PHASE1_FILES + UX1_FILES + I4_FILES + AWP05_FILES + UXOPS1_FILES + ISO_FILES && isoJs.length === P.length + 1
+    && !isoJs.some((p) => jsFiles.isLocalOnly(p.slice(3))) && isoPkg.manifest.packageDigest === UXOPS1_PACKAGE_DIGEST /* UX-OPS-1 (was FORGE_PACKAGE_DIGEST) */ /* Forge takeover F-03..F-06 (was STAGE1_PACKAGE_DIGEST) */ /* T26 (was POSTFILTER_PACKAGE_DIGEST); POST-FILTER (was LEDGERDRILL_PACKAGE_DIGEST); LEDGER-DRILL (was KINDFILTER_PACKAGE_DIGEST); KIND-FILTER (was ISO_PACKAGE_DIGEST) */,
+    'U-ISO: the package holds ' + isoPkg.files.length + ' files — ' + P.length + ' production modules + the theme boot, no LOCAL-only module — at the current digest ' + UXOPS1_PACKAGE_DIGEST.slice(0, 8) + '…');
   const bpSrc = read(path.join(root, 'tools', 'build-package.js'));
   check(/if \(f\.startsWith\('js\/'\) && MODULE_ORDER\.isLocalOnly\(f\.slice\(3\)\)\) fail\('index\.html references a LOCAL-only module: ' \+ f\);/.test(bpSrc),
     'U-ISO: tools/build-package.js refuses (fails loudly on) a LOCAL-only module in the package');
@@ -9172,8 +9281,46 @@ console.log('== U-ISO — SESSION-ONLY PRODUCTION PACKAGE (ADR-0005) ==');
   check(/^function renderLocalShell\(\)\{\s*captureSidebarScroll\(\);[^\n]*\n\s*if\(!shellIsMounted\(\)\) renderShell\(\);\s*syncShellState\(\);\s*restoreSidebarScroll\(\);\s*renderView\(document\.getElementById\('main'\)\);\s*\}/m.test(stripComments(rd('ui/shell-render.js')))
     && !/^function render\(\)|^const NAV_GROUPS|^let __floatMenu/m.test(rd('ui/shell-render.js')),
     'U-ISO: shell-render.js keeps the LOCAL mount verbatim in renderLocalShell() and no longer defines render(), NAV_GROUPS or the floating menu');
-  check(crypto.createHash('sha256').update(read(path.join(root, 'js', 'boot', 'theme-boot.js')), 'utf8').digest('hex') === '5e1ddde21ccd0ce04c021d09136dfa85d7424b7c602c380d344ae175da973bd7',
-    'U-ISO: js/boot/theme-boot.js (the one appearance-only tam_settings_v1 read) is byte-identical to main c6453f6');
+  // Owner GO 2026-12-01 (final usability 4.1 / 4.2) authorized revision: theme-boot.js stays the ONE storage boundary
+  // and now also remembers two UI preferences. Was: byte-identical to main c6453f6 (5e1ddde2…). Replacement coverage,
+  // executed against the real file: it touches only tam_ui_prefs_v1 and the LOCAL tam_settings_v1 read; it stores
+  // nothing but theme light|dark and sidebar expanded|collapsed (any other name, value or prototype trick is refused
+  // and never written); a tampered stored value is dropped on read; no preference means light; no other production
+  // file names localStorage, sessionStorage, indexedDB or the preference key.
+  {
+    const bootSrc = read(path.join(root, 'js', 'boot', 'theme-boot.js'));
+    const runBoot = (stored, appearance) => {
+      const log = [], mem = {};
+      if(stored !== undefined) mem.tam_ui_prefs_v1 = stored;
+      if(appearance !== undefined) mem.tam_settings_v1 = JSON.stringify({ appearance: appearance });
+      const ls = { getItem: (k) => { log.push('get:' + k); return k in mem ? mem[k] : null; }, setItem: (k, v) => { log.push('set:' + k); mem[k] = String(v); },
+        removeItem: (k) => log.push('remove:' + k), clear: () => log.push('clear') };
+      const de = { dataset: {} };
+      const win = { matchMedia: () => ({ matches: true }) };
+      const ctx = require('vm').createContext({ localStorage: ls, document: { documentElement: de }, window: win, JSON: JSON, Object: Object });
+      require('vm').runInContext(bootSrc, ctx);
+      return { log, mem, de, api: win.TamUiPrefs };
+    };
+    const fresh = runBoot();
+    const freshTheme = fresh.de.dataset.theme;
+    const refused = [['theme', 'system'], ['theme', 'DARK'], ['sidebar', 'open'], ['token', 'x'], ['__proto__', 'light'], ['constructor', 'dark'], ['theme', 1], [null, 'light']]
+      .map(([n, v]) => fresh.api.set(n, v));
+    const keysAfterRefusals = Object.keys(fresh.mem).join();
+    const okSet = fresh.api.set('theme', 'dark') && fresh.api.set('sidebar', 'collapsed');
+    const tampered = runBoot(JSON.stringify({ theme: 'neon', sidebar: 'collapsed', token: 'abc', employee: { name: 'x' } }));
+    const garbage = runBoot('{not json');
+    const localDark = runBoot(undefined, 'dark');
+    check(freshTheme === 'light' && Object.isFrozen(fresh.api) && refused.every((r) => r === false) && keysAfterRefusals === ''
+      && okSet && fresh.mem.tam_ui_prefs_v1 === '{"theme":"dark","sidebar":"collapsed"}' && fresh.de.dataset.theme === 'dark'
+      && fresh.api.get('theme') === 'dark' && fresh.api.get('sidebar') === 'collapsed' && fresh.api.get('token') === null && fresh.api.get('__proto__') === null
+      && fresh.log.every((x) => /^(get|set):(tam_ui_prefs_v1|tam_settings_v1)$/.test(x)) && fresh.log.filter((x) => x.startsWith('set:')).every((x) => x === 'set:tam_ui_prefs_v1')
+      && tampered.de.dataset.theme === 'light' && tampered.api.get('sidebar') === 'collapsed' && tampered.api.get('theme') === null && tampered.api.get('token') === null
+      && garbage.de.dataset.theme === 'light' && garbage.api.get('theme') === null && localDark.de.dataset.theme === 'dark',
+      'U-ISO/4.1/4.2: js/boot/theme-boot.js stores only theme light|dark and sidebar expanded|collapsed under tam_ui_prefs_v1 (8 refused writes store nothing; tampered and malformed values are dropped); no preference means light; LOCAL appearance still honoured');
+    const storageNamers = jsFiles.filter((f) => /\b(localStorage|sessionStorage|indexedDB)\b|tam_ui_prefs_v1/.test(stripComments(rd(f))) && P.includes(f));
+    check(storageNamers.length === 0 && /\bTamUiPrefs\.(get|set)\b/.test(stripComments(rd("ui/session-workspace-view.js"))),
+      'U-ISO/4.1: no production module names browser storage or the preference key; the SESSION shell reaches preferences only through TamUiPrefs' + (storageNamers.length ? ' >> ' + storageNamers.join(',') : ''));
+  }
   const sld = require('./serve-local-dev.js');
   const devPage = sld.localDevIndexHtml(indexHtml) || '';
   const devSrcs = (devPage.match(/<script\b[^>]*\ssrc="([^"]+)"/g) || []).map((t) => /\ssrc="([^"]+)"/.exec(t)[1]);

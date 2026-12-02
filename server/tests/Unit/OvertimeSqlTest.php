@@ -106,7 +106,12 @@ return [
             if (str_starts_with($sql, 'SELECT')) {
                 assertTrue(str_contains($sql, 'company_id') && str_contains($sql, 'AS owner_employee_id'), $name . ' projects the scope columns');
             }
-            if (!in_array($name, $valuation, true)) {
+            if ($name === 'APPROVED_EQUIVALENT_SQL') {
+                // F-04: the one non-valuation statement that names the Approved status — pinned exactly: it reads only
+                // the scope columns of another Approved record (no money column), with a shared lock.
+                assertSame("SELECT id, company_id, employee_id AS owner_employee_id FROM overtime_records WHERE company_id = :company_id AND employee_id = :employee_id AND month_key = :month_key AND hours = :hours AND overtime_date <=> :overtime_date AND status = 'Approved' AND id <> :id LIMIT 1 LOCK IN SHARE MODE",
+                    $sql, $name . ' reads only the scope columns of an Approved equivalent (no money)');
+            } elseif (!in_array($name, $valuation, true)) {
                 assertTrue(!preg_match('/\b(amount|rate|salary|contract|payroll|approved)\b|valuation_|approved_|monthly_base_salary/i', $sql), $name . ' touches no money or payroll');
             }
             assertTrue(!preg_match('/payroll|payment|paid|finance|transaction|ledger|journal|Committed/i', $sql), $name . ' touches no payroll or finance');

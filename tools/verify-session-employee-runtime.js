@@ -284,7 +284,9 @@ function firewall(rt, label){
   const acctOk = acct.every((c) => c.init && c.init.method === 'POST' && c.init.headers['X-CSRF-Token']
     && Object.keys(JSON.parse(c.init.body)).sort().join() === (/provision-account$/.test(c.url) ? 'email,id' : 'id'));
   const controls = /id="swAcct(Provision|Reissue|Disable|Enable|Cancel|Submit)"|id="swAccountTitle"/.test(html);
-  check(acctOk && (!controls || />Employee record<\/h1>/.test(html)) && !/Provision|Reissue|accountManageable|#activation=|[A-Za-z0-9_-]{43}/.test(html.replace(/id="swAcct[A-Za-z]+"/g, '')),
+  check(acctOk && (!controls || />Employee record<\/h1>/.test(html)) && !/Provision|Reissue|accountManageable|#activation=|[A-Za-z0-9_-]{43}/.test(html.replace(/id="swAcct[A-Za-z]+"/g, '')
+      // Forge 2026-12-01: the fixed brand monogram (a data: URI on the sign-in card since Stage 1) is not a token.
+      .replace(/src="data:image\/png;base64,[A-Za-z0-9+\/=]+"/g, '')),
     label + ': account administration only as exact CSRF POSTs and only on the CEO record detail; no internal wording, token or link');
 }
 
@@ -461,7 +463,10 @@ async function archiveWith(archiveRoutes, extra){
     check(!/e_1|e_2/.test(html), 'C. the opaque record ids never appear in the page');
     // AFI-4a2 authorized revision: the CEO list now carries exactly one write control,
     // "Add employee" (no form until it is pressed). Was: no create control at all.
-    check(/>Add employee</.test(html) && !/<form|<input|<select|<textarea|>Edit|>Archive<|>Create|Provision|Reissue|>Disable|>Enable/.test(html),
+    // UX-OPS-1 authorized revision (Owner GO 2026-12-02): the list's one input is the search box (no form, no write);
+    // Show salaries and Export CSV read only. Was: no input at all.
+    check(/>Add employee</.test(html) && /<input class="input" type="search" id="swEmpSearch"/.test(html)
+      && !/<form|<select|<textarea|>Edit|>Archive<|>Create|Provision|Reissue|>Disable|>Enable/.test(html) && (html.match(/<input/g) || []).length === 1,
       'C. the CEO list carries "Add employee" only: no form, edit, archive or account control');
     firewall(rt, 'C. CEO list');
     await rt.SessionWorkspace.showArchived(true); await flush();
@@ -770,7 +775,7 @@ async function archiveWith(archiveRoutes, extra){
       && /<label for="swf-fullName">Full name <span aria-hidden="true">\*<\/span>/.test(html) && /Fields marked \* are required\./.test(html),
       'L. every field has an associated label; required fields are marked and aria-required');
     check(fieldsLabelled(html), 'L. each control id has exactly one <label for>');
-    check(!/password|token|company|userId|membership|role=|accountState|accountManageable|name="id"|name="version"/i.test(html.replace(/role="(tablist|tab|status|alert)"/g, '')),
+    check(!/password|token|company|userId|membership|role=|accountState|accountManageable|name="id"|name="version"/i.test(html.replace(/role="(tablist|tab|status|alert|group)"/g, '')),   // 4.3: the sidebar profile menu and its theme pair are role="group"
       'L. the form carries no password, token, company, user, role, account or version field');
     check(/<option value="Active" selected>Active<\/option>/.test(html) && /id="swf-monthlyBaseSalary"[^>]*aria-describedby="swf-monthlyBaseSalary-hint"/.test(html), 'L. employment status defaults to Active; hints are associated');
     check(writes(rt).length === 0 && !/id="swAddBtn"/.test(html), 'L. opening the form sends nothing; Add is not offered twice');

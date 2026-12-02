@@ -199,6 +199,11 @@ final class OvertimeService
     /**
      * BF-4b2: Reviewed → Approved with its frozen TAM-OT-1 valuation.
      *
+     * F-04: refused (409, logged as possible_duplicate) while another record of the same employee with
+     * the same month, day and hours is Approved — whoever calls, from any session. The check runs under
+     * the owner's lock, which every approval of that employee takes first, so two concurrent approvals
+     * of equivalent records cannot both pass it. Nothing is changed, merged or deleted.
+     *
      * @param array<string, mixed> $json
      * @return array{record: array<string, mixed>, valuation: array<string, string>}
      */
@@ -209,6 +214,9 @@ final class OvertimeService
         $this->data->atomically(function () use ($auth, $actor, $in, $requestId): void {
             $inputs = $this->data->overtime()->lockValuationInputs($auth) ?? throw new ApiError(ErrorCode::NotFound);
             $current = $this->locked($auth, [OvertimeStatus::APPROVE[2]], $in['expectedVersion']);
+            if ($this->data->overtime()->hasApprovedEquivalent($auth, $current)) {
+                throw new ApiError(ErrorCode::Conflict, logReason: 'possible_duplicate');
+            }
             $valuation = self::value($inputs, (string) $current['hours']);
             if ($valuation['amount'] !== $in['expectedAmount']) {
                 throw new ApiError(ErrorCode::Conflict, logReason: 'valuation_changed');

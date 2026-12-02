@@ -22,4 +22,8 @@ dist/package-manifest.json        linguist-generated=true
 # Vendored third-party runtime (Distribution-1): byte-exact, Subresource-Integrity pinned —
 # never normalize line endings, and keep it out of language statistics.
 vendor/**                         -text linguist-vendored=true
+
+# Owner installation guide (v3.0.0): shipped byte-exact in the accepted installation archive with
+# Windows (CRLF) line endings — never normalize, or the staged release candidate stops reproducing.
+tools/deployment/PANDUAN-INSTALASI.md -text
 tam-intelligence-os-v2.5.2.html   linguist-generated=true

@@ -289,9 +289,12 @@ function mentionsBravo(blob){ return JSON.stringify(blob === undefined ? null : 
   /* 9. mutation authorization untouched */
   console.log('-- 9. Readiness-1 changed no mutation authorization --');
   { const rt = loadRuntime();
-    check(Object.keys(rt.ACTIONS).length === 21, 'ACTIONS remains exactly 21 (no new read action; BF-4a2 added account.manage)');
+    // Forge item 6 authorized revision (Owner GO 2026-12-01): exact equality with the accepted vocabulary
+    // (tools/authz-action-oracle.js: BF-4a2 account.manage + AWP-01 x3 = 24). Was: a count of 21, which predates AWP-01.
+    check(require('./authz-action-oracle.js').registryMatches(Object.keys(rt.ACTIONS).map(function(k){ return rt.ACTIONS[k]; })), 'ACTIONS equals the 24 accepted actions exactly (no new read action; BF-4a2 account.manage; AWP-01 x3)');
     const az = fs.readFileSync(path.join(ROOT,'js','core','authz.js'),'utf8');
-    check((az.match(/:\s*'[a-z]+\.[a-zA-Z]+'/g) || []).length === 21, 'the 21-action registry is unchanged');
+    check(JSON.stringify((az.slice(az.indexOf('const ACTIONS = Object.freeze({'), az.indexOf('});', az.indexOf('const ACTIONS = Object.freeze({'))).match(/:\s*'([a-z]+\.[a-zA-Z]+)'/g) || []).map(function(m){ return m.replace(/^:\s*'|'$/g, ''); })) === JSON.stringify(require('./authz-action-oracle.js').ACTION_VALUES),
+      'the 24-action registry source equals the accepted vocabulary (item 6; was a count of 21)');
     const rtA = loadRuntime(); seed(rtA, A_P);
     check(rtA.can('data.reset') === false, 'A: a denied mutation is still denied');
     const rtC = loadRuntime(); seed(rtC, CEO_P);

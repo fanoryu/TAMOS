@@ -89,7 +89,8 @@ function authViewHTML(s){
   } else {
     body = head('TAM OS') + '<p class="auth-lead" role="status">Checking your session…</p>';
   }
-  return '<main class="auth-screen" id="main"><section class="card auth-card" aria-labelledby="authTitle">' + body + '</section></main>';
+  return '<main class="auth-screen" id="main"><section class="card auth-card" aria-labelledby="authTitle"><div class="auth-brand">'
+    + '<img src="' + BRAND_MONOGRAM + '" aria-hidden="true" alt="" width="34" height="34">TAM OS</div>' + body + '</section></main>';
 }
 
 function bindAuthView(app){
@@ -192,7 +193,8 @@ function authFlowViewHTML(f){
       + '<p class="auth-notice">' + escapeHtml(next) + '</p>'
       + '<div class="auth-actions">' + back('Back to sign in') + '</div>';
   }
-  return '<main class="auth-screen" id="main"><section class="card auth-card" aria-labelledby="authTitle">' + body + '</section></main>';
+  return '<main class="auth-screen" id="main"><section class="card auth-card" aria-labelledby="authTitle"><div class="auth-brand">'
+    + '<img src="' + BRAND_MONOGRAM + '" aria-hidden="true" alt="" width="34" height="34">TAM OS</div>' + body + '</section></main>';
 }
 
 function bindAuthFlowView(app){

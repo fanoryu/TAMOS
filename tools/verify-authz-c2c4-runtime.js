@@ -152,6 +152,7 @@ async function assertSE0(rt, S, label, invoke, opts){
 }
 const deniedOk = (r)=> !!r && r.ok === false;
 
+const { registryMatches, AWP01_ACTIONS, ACTION_VALUES } = require('./authz-action-oracle.js');   // item 6: the exact vocabulary
 (async function main(){
   console.log('== UX-006C2C-4 ADMINISTRATIVE DOMAIN AUTHORIZATION — RUNTIME VERIFICATION ==');
   console.log('   rows 10-30; ACTIONS stays 20 (zero new actions); denied => SE-0.');
@@ -163,7 +164,9 @@ const deniedOk = (r)=> !!r && r.ok === false;
   /* 1. Registry unchanged by C2C-4 */
   console.log('-- 1. registry unchanged : ACTIONS stays 20, no new action --');
   { const rt = loadRuntime();
-    check(rt.ACTION_SET.length === 21, 'ACTIONS: exactly 21 (C2C-4 adds none; BF-4a2 added account.manage)');
+    // Forge item 6 authorized revision (Owner GO 2026-12-01): exact equality with the accepted vocabulary (C2C-4 adds
+    // none; BF-4a2 added account.manage; AWP-01 added three reimbursement actions). Was: length === 21 (pre-AWP-01).
+    check(registryMatches(rt.ACTION_SET), 'ACTIONS: exactly the 24 accepted actions, in order (C2C-4 adds none; BF-4a2 account.manage; AWP-01 x3)');
     ['recurring.manage','bank.manage','employee.merge'].forEach(function(r){
       check(rt.ACTION_SET.indexOf(r) === -1, 'ACTIONS: rejected action ' + r + ' still absent'); });
     ['supplemental.manage','finance.manage','payroll.manage','settings.manage'].forEach(function(a){

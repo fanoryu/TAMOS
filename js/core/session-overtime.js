@@ -89,6 +89,11 @@ const SESSION_OVERTIME_CEO_ACTIONS = Object.freeze({
   Reviewed: Object.freeze(['approve', 'reject'])
 });
 const SESSION_OVERTIME_NONE = Object.freeze([]);
+// UX-OPS-1 (OD-3): the steps sent without a confirmation — Review, and Submit by the CEO only.
+function sessionOvertimeDirect(principal, kind){
+  if(kind === 'review') return true;
+  return kind === 'submit' && !!principal && principal.principalType === PRINCIPAL_TYPES.CEO;
+}
 function sessionOvertimeActions(principal, record){
   if(!principal || !record) return SESSION_OVERTIME_NONE;
   const own = (map) => Object.prototype.hasOwnProperty.call(map, record.status) ? map[record.status] : SESSION_OVERTIME_NONE;
@@ -408,7 +413,9 @@ const SessionOvertime = (function(){
 
   function pending(){ return SessionOvertimeStore.snapshot().mutation.status === SESSION_OVERTIME_MUTATION_STATUS.PENDING; }
   // An authenticated CEO or bound Employee, the section shown, no write in flight.
-  function canAct(){ return knownPrincipal(principalNow()) && SessionOvertimeStore.snapshot().open && !pending(); }
+  // UX-OPS-1: and no batch running or holding an unknown outcome (SessionBatch, OD-2).
+  function batchBusy(){ return typeof SessionBatch === 'object' && SessionBatch.blocking(); }
+  function canAct(){ return knownPrincipal(principalNow()) && SessionOvertimeStore.snapshot().open && !pending() && !batchBusy(); }
 
   // A draft's starting values: the decoded record as strings ('' for null).
   function formValues(d, monthKey){
@@ -505,9 +512,12 @@ const SessionOvertime = (function(){
       if(!principal) return;
       SessionOvertimeStore.bindPrincipal(principal);
       const s = SessionOvertimeStore.snapshot();
+      if(!s.open || !s.detailId) SessionOvertimeSettlement.reset();          // F-06: a record opened again is read again
       if(!s.open || !knownPrincipal(principal)) return;
       if(s.listStatus === SESSION_OVERTIME_STATUS.IDLE || (s.listStale && !s.detailId && s.listStatus !== SESSION_OVERTIME_STATUS.LOADING)) loadMonth(s.month);
       if(ceoPrincipal(principal) && s.labelsStatus === SESSION_OVERTIME_STATUS.IDLE) loadLabels();
+      // F-06: the settlement of an Approved record shown to the CEO (reads only).
+      if(ceoPrincipal(principal) && s.detailId && s.detail && s.detail.id === s.detailId && s.detail.status === 'Approved') SessionOvertimeSettlement.ensure(s.detail);
       // AFI-4b2: the valuation the detail shown calls for — never a preview for an Employee.
       if(s.detailId && s.detailStatus === SESSION_OVERTIME_STATUS.READY && s.detail && s.detail.id === s.detailId
         && s.valuationStatus === SESSION_OVERTIME_STATUS.IDLE && sessionOvertimeValuationWanted(principal, s.detail)) loadValuation(s.detail);
@@ -667,9 +677,28 @@ const SessionOvertime = (function(){
       if(s.detailStatus !== SESSION_OVERTIME_STATUS.READY || !d || s.form || s.panel) return;
       if(sessionOvertimeActions(principalNow(), d).indexOf(kind) === -1) return;
       if(kind === 'approve' && !sessionOvertimePreviewMatches(d, s.valuationStatus, s.valuation)) return;
+      // F-04: not offered while the month list shows an approved possible duplicate (the server refuses it anyway).
+      if(kind === 'approve' && sessionOvertimeApprovedTwin(s, d)) return;
       SessionOvertimeStore.openPanel(kind, d.id);
       SessionOvertimeStore.setFocus('panel');
       paint();
+    },
+    // UX-OPS-1 (OD-3): Review, and the CEO's Submit, are reversible and sent without a
+    // confirmation — the same checks and the same single write. An Employee's own Submit, Delete,
+    // Reject and Approve keep theirs (sessionOvertimeDirect).
+    async act(kind){
+      if(!canAct() || !sessionOvertimeDirect(principalNow(), kind) || SessionOvertimeStore.snapshot().panel) return;
+      this.openPanel(kind);
+      const a = SessionOvertimeStore.snapshot().panel;
+      if(!a || a.kind !== kind) return;
+      return this.confirmPanel();
+    },
+    // UX-OPS-1: after a batch — the month list read again (and the employee names, if missing).
+    reloadMonth(){
+      const s = SessionOvertimeStore.snapshot();
+      if(!s.open || !OvertimeCalendar.isMonth(s.month)) return;
+      SessionOvertimeStore.closeDetail();
+      return loadMonth(s.month);
     },
     cancelPanel(){
       if(!canAct() || !SessionOvertimeStore.snapshot().panel) return;

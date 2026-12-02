@@ -83,7 +83,7 @@
    ============================================================ */
 
 const SESSION_PAYROLL_STATUS_TEXT = Object.freeze({
-  Draft: 'Draft', Reviewed: 'Reviewed', Ready: 'Ready — approved, not paid', Committed: 'Committed — final, not paid', Cancelled: 'Cancelled'
+  Draft: 'Draft', Reviewed: 'Reviewed', Ready: 'Ready — approved, not paid', Committed: 'Committed', Cancelled: 'Cancelled'
 });
 const SESSION_PAYROLL_EXCLUSION_TEXT = Object.freeze({
   archived: 'Archived employee',
@@ -148,14 +148,14 @@ const SESSION_PAYROLL_COMMITTED_DRIFT_TEXT = Object.freeze({
 });
 const SESSION_PAYROLL_PANELS = Object.freeze({
   generate: { title: 'Prepare payroll for this month?',
-    text: 'TAM OS creates a Draft plan for each eligible employee and recalculates existing Drafts from the current salaries and approved overtime. Reviewed and Ready plans are not changed. Nothing is paid and nothing is posted to Finance.',
+    text: 'TAM OS creates a Draft plan for each eligible employee and recalculates existing Drafts from the current salaries and approved overtime for the selected payroll month. Reviewed and Ready plans are not changed. Nothing is paid and nothing is posted to Finance.',
     submit: 'Prepare payroll', busy: 'Preparing…', danger: false },
   review: { title: 'Mark this plan as reviewed?', text: 'A reviewed plan can still be approved, returned to Draft or cancelled.', submit: 'Mark reviewed', busy: 'Working…', danger: false },
   approve: { title: 'Approve this payroll plan?', text: 'The plan becomes Ready — approved, not paid. It can still be returned to Draft or cancelled.', submit: 'Approve', busy: 'Approving…', danger: false },
   return: { title: 'Return this plan to Draft?', text: 'A Draft is recalculated the next time payroll is prepared for this month.', submit: 'Return to draft', busy: 'Working…', danger: false },
   cancel: { title: 'Cancel this payroll plan?', text: 'A cancelled plan is final and no longer counts the overtime it included. Preparing payroll again creates a new Draft for an eligible employee.', submit: 'Cancel plan', busy: 'Cancelling…', danger: true },
   commit: { title: 'Commit this payroll plan?',
-    text: 'It can no longer be changed, returned or cancelled. It is not a payment — nothing is paid and nothing is posted to Finance.',
+    text: 'It can no longer be changed, returned or cancelled. It is not a payment — nothing is paid and nothing is posted to Finance. Recorded in TAM OS as your own action as CEO. It is not an independent approval; any external approval the company requires still applies.',
     submit: 'Commit payroll', busy: 'Committing…', danger: true }
 });
 const SESSION_PAYROLL_ACTION_BUTTONS = Object.freeze({
@@ -219,7 +219,18 @@ const SESSION_SUPPLEMENTAL_ACTION_BUTTONS = Object.freeze({
 
 // AFI-4e: Finance posting words (D-AFI4e-5 = A). Every message is fixed; a 409 never names its cause.
 const SESSION_FINANCE_TITLE = 'Finance';
-const SESSION_FINANCE_STATE_TEXT = Object.freeze({ unposted: 'Not posted to Finance', posted: 'Posted to Finance — Planned, not paid' });
+const SESSION_FINANCE_STATE_TEXT = Object.freeze({ unposted: 'Not posted to Finance', posted: 'Posted to Finance', planned: 'Posted to Finance — Planned, not paid' });
+
+function sessionPayrollPaymentBadge(w, sourceKind, source){
+  if(source.status !== 'Committed') return '—';
+  const f = sessionFinanceStatus(w, sourceKind, source);
+  if(f.state === 'unposted') return statusBadgeHTML('Unpaid', 'planned');
+  const payment = sessionFinanceExecutionStatus(w, sourceKind, source);
+  if(payment && payment.state === 'recorded') return statusBadgeHTML('Paid', 'done');
+  if(payment && payment.state === 'unrecorded') return statusBadgeHTML('Unpaid', 'planned');
+  if(f.state === 'loading' || (payment && payment.state === 'loading')) return '<span role="status">Checking…</span>';
+  return statusBadgeHTML('Payment status unavailable', 'attention');
+}
 // The confirmation: the source's own amount string sits between the two parts, unchanged.
 const SESSION_FINANCE_CONFIRM = Object.freeze(['Records one Planned Finance posting of Rp ', '. Nothing is paid or executed. A posting cannot be reversed.']);
 const SESSION_FINANCE_PANELS = Object.freeze({
@@ -237,8 +248,8 @@ const SESSION_FINANCE_MUTATION_ERRORS = Object.freeze({
 });
 const SESSION_FINANCE_CONFLICT = 'TAM OS did not record this posting (a conflict was reported). It and its Finance status were read again from TAM OS — check them before choosing again.';
 const SESSION_FINANCE_NOTICES = Object.freeze({
-  finRecorded: 'Posted to Finance — Planned, not paid.',
-  finPostConfirmed: 'TAM OS could not confirm the posting at first, but the Finance status read again shows it: Posted to Finance — Planned, not paid.',
+  finRecorded: 'Posted to Finance.',
+  finPostConfirmed: 'TAM OS could not confirm the posting at first, but the Finance status read again shows the posting.',
   finPostStale: 'TAM OS could not confirm the posting, and what was read again has changed. Check it before choosing again.'
 });
 
@@ -254,7 +265,7 @@ const SESSION_FINANCE_EXECUTION_TEXT = Object.freeze({
   inconsistent: 'TAM OS returned a payment status that does not match this posting, so recording a payment is not offered.',
   another: 'Another Finance record is not confirmed yet. Open it to check it before recording another payment.',
   record: 'Record payment', recording: 'Recording…', retry: 'Retry recording', retryRead: 'Retry payment status',
-  amount: 'Amount paid (Rp)', date: 'Date paid', method: 'Payment method', chooseMethod: 'Choose a payment method',
+  amount: 'Amount paid', date: 'Date paid', method: 'Payment method', chooseMethod: 'Choose a payment method',
   dateHint: 'The day the payment was made outside TAM OS, no later than today (Jakarta calendar).',
   dateMissing: 'Enter Date paid: a real date, no later than today (Jakarta calendar).',
   methodMissing: 'Choose a payment method.'
@@ -292,6 +303,28 @@ const SESSION_FINANCE_EXECUTION_NOTICES = Object.freeze({
   payRecordConfirmed: 'TAM OS could not confirm the payment record at first, but the payment status read again shows it: Payment recorded — paid outside TAM OS.',
   payRecordStale: 'TAM OS could not confirm the payment record, and what was read again has changed. Check it before choosing again.'
 });
+
+// F-04 (Forge, 2026-12-01): the whole payroll path in one display-only tracker — the same server
+// transitions, each still its own confirmed action. Derived from the stored status and the Finance
+// card's own reads; null (no tracker) for Cancelled or while the Finance status is not yet known.
+const SESSION_PAYROLL_FLOW = Object.freeze(['Prepare', 'Review', 'Approve', 'Commit', 'Post to Finance', 'Record payment']);
+function sessionPayrollFlowIndex(w, sourceKind, doc){
+  const at = { Draft: 1, Reviewed: 2, Ready: 3 };
+  if(Object.prototype.hasOwnProperty.call(at, doc.status)) return at[doc.status];
+  if(doc.status !== 'Committed') return null;
+  const x = sessionFinanceExecutionStatus(w, sourceKind, doc);
+  if(x && x.state === 'recorded') return 6;
+  if(x && x.state === 'unrecorded') return 5;
+  const f = sessionFinanceStatus(w, sourceKind, doc);
+  return f && f.state === 'unposted' ? 4 : null;
+}
+function sessionPayrollFlowHTML(w, sourceKind, doc){
+  const i = sessionPayrollFlowIndex(w, sourceKind, doc);
+  return i === null ? '' : sessionStepsHTML('Payroll steps', SESSION_PAYROLL_FLOW, i)
+    + (i === 6 ? '' : '<p class="hint">Next: ' + escapeHtml(SESSION_PAYROLL_FLOW[i]) + (i >= 4 ? ' — in the Finance section below.' : '.') + ' Each step asks for its own confirmation.</p>');
+}
+// F-04: the step that moves a record on is the primary button; Return and Cancel stay secondary.
+function sessionPayrollActionClass(b, first){ return first && !/btn-danger/.test(b.cls) && !/btn-accent/.test(b.cls) ? b.cls + ' btn-accent' : b.cls; }
 
 function sessionPayrollValue(v){
   return (v === null || v === undefined || v === '') ? '—' : escapeHtml(String(v));
@@ -363,7 +396,7 @@ function sessionPayrollPanelHTML(w){
     // AFI-4c2: exactly the plan's server strings — the total shown is the total sent.
     const p = w.detail.plan;
     what = ['Committing makes this plan the final payroll obligation for ', sessionPayrollMonthLabel(p.monthKey), ': ', p.employeeName, ' (', p.employeeCode, ')',
-      ', base salary (Rp) ', p.baseSalary, ', overtime ', p.overtimeHours, ' hours (Rp) ', p.overtimeAmount, ', total (Rp) ', p.totalAmount, ', version ', String(p.version), '.'].join('');
+      ', base salary ', rupiahDisplay(p.baseSalary), ', overtime ', p.overtimeHours, ' hours ', rupiahDisplay(p.overtimeAmount), ', total ', rupiahDisplay(p.totalAmount), ', version ', String(p.version), '.'].join('');
   } else {
     const p = w.detail.plan;
     what = p.employeeName + ' (' + p.employeeCode + ') — ' + sessionPayrollMonthLabel(p.monthKey) + ' — ' + sessionPayrollStatusText(p.status) + '.';
@@ -379,9 +412,9 @@ function sessionPayrollPanelHTML(w){
 
 function sessionPayrollMonthBarHTML(w, dis){
   return '<div class="head-controls" role="group" aria-label="Month">'
-    + '<button class="btn" type="button" id="swpPrevMonth"' + dis + '>Previous month</button>'
+    + '<button class="btn btn-icon" type="button" id="swpPrevMonth" aria-label="Previous month" title="Previous month"' + dis + '><span aria-hidden="true">‹</span></button>'
     + '<label for="swpMonth">Month</label><input class="input" type="month" id="swpMonth" name="month" autocomplete="off"' + dis + ' value="' + escapeHtml(w.month || '') + '">'
-    + '<button class="btn" type="button" id="swpNextMonth"' + dis + '>Next month</button></div>';
+    + '<button class="btn btn-icon" type="button" id="swpNextMonth" aria-label="Next month" title="Next month"' + dis + '><span aria-hidden="true">›</span></button></div>';
 }
 
 // The employees the last confirmed preparation of this month left out, with the reason.
@@ -417,7 +450,7 @@ function sessionPayrollMinePlansHTML(w, dis){
       + '<td><button class="btn" type="button" id="swpOpen' + i + '"' + dis + '>View</button></td></tr>';
   }).join('');
   return '<div class="table-wrap"><table><thead><tr><th scope="col">Month</th><th scope="col">Status</th>'
-    + '<th scope="col">Base salary (Rp)</th><th scope="col">Overtime (Rp)</th><th scope="col">Total (Rp)</th><th scope="col" aria-label="Open payroll"></th></tr></thead>'
+    + '<th scope="col">Base salary</th><th scope="col">Overtime</th><th scope="col">Total</th><th scope="col" aria-label="Open payroll"></th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table></div>';
 }
 
@@ -436,12 +469,12 @@ function sessionPayrollMineDetailHTML(w){
     ['Overtime (Rp)', p.overtimeAmount], ['Total (Rp)', p.totalAmount]
   ];
   const ot = w.detail.overtime.length
-    ? '<div class="table-wrap"><table><thead><tr><th scope="col">Record</th><th scope="col">Hours</th><th scope="col">Amount (Rp)</th></tr></thead><tbody>'
-      + w.detail.overtime.map(function(r){ return '<tr><td>' + escapeHtml(r.id) + '</td><td>' + escapeHtml(r.hours) + '</td><td>' + escapeHtml(r.amount) + '</td></tr>'; }).join('')
+    ? '<div class="table-wrap"><table><thead><tr><th scope="col">Record</th><th scope="col">Hours</th><th scope="col">Amount</th></tr></thead><tbody>'
+      + w.detail.overtime.map(function(r){ return '<tr><td>' + escapeHtml(r.id) + '</td><td>' + escapeHtml(r.hours) + '</td><td>' + moneyHTML(r.amount) + '</td></tr>'; }).join('')
       + '</tbody></table></div>'
     : '<p class="hint">No approved overtime is counted in this payroll.</p>';
   return '<section class="card" id="swpPayslip" aria-labelledby="swpPayslipTitle"><h2 class="section-title" id="swpPayslipTitle">Payroll — ' + escapeHtml(sessionPayrollMonthLabel(p.monthKey)) + '</h2>'
-    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(r[0]) + '</th><td>' + sessionPayrollValue(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(rpLabel(r[0])) + '</th><td>' + rpCellHTML(r[0], r[1], sessionPayrollValue) + '</td></tr>'; }).join('') + '</tbody></table></div>'
     + '<h3 class="section-title">Approved overtime counted</h3>' + ot + '</section>'
     + sessionSupplementalRelatedHTML(w, p, '')
     + back + '</div>';
@@ -471,14 +504,22 @@ function sessionPayrollCommittedDriftHTML(w, p){
     + '<p class="auth-lead">' + escapeHtml('The committed amounts above are unchanged and remain the payroll obligation. TAM OS does not recalculate, post or pay anything because of this notice. Review the change before relying on these amounts.') + '</p></section>';
 }
 
+function sessionPayrollOvertimeLinkHTML(month, dis){
+  return '<button class="btn" type="button" data-sw-go="overtime" data-sw-month="' + escapeHtml(month) + '"' + dis
+    + '>View overtime for ' + escapeHtml(sessionPayrollMonthLabel(month)) + '</button>';
+}
+
 function sessionPayrollListHTML(w){
   const busy = sessionPayrollBusy(w);
   const dis = busy ? ' disabled' : '';
   const generating = w.panel && w.panel.kind === 'generate';
+  // UX-OPS-1 compact toolbar (Owner GO 2026-12-02): the month bar and Prepare share one row.
   const head = (generating ? sessionPayrollPanelHTML(w)
-      : '<div class="auth-actions"><button class="btn btn-accent" type="button" id="swpGenerateBtn"' + dis + '>Prepare payroll for ' + escapeHtml(sessionPayrollMonthLabel(w.month)) + '</button></div>'
+      : '<div class="ux-toolbar">' + sessionPayrollMonthBarHTML(w, dis)
+        + '<div class="auth-actions"><button class="btn btn-accent" type="button" id="swpGenerateBtn"' + dis + '>Prepare payroll for ' + escapeHtml(sessionPayrollMonthLabel(w.month)) + '</button></div></div>'
         + (sessionSupplementalOwnsMessage(w) ? '' : sessionPayrollMutationHTML(w)))
-    + (generating ? '' : sessionPayrollMonthBarHTML(w, dis))
+    + (generating ? '' : '<p class="hint">Payroll includes approved overtime for the selected month. Use Overtime to review records for this or an earlier month.</p>'
+      + sessionPayrollOvertimeLinkHTML(w.month, dis))
     + sessionPayrollExcludedHTML(w, dis)
     + '<h2 class="section-title">' + escapeHtml(sessionPayrollMonthLabel(w.month)) + '</h2>';
   return head + sessionPayrollPlansHTML(w, dis) + sessionSupplementalAreaHTML(w, dis);   // AFI-4d: the Supplemental card follows the plans
@@ -491,7 +532,7 @@ function sessionPayrollListHTML(w){
 // moves it on; the action itself stays in the plan, with its own confirmation. Display mapping only
 // (CLAUDE.md §8.3); counts of plans only — never money across plans (no payroll total).
 const SESSION_PAYROLL_STAGES = Object.freeze([
-  Object.freeze({ key: 'Draft', label: SESSION_PAYROLL_STATUS_TEXT.Draft, tone: 'neutral', next: SESSION_PAYROLL_ACTION_BUTTONS.review.label }),
+  Object.freeze({ key: 'Draft', label: SESSION_PAYROLL_STATUS_TEXT.Draft, tone: 'neutral', next: SESSION_PAYROLL_ACTION_BUTTONS.approve.label }),   // UX-OPS-1: Approve first; Review stays available
   Object.freeze({ key: 'Reviewed', label: SESSION_PAYROLL_STATUS_TEXT.Reviewed, tone: 'info', next: SESSION_PAYROLL_ACTION_BUTTONS.approve.label }),
   Object.freeze({ key: 'Ready', label: SESSION_PAYROLL_STATUS_TEXT.Ready, tone: 'attention', next: SESSION_PAYROLL_ACTION_BUTTONS.commit.label }),
   Object.freeze({ key: 'Committed', label: SESSION_PAYROLL_STATUS_TEXT.Committed, tone: 'final', next: 'Open the plan' }),
@@ -499,7 +540,7 @@ const SESSION_PAYROLL_STAGES = Object.freeze([
 ]);
 const SESSION_PAYROLL_DETAIL_STAGES = Object.freeze({
   unposted: Object.freeze({ key: 'Committed', label: SESSION_PAYROLL_STATUS_TEXT.Committed, tone: 'final', next: SESSION_FINANCE_PANELS.finPostPlan.submit }),
-  posted: Object.freeze({ key: 'Committed', label: SESSION_FINANCE_STATE_TEXT.posted, tone: 'planned', next: SESSION_FINANCE_EXECUTION_TEXT.record }),
+  posted: Object.freeze({ key: 'Committed', label: SESSION_FINANCE_STATE_TEXT.planned, tone: 'planned', next: SESSION_FINANCE_EXECUTION_TEXT.record }),
   recorded: Object.freeze({ key: 'Committed', label: SESSION_FINANCE_EXECUTION_TEXT.recorded.split('. ')[0], tone: 'done', next: '' }),
   checking: Object.freeze({ key: 'Committed', label: SESSION_PAYROLL_STATUS_TEXT.Committed, tone: 'final', next: '' })
 });
@@ -546,19 +587,29 @@ function sessionPayrollPlansHTML(w, dis){
   if(!w.list.length) return '<div class="empty">No payroll plans for ' + escapeHtml(sessionPayrollMonthLabel(w.month)) + '. Prepare payroll for this month to create them.</div>';
   if(SessionPayrollFilter.stage !== 'all' && !sessionPayrollFiltered(w).length) SessionPayrollFilter.stage = 'all';
   const shown = sessionPayrollFiltered(w);
+  const scope = SessionPayrollBatch.scope();
+  const lock = dis || (SessionBatch.blocking() ? ' disabled' : '');
   const rows = shown.map(function(i){
     const p = w.list[i];
     const d = sessionPayrollStageDef(sessionPayrollStageOf(w, p)) || { label: sessionPayrollStatusText(p.status), tone: 'neutral', next: '' };
-    return '<tr><td>' + escapeHtml(p.employeeCode) + '</td><td>' + escapeHtml(p.employeeName) + '</td><td>' + statusBadgeHTML(d.label, d.tone) + '</td>'
+    const pick = sessionPayrollBatchSelectable(w, p)
+      ? '<input type="checkbox" class="ux-pick" id="swpPick' + i + '"' + (SessionBatch.isSelected(scope, p.id) ? ' checked' : '') + lock + ' aria-label="Select ' + escapeHtml(p.employeeName) + '">' : '';
+    return '<tr' + (SessionBatch.isSelected(scope, p.id) ? ' class="ux-row-picked"' : '') + '><td class="ux-pick-cell">' + pick + '</td><td>' + escapeHtml(p.employeeCode) + '</td><td>' + escapeHtml(p.employeeName) + '</td><td>' + statusBadgeHTML(d.label, d.tone) + '</td><td>' + sessionPayrollPaymentBadge(w, 'payrollPlan', p) + '</td>'
       + '<td>' + moneyHTML(p.baseSalary) + '</td><td>' + moneyHTML(p.overtimeAmount) + '</td><td>' + moneyHTML(p.totalAmount) + '</td>'
       + '<td>' + (d.next ? escapeHtml(d.next) : '<span class="ux-muted">Nothing to do</span>') + '</td>'
       + '<td><button class="btn" type="button" id="swpOpen' + i + '"' + dis + ' aria-label="Open the plan of ' + escapeHtml(p.employeeName) + '">View</button></td></tr>';
   }).join('');
   return sessionPayrollChipsHTML(w, dis)
-    + '<p class="hint" role="status">' + escapeHtml(String(shown.length)) + ' of ' + escapeHtml(String(w.list.length)) + (w.list.length === 1 ? ' plan' : ' plans') + ' shown. Open a plan to act on it; every action asks for confirmation.</p>'
-    + '<div class="table-wrap"><table><thead><tr><th scope="col">Code</th><th scope="col">Employee</th><th scope="col">Stage</th>'
-    + '<th scope="col">Base salary (Rp)</th><th scope="col">Overtime (Rp)</th><th scope="col">Total (Rp)</th><th scope="col">Next step</th><th scope="col" aria-label="Open plan"></th></tr></thead>'
+    + '<p class="hint" role="status">' + escapeHtml(String(shown.length)) + ' of ' + escapeHtml(String(w.list.length)) + (w.list.length === 1 ? ' plan' : ' plans') + ' shown. Select plans to approve, commit or post them together, or open a plan to act on it. Commit and posting to Finance ask for one confirmation for the selection.</p>'
+    + sessionPayrollBatchBarHTML(w, lock)
+    + '<div class="table-wrap"><table><thead><tr><th scope="col" class="ux-pick-cell"><input type="checkbox" class="ux-pick" id="swpPickAll"' + (sessionPayrollAllPicked(w) ? ' checked' : '') + lock + ' aria-label="Select all plans that have a next step"></th><th scope="col">Code</th><th scope="col">Employee</th><th scope="col">Stage</th><th scope="col">Payment</th>'
+    + '<th scope="col">Base salary</th><th scope="col">Overtime</th><th scope="col">Total</th><th scope="col">Next step</th><th scope="col" aria-label="Open plan"></th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table></div>';
+}
+
+// UX-OPS-1: Approve is shown first where it is offered (a Draft: Approve, Review, Cancel plan).
+function sessionPayrollDisplayOrder(kinds){
+  return kinds.indexOf('approve') > 0 ? ['approve'].concat(kinds.filter(function(k){ return k !== 'approve'; })) : kinds.slice();
 }
 
 function sessionPayrollDetailHTML(principal, w){
@@ -574,9 +625,9 @@ function sessionPayrollDetailHTML(principal, w){
   // Only the actions the matrix offers for this plan; the confirmation replaces them. AFI-4c2: an
   // open commit intent replaces Commit payroll — by Retry commit while it is unresolved.
   const intentState = sessionPayrollIntentState(w.commitIntent, p);
-  const actions = w.panel ? '' : sessionPayrollActions(principal, p).filter(function(k){ return !(k === 'commit' && w.commitIntent); }).map(function(k){
+  const actions = w.panel ? '' : sessionPayrollDisplayOrder(sessionPayrollActions(principal, p)).filter(function(k){ return !(k === 'commit' && w.commitIntent); }).map(function(k, n){
     const b = SESSION_PAYROLL_ACTION_BUTTONS[k];
-    return '<button class="' + b.cls + '" type="button" id="' + b.id + '"' + dis + '>' + escapeHtml(b.label) + '</button>';
+    return '<button class="' + sessionPayrollActionClass(b,n===0) + '" type="button" id="' + b.id + '"' + dis + '>' + escapeHtml(b.label) + '</button>';
   }).join('') + (!w.panel && intentState === 'unresolved' ? '<button class="btn btn-accent" type="button" id="swpRetryCommitBtn"' + dis + '>Retry commit</button>' : '');
   const conflict = w.mutation.status === SESSION_PAYROLL_MUTATION_STATUS.ERROR && w.mutation.error && w.mutation.error.kind === 'CONFLICT';
   const reload = (conflict || w.mutation.status === SESSION_PAYROLL_MUTATION_STATUS.AMBIGUOUS) && !w.panel ? '<button class="btn" type="button" id="swpReloadBtn"' + dis + '>Reload plan</button>' : '';
@@ -586,22 +637,26 @@ function sessionPayrollDetailHTML(principal, w){
     ['Overtime hours', p.overtimeHours], ['Overtime records', String(p.overtimeCount)], ['Total (Rp)', p.totalAmount], ['Version', String(p.version)]
   ];
   const ot = w.detail.overtime.length
-    ? '<div class="table-wrap"><table><thead><tr><th scope="col">Overtime record</th><th scope="col">Hours</th><th scope="col">Approved amount (Rp)</th></tr></thead><tbody>'
-      + w.detail.overtime.map(function(r){ return '<tr><td>' + escapeHtml(r.id) + '</td><td>' + escapeHtml(r.hours) + '</td><td>' + escapeHtml(r.amount) + '</td></tr>'; }).join('')
+    ? '<div class="table-wrap"><table><thead><tr><th scope="col">Overtime record</th><th scope="col">Hours</th><th scope="col">Approved amount</th></tr></thead><tbody>'
+      + w.detail.overtime.map(function(r){ return '<tr><td>' + escapeHtml(r.id) + '</td><td>' + escapeHtml(r.hours) + '</td><td>' + moneyHTML(r.amount) + '</td></tr>'; }).join('')
       + '</tbody></table></div>'
-    : '<p class="hint">No approved overtime is counted in this plan.</p>';
+    : '<p class="hint">No approved overtime is included in this plan for ' + escapeHtml(sessionPayrollMonthLabel(p.monthKey)) + '.</p>';
   const stage = sessionPayrollDetailStage(w, p);
   const nextId = sessionPayrollNextInStage(w, p);
   const next = !w.panel && nextId ? ' <button class="btn" type="button" id="swpNextStageBtn"' + dis + '>Next plan in this stage</button>' : '';
-  return '<h2 class="section-title">' + escapeHtml(p.employeeName) + ' — ' + escapeHtml(sessionPayrollMonthLabel(p.monthKey)) + '</h2>'
+  const controls = back + reload + actions + '</div>';
+  const approvalBar = actions ? sessionApprovalBarHTML(statusBadgeHTML(sessionPayrollStatusText(p.status), 'info'), 'Payroll total', p.totalAmount, controls) : '';
+  return '<h2 class="section-title">' + escapeHtml(p.employeeName) + ' — ' + escapeHtml(sessionPayrollMonthLabel(p.monthKey)) + '</h2>' + sessionPayrollFlowHTML(w, 'payrollPlan', p) + approvalBar
     + (stage ? '<div class="head-controls"><span class="ux-muted">' + statusBadgeHTML(stage.label, stage.tone) + (stage.next ? ' Next step: ' + escapeHtml(stage.next) + '.' : '') + '</span>' + next + '</div>' : '')
     + (w.panel ? '' : sessionPayrollMutationHTML(w))
-    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(r[0]) + '</th><td>' + sessionPayrollValue(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>'
-    + '<section class="card" aria-labelledby="swpOvertimeTitle"><h2 class="section-title" id="swpOvertimeTitle">Approved overtime counted</h2>' + ot + '</section>'
+    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(rpLabel(r[0])) + '</th><td>' + rpCellHTML(r[0], r[1], sessionPayrollValue) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    + '<section class="card" aria-labelledby="swpOvertimeTitle"><h2 class="section-title" id="swpOvertimeTitle">Approved overtime counted</h2>'
+    + '<p class="hint">The payroll total includes the overtime amount shown above. Overtime stays in its original month in the Overtime module.</p>'
+    + ot + (w.panel ? '' : sessionPayrollOvertimeLinkHTML(p.monthKey, dis)) + '</section>'
     + sessionPayrollDriftHTML(w)
     + (p.status === 'Committed' ? sessionFinanceHTML(w, 'payrollPlan', p, dis) : '')          // AFI-4e
     + (p.status === 'Committed' ? sessionSupplementalRelatedHTML(w, p, dis) : '')
-    + back + reload + actions + '</div>'
+    + (approvalBar ? '' : controls)
     + (w.panel && w.panel.id === p.id ? sessionPayrollPanelHTML(w) : '');
 }
 
@@ -647,10 +702,10 @@ function sessionSupplementalRelatedHTML(w, plan, dis){
   if(w.suppListStatus !== SESSION_PAYROLL_STATUS.READY || !w.suppList || w.suppListMonth !== plan.monthKey) return '';
   const related = sessionSupplementalRelated(w, plan);
   const body = related.length
-    ? '<div class="table-wrap"><table><thead><tr><th scope="col">Supplemental payroll</th><th scope="col">Status</th><th scope="col">Overtime hours</th><th scope="col">Amount (Rp)</th><th scope="col" aria-label="Open supplemental payroll"></th></tr></thead><tbody>'
+    ? '<div class="table-wrap"><table><thead><tr><th scope="col">Supplemental payroll</th><th scope="col">Status</th><th scope="col">Overtime hours</th><th scope="col">Amount</th><th scope="col" aria-label="Open supplemental payroll"></th></tr></thead><tbody>'
       + related.map(function(d, i){
         return '<tr><td>' + (i + 1) + ' of ' + related.length + '</td><td>' + escapeHtml(sessionPayrollStatusText(d.status)) + '</td><td>' + escapeHtml(d.overtimeHours) + '</td>'
-          + '<td>' + escapeHtml(d.overtimeAmount) + '</td><td><button class="btn" type="button" id="swpSuppLink' + i + '"' + dis + '>View</button></td></tr>';
+          + '<td>' + moneyHTML(d.overtimeAmount) + '</td><td><button class="btn" type="button" id="swpSuppLink' + i + '"' + dis + '>View</button></td></tr>';
       }).join('') + '</tbody></table></div>'
     : '<p class="hint">No supplemental payroll for this payroll.</p>';
   return '<section class="card" id="swpSuppRelated" aria-labelledby="swpSuppRelatedTitle"><h2 class="section-title" id="swpSuppRelatedTitle">' + escapeHtml(SESSION_SUPPLEMENTAL_TITLE) + ' for this payroll</h2>'
@@ -708,14 +763,14 @@ function sessionSupplementalPanelHTML(w, eligible){
   if(w.panel.kind === 'suppGenerate'){
     const plan = sessionSupplementalPlanOf(w.listStatus, w.list, eligible.payrollPlanId);
     what = [plan ? plan.employeeName + ' (' + plan.employeeCode + ')' : 'This committed payroll', ' — ', sessionPayrollMonthLabel(w.month), ': ', String(eligible.eligibleCount),
-      ' approved overtime records, ', eligible.eligibleHours, ' hours (Rp) ', eligible.eligibleAmount, ' eligible now.'].join('');
+      ' approved overtime records, ', eligible.eligibleHours, ' hours ', rupiahDisplay(eligible.eligibleAmount), ' eligible now.'].join('');
   } else {
     const d = w.suppDetail.doc;
     if(w.panel.kind === 'suppCommit'){
       what = ['Committing makes this supplemental payroll a final payroll obligation for ', sessionPayrollMonthLabel(d.monthKey), ': ', d.employeeName, ' (', d.employeeCode, ')',
-        ', overtime ', d.overtimeHours, ' hours in ', String(d.overtimeCount), ' records (Rp) ', d.overtimeAmount, ', version ', String(d.version), '.'].join('');
+        ', overtime ', d.overtimeHours, ' hours in ', String(d.overtimeCount), ' records ', rupiahDisplay(d.overtimeAmount), ', version ', String(d.version), '.'].join('');
     } else {
-      what = [d.employeeName, ' (', d.employeeCode, ') — ', sessionPayrollMonthLabel(d.monthKey), ' — ', sessionPayrollStatusText(d.status), ' — (Rp) ', d.overtimeAmount, '.'].join('');
+      what = [d.employeeName, ' (', d.employeeCode, ') — ', sessionPayrollMonthLabel(d.monthKey), ' — ', sessionPayrollStatusText(d.status), ' — ', rupiahDisplay(d.overtimeAmount), '.'].join('');
     }
   }
   return '<section class="card" aria-labelledby="swpPanelTitle"' + (busy ? ' aria-busy="true"' : '') + '>'
@@ -742,7 +797,7 @@ function sessionSupplementalAreaHTML(w, dis){
   else if(!w.elig.length) eligible = '<div class="empty">No approved overtime of ' + escapeHtml(month) + ' is waiting for supplemental payroll.</div>';
   else {
     eligible = '<div class="table-wrap"><table><thead><tr><th scope="col">Code</th><th scope="col">Employee</th><th scope="col">Overtime records</th><th scope="col">Overtime hours</th>'
-      + '<th scope="col">Eligible amount (Rp)</th><th scope="col" aria-label="Prepare supplemental payroll"></th></tr></thead><tbody>'
+      + '<th scope="col">Eligible amount</th><th scope="col" aria-label="Prepare supplemental payroll"></th></tr></thead><tbody>'
       + w.elig.map(function(e, i){
         const plan = sessionSupplementalPlanOf(w.listStatus, w.list, e.payrollPlanId);
         const waiting = w.listStatus === SESSION_PAYROLL_STATUS.LOADING ? 'Loading name…' : 'Name not available';
@@ -753,7 +808,7 @@ function sessionSupplementalAreaHTML(w, dis){
           : (open ? '<span class="hint">Open supplemental payroll is ' + escapeHtml(open.status) + '. </span>' : '')
             + '<button class="btn btn-accent" type="button" id="swpSuppPrep' + i + '"' + (dis || (w.panel ? ' disabled' : '')) + '>Prepare supplemental payroll</button>';
         return '<tr><td>' + escapeHtml(plan ? plan.employeeCode : '—') + '</td><td>' + escapeHtml(plan ? plan.employeeName : waiting) + '</td><td>' + escapeHtml(String(e.eligibleCount)) + '</td>'
-          + '<td>' + escapeHtml(e.eligibleHours) + '</td><td>' + escapeHtml(e.eligibleAmount) + '</td><td>' + action + '</td></tr>';
+          + '<td>' + escapeHtml(e.eligibleHours) + '</td><td>' + moneyHTML(e.eligibleAmount) + '</td><td>' + action + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   let docs;
@@ -762,11 +817,11 @@ function sessionSupplementalAreaHTML(w, dis){
   else if(!w.suppList.length) docs = '<div class="empty">No supplemental payroll for ' + escapeHtml(month) + '.</div>';
   else {
     docs = '<div class="table-wrap"><table><thead><tr><th scope="col">Code</th><th scope="col">Employee</th><th scope="col">Status</th><th scope="col">Overtime hours</th>'
-      + '<th scope="col">Amount (Rp)</th><th scope="col" aria-label="Open supplemental payroll"></th></tr></thead><tbody>'
+      + '<th scope="col">Amount</th><th scope="col">Payment</th><th scope="col" aria-label="Open supplemental payroll"></th></tr></thead><tbody>'
       + w.suppList.map(function(d, i){
         return '<tr><td>' + escapeHtml(d.employeeCode) + '</td><td>' + escapeHtml(d.employeeName) + '</td><td>' + escapeHtml(sessionPayrollStatusText(d.status)) + '</td>'
-          + '<td>' + escapeHtml(d.overtimeHours) + '</td><td>' + escapeHtml(d.overtimeAmount) + '</td>'
-          + '<td><button class="btn" type="button" id="swpSuppOpen' + i + '"' + dis + '>View</button></td></tr>';
+          + '<td>' + escapeHtml(d.overtimeHours) + '</td><td>' + moneyHTML(d.overtimeAmount) + '</td>'
+          + '<td>' + sessionPayrollPaymentBadge(w, 'supplementalPayroll', d) + '</td><td><button class="btn" type="button" id="swpSuppOpen' + i + '"' + dis + '>View</button></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   const eligibleEntry = generating && w.elig ? w.elig.filter(function(e){ return e.payrollPlanId === w.panel.id; })[0] : null;
@@ -779,8 +834,8 @@ function sessionSupplementalAreaHTML(w, dis){
 
 // The captured overtime of a document — its frozen amounts; a cancelled one holds none.
 function sessionSupplementalLinesHTML(d, rows){
-  if(rows.length) return '<div class="table-wrap"><table><thead><tr><th scope="col">Overtime record</th><th scope="col">Hours</th><th scope="col">Approved amount (Rp)</th></tr></thead><tbody>'
-    + rows.map(function(r){ return '<tr><td>' + escapeHtml(r.id) + '</td><td>' + escapeHtml(r.hours) + '</td><td>' + escapeHtml(r.amount) + '</td></tr>'; }).join('')
+  if(rows.length) return '<div class="table-wrap"><table><thead><tr><th scope="col">Overtime record</th><th scope="col">Hours</th><th scope="col">Approved amount</th></tr></thead><tbody>'
+    + rows.map(function(r){ return '<tr><td>' + escapeHtml(r.id) + '</td><td>' + escapeHtml(r.hours) + '</td><td>' + moneyHTML(r.amount) + '</td></tr>'; }).join('')
     + '</tbody></table></div>';
   return d.status === 'Cancelled' ? '<p class="hint">A cancelled supplemental payroll no longer holds overtime: its overtime was released.</p>'
     : '<p class="hint">No overtime record is listed for this supplemental payroll.</p>';
@@ -799,9 +854,9 @@ function sessionSupplementalDetailHTML(principal, w){
   const d = w.suppDetail.doc;
   // Only the actions the matrix offers; an open commit intent replaces Commit by Retry commit.
   const intentState = sessionSupplementalIntentState(w.suppIntent, d);
-  const actions = w.panel ? '' : sessionSupplementalActions(principal, d).filter(function(k){ return !(k === 'commit' && w.suppIntent); }).map(function(k){
+  const actions = w.panel ? '' : sessionSupplementalActions(principal, d).filter(function(k){ return !(k === 'commit' && w.suppIntent); }).map(function(k, n){
     const b = SESSION_SUPPLEMENTAL_ACTION_BUTTONS[k];
-    return '<button class="' + b.cls + '" type="button" id="' + b.id + '"' + dis + '>' + escapeHtml(b.label) + '</button>';
+    return '<button class="' + sessionPayrollActionClass(b,n===0) + '" type="button" id="' + b.id + '"' + dis + '>' + escapeHtml(b.label) + '</button>';
   }).join('') + (!w.panel && intentState === 'unresolved' ? '<button class="btn btn-accent" type="button" id="swpSuppRetryCommitBtn"' + dis + '>Retry commit</button>' : '');
   const conflict = w.mutation.status === SESSION_PAYROLL_MUTATION_STATUS.ERROR && w.mutation.error && w.mutation.error.kind === 'CONFLICT';
   const reload = (conflict || w.mutation.status === SESSION_PAYROLL_MUTATION_STATUS.AMBIGUOUS) && !w.panel ? '<button class="btn" type="button" id="swpSuppReloadBtn"' + dis + '>Reload supplemental payroll</button>' : '';
@@ -810,13 +865,15 @@ function sessionSupplementalDetailHTML(principal, w){
     ['Status', sessionPayrollStatusText(d.status)], ['Overtime hours', d.overtimeHours], ['Overtime records', String(d.overtimeCount)],
     ['Amount (Rp)', d.overtimeAmount], ['Version', String(d.version)]
   ];
-  return '<h2 class="section-title">' + escapeHtml(d.employeeName) + ' — ' + escapeHtml(sessionPayrollMonthLabel(d.monthKey)) + '</h2>'
+  const controls = back + reload + actions + '</div>';
+  const approvalBar = actions ? sessionApprovalBarHTML(statusBadgeHTML(sessionPayrollStatusText(d.status), 'info'), 'Supplemental total', d.overtimeAmount, controls) : '';
+  return '<h2 class="section-title">' + escapeHtml(d.employeeName) + ' — ' + escapeHtml(sessionPayrollMonthLabel(d.monthKey)) + '</h2>' + sessionPayrollFlowHTML(w, 'supplementalPayroll', d) + approvalBar
     + '<p class="hint">A separate payroll obligation for overtime approved after this employee\'s payroll for the month was committed. The committed payroll is not changed.</p>'
     + (w.panel ? '' : sessionSupplementalDetailMessageHTML(w))
-    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(r[0]) + '</th><td>' + sessionPayrollValue(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(rpLabel(r[0])) + '</th><td>' + rpCellHTML(r[0], r[1], sessionPayrollValue) + '</td></tr>'; }).join('') + '</tbody></table></div>'
     + '<section class="card" aria-labelledby="swpSuppOvertimeTitle"><h2 class="section-title" id="swpSuppOvertimeTitle">Approved overtime settled here</h2>' + sessionSupplementalLinesHTML(d, w.suppDetail.overtime) + '</section>'
     + (d.status === 'Committed' ? sessionFinanceHTML(w, 'supplementalPayroll', d, dis) : '')   // AFI-4e
-    + back + reload + actions + '</div>'
+    + (approvalBar ? '' : controls)
     + (w.panel && w.panel.id === d.id ? sessionSupplementalPanelHTML(w, null) : '');
 }
 
@@ -829,11 +886,11 @@ function sessionSupplementalMineListHTML(w, dis){
   if(!w.suppList.length) return head + '<div class="empty">No supplemental payroll for ' + escapeHtml(sessionPayrollMonthLabel(w.month)) + '.</div>';
   const rows = w.suppList.map(function(d, i){
     return '<tr><td>' + escapeHtml(sessionPayrollMonthLabel(d.monthKey)) + '</td><td>' + escapeHtml(sessionPayrollStatusText(d.status)) + '</td>'
-      + '<td>' + escapeHtml(d.overtimeHours) + '</td><td>' + escapeHtml(d.overtimeAmount) + '</td>'
+      + '<td>' + escapeHtml(d.overtimeHours) + '</td><td>' + moneyHTML(d.overtimeAmount) + '</td>'
       + '<td><button class="btn" type="button" id="swpSuppOpen' + i + '"' + dis + '>View</button></td></tr>';
   }).join('');
   return head + '<div class="table-wrap"><table><thead><tr><th scope="col">Month</th><th scope="col">Status</th><th scope="col">Overtime hours</th>'
-    + '<th scope="col">Amount (Rp)</th><th scope="col" aria-label="Open supplemental payroll"></th></tr></thead>'
+    + '<th scope="col">Amount</th><th scope="col" aria-label="Open supplemental payroll"></th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table></div>';
 }
 
@@ -852,7 +909,7 @@ function sessionSupplementalMineDetailHTML(w){
   ];
   return '<section class="card" id="swpSuppCard" aria-labelledby="swpSuppCardTitle"><h2 class="section-title" id="swpSuppCardTitle">' + escapeHtml(SESSION_SUPPLEMENTAL_TITLE + ' — ' + sessionPayrollMonthLabel(d.monthKey)) + '</h2>'
     + '<p class="hint">A separate payroll obligation for overtime approved after your payroll for this month was committed.</p>'
-    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(r[0]) + '</th><td>' + sessionPayrollValue(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(rpLabel(r[0])) + '</th><td>' + rpCellHTML(r[0], r[1], sessionPayrollValue) + '</td></tr>'; }).join('') + '</tbody></table></div>'
     + '<h3 class="section-title">Approved overtime settled here</h3>' + sessionSupplementalLinesHTML(d, w.suppDetail.overtime) + '</section>'
     + back + '</div>';
 }
@@ -871,7 +928,7 @@ function sessionFinanceOwnsMessage(w){
 }
 // The confirmation sentence around the source's own amount string.
 function sessionFinanceConfirmText(amount){
-  return SESSION_FINANCE_CONFIRM[0] + amount + SESSION_FINANCE_CONFIRM[1];
+  return SESSION_FINANCE_CONFIRM[0].replace(/Rp $/, '') + rupiahDisplay(amount) + SESSION_FINANCE_CONFIRM[1];   // F-05: Rp343.750
 }
 // An unconfirmed posting, reported by what the reads that followed it show (never as a success).
 function sessionFinanceAmbiguousText(w){
@@ -931,9 +988,14 @@ function sessionFinanceHTML(w, sourceKind, source, dis){
     if(e.requestId) msg += ' Reference: ' + e.requestId + '.';
     body = '<p class="auth-message auth-message-warn" role="alert">' + escapeHtml(msg) + '</p>'
       + (e.kind === 'DENIED' ? '' : '<div class="auth-actions"><button class="btn" type="button" id="swpFinRetryBtn"' + dis + '>Retry Finance status</button></div>');
+  } else if(status.state === 'inconsistent'){
+    body = '<p class="auth-message auth-message-warn" role="alert">Multiple Finance postings match this payroll. Review the records before taking action.</p>';
   } else if(status.state === 'posted'){
-    body = '<p class="auth-lead">' + escapeHtml(SESSION_FINANCE_STATE_TEXT.posted) + '</p>'
-      + '<div class="table-wrap"><table><tbody><tr><th scope="row">Planned amount (Rp)</th><td>' + escapeHtml(status.posting.amount) + '</td></tr></tbody></table></div>'
+    const financeExecution = sessionFinanceExecutionStatus(w, sourceKind, source);
+    const label = financeExecution && financeExecution.state === 'unrecorded'
+      ? SESSION_FINANCE_STATE_TEXT.planned : SESSION_FINANCE_STATE_TEXT.posted;
+    body = '<p class="auth-lead">' + escapeHtml(label) + '</p>'
+      + '<div class="table-wrap"><table><tbody><tr><th scope="row">' + (financeExecution && financeExecution.state === 'unrecorded' ? 'Planned amount' : 'Posted amount') + '</th><td>' + moneyHTML(status.posting.amount) + '</td></tr></tbody></table></div>'
       + sessionFinanceExecutionHTML(w, sourceKind, source, dis);                 // AFI-4f: the payment status of the posting
   } else {
     const intentState = sessionFinanceIntentState(w.postIntent, sourceKind, source, status);
@@ -1010,8 +1072,8 @@ function sessionFinanceExecutionPanelHTML(w){
     + '</select>' + (missMethod ? '<p class="hint auth-message-warn" id="swpPayMethodError">' + escapeHtml(T.methodMissing) + '</p>' : '') + '</div>';
   return '<section class="card" aria-labelledby="swpPanelTitle"' + (busy ? ' aria-busy="true"' : '') + '>'
     + '<h2 class="section-title" id="swpPanelTitle" tabindex="-1">' + escapeHtml(panel.title) + '</h2>'
-    + '<p class="auth-lead">' + escapeHtml(what) + ' ' + escapeHtml(SESSION_FINANCE_EXECUTION_CONFIRM[0] + amount + SESSION_FINANCE_EXECUTION_CONFIRM[1]) + '</p>'
-    + '<div class="table-wrap"><table><tbody><tr><th scope="row">' + escapeHtml(T.amount) + '</th><td>' + escapeHtml(amount) + '</td></tr></tbody></table></div>'
+    + '<p class="auth-lead">' + escapeHtml(what) + ' ' + escapeHtml(SESSION_FINANCE_EXECUTION_CONFIRM[0].replace(/Rp $/, '') + rupiahDisplay(amount) + SESSION_FINANCE_EXECUTION_CONFIRM[1]) + '</p>'
+    + '<div class="table-wrap"><table><tbody><tr><th scope="row">' + escapeHtml(T.amount) + '</th><td>' + moneyHTML(amount) + '</td></tr></tbody></table></div>'
     + date + method
     + sessionFinanceExecutionMutationHTML(w)
     + '<div class="auth-actions"><button class="btn" type="button" id="swpPanelCancel"' + dis + '>Back</button>'
@@ -1037,7 +1099,8 @@ function sessionFinanceExecutionHTML(w, sourceKind, source, dis){
   } else if(status.state === 'inconsistent') body = '<p class="auth-message auth-message-warn" role="alert">' + escapeHtml(T.inconsistent) + '</p>';
   else if(status.state === 'recorded'){
     const e = status.financeExecution;
-    body = '<p class="auth-lead">' + escapeHtml(T.recorded) + '</p>'
+    body = '<p class="auth-lead">' + statusBadgeHTML('Paid', 'done') + ' ' + escapeHtml(T.recorded) + '</p>'
+      + '<dl class="ux-kv"><dt>Outstanding</dt><dd>' + moneyHTML('0.00') + '</dd></dl>'
       + '<div class="table-wrap"><table><tbody>'
       + [[T.amount, e.amount], [T.date, e.executedOn], [T.method, sessionFinanceExecutionMethodText(e.paymentMethod)]].map(function(r){ return '<tr><th scope="row">' + escapeHtml(r[0]) + '</th><td>' + escapeHtml(r[1]) + '</td></tr>'; }).join('')
       + '</tbody></table></div>';
@@ -1050,15 +1113,17 @@ function sessionFinanceExecutionHTML(w, sourceKind, source, dis){
       else if(w.execIntent || w.postIntent) control = '<p class="hint">' + escapeHtml(T.another) + '</p>';
       else control = '<div class="auth-actions"><button class="btn btn-accent" type="button" id="' + b.id + '"' + dis + '>' + escapeHtml(T.record) + '</button></div>';
     }
-    body = '<p class="auth-lead">' + escapeHtml(T.unrecorded) + '</p><p class="hint">' + escapeHtml(T.explain) + '</p>' + control;
+    body = '<p class="auth-lead">' + escapeHtml(T.unrecorded) + '</p>'
+      + '<dl class="ux-kv"><dt>Outstanding</dt><dd>' + moneyHTML(status.posting.amount) + '</dd></dl>'
+      + '<p class="hint">' + escapeHtml(T.explain) + '</p>' + control;
   }
   return '<div id="swpPayment" role="group" aria-labelledby="swpPaymentTitle"><h3 class="section-title" id="swpPaymentTitle">' + escapeHtml(T.title) + '</h3>' + body + '</div>';
 }
 
 function bindSessionPayroll(app){
-  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, fn); };
+  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, function(e){ if(el.isConnected !== false) fn.call(this, e); }); };
   const click = function(id, fn){ on(id, 'click', fn); };
-  click('swpGenerateBtn', function(){ SessionPayroll.openPanel('generate'); });
+  click('swpGenerateBtn', function(){ SessionPayroll.act('generate'); });
   click('swpPrevMonth', function(){ SessionPayroll.shiftMonth(-1); });
   click('swpNextMonth', function(){ SessionPayroll.shiftMonth(1); });
   on('swpMonth', 'change', function(){ SessionPayroll.setMonth(this.value); });
@@ -1066,7 +1131,7 @@ function bindSessionPayroll(app){
   click('swpRetryBtn', function(){ SessionPayroll.retry(); });
   click('swpLabelsRetryBtn', function(){ SessionPayroll.retryLabels(); });
   click('swpReloadBtn', function(){ SessionPayroll.reloadPlan(); });
-  Object.keys(SESSION_PAYROLL_ACTION_BUTTONS).forEach(function(k){ click(SESSION_PAYROLL_ACTION_BUTTONS[k].id, function(){ SessionPayroll.openPanel(k); }); });
+  Object.keys(SESSION_PAYROLL_ACTION_BUTTONS).forEach(function(k){ click(SESSION_PAYROLL_ACTION_BUTTONS[k].id, function(){ if(SESSION_PAYROLL_DIRECT_KINDS.indexOf(k) !== -1) SessionPayroll.act(k); else SessionPayroll.openPanel(k); }); });
   click('swpPanelCancel', function(){ SessionPayroll.cancelPanel(); });
   click('swpPanelConfirm', function(){ SessionPayroll.confirmPanel(); });
   click('swpRetryCommitBtn', function(){ SessionPayroll.retryCommit(); });
@@ -1080,8 +1145,10 @@ function bindSessionPayroll(app){
   click('swpSuppRetryBtn', function(){ SessionPayroll.retrySupplemental(); });
   click('swpSuppReloadBtn', function(){ SessionPayroll.reloadSupplemental(); });
   click('swpSuppRetryCommitBtn', function(){ SessionPayroll.retrySupplementalCommit(); });
-  Object.keys(SESSION_SUPPLEMENTAL_ACTION_BUTTONS).forEach(function(k){ const b = SESSION_SUPPLEMENTAL_ACTION_BUTTONS[k]; click(b.id, function(){ SessionPayroll.openPanel(b.panel); }); });
-  (w.elig || []).forEach(function(e, i){ click('swpSuppPrep' + i, function(){ SessionPayroll.openPanel('suppGenerate', e.payrollPlanId); }); });
+  Object.keys(SESSION_SUPPLEMENTAL_ACTION_BUTTONS).forEach(function(k){ const b = SESSION_SUPPLEMENTAL_ACTION_BUTTONS[k]; click(b.id, function(){ if(SESSION_PAYROLL_DIRECT_KINDS.indexOf(b.panel) !== -1) SessionPayroll.act(b.panel); else SessionPayroll.openPanel(b.panel); }); });
+  (w.elig || []).forEach(function(e, i){ click('swpSuppPrep' + i, function(){ SessionPayroll.act('suppGenerate', e.payrollPlanId); }); });
+  // UX-OPS-1: bulk monthly payroll — the selection, Select all eligible, and the three batch steps.
+  bindSessionPayrollBatch(app, w);
   (w.suppList || []).forEach(function(d, i){ click('swpSuppOpen' + i, function(){ SessionPayroll.openSupplemental(d.id); }); });
   sessionSupplementalRelated(w, w.detail && w.detail.plan).forEach(function(d, i){ click('swpSuppLink' + i, function(){ SessionPayroll.openSupplemental(d.id); }); });
   // AFI-4e: Finance posting.
@@ -1098,6 +1165,53 @@ function bindSessionPayroll(app){
   });
 }
 
+/* ---------- UX-OPS-1: bulk monthly payroll (CEO) ---------- */
+// A plan can be selected when a batch step applies to it: Approve (Draft, Reviewed), Commit
+// (Ready) or Post to Finance (Committed, not posted — once the month's postings are read).
+function sessionPayrollBatchFin(w){ return w.finMonth === w.month && Array.isArray(w.fin) ? w.fin : null; }
+function sessionPayrollBatchSelectable(w, p){
+  return ['approve', 'commit', 'post'].some(function(op){ return sessionPayrollBatchEligible(op, p, sessionPayrollBatchFin(w)); });
+}
+function sessionPayrollBatchPickable(w){
+  return sessionPayrollFiltered(w).map(function(i){ return w.list[i]; }).filter(function(p){ return sessionPayrollBatchSelectable(w, p); });
+}
+function sessionPayrollAllPicked(w){
+  const all = sessionPayrollBatchPickable(w);
+  const scope = SessionPayrollBatch.scope();
+  return all.length > 0 && all.every(function(p){ return SessionBatch.isSelected(scope, p.id); });
+}
+function sessionPayrollBatchBarHTML(w, lock){
+  const n = SessionPayrollBatch.chosen().length;
+  if(!sessionPayrollBatchPickable(w).length) return '';
+  const tail = function(id, label, op){
+    const c = SessionPayrollBatch.eligible(op).length;
+    return ' type="button" id="' + id + '"' + (lock || !c ? ' disabled' : '') + '>' + escapeHtml(label) + ' (' + c + ')</button>';
+  };
+  return '<div class="ux-batch-bar" role="group" aria-label="Selected plans">'
+    + '<span class="ux-batch-count" role="status">' + escapeHtml(String(n)) + ' selected</span>'
+    + '<button class="btn btn-accent"' + tail('swpBatchApprove', 'Approve selected', 'approve')
+    + '<button class="btn"' + tail('swpBatchCommit', 'Commit selected', 'commit')
+    + '<button class="btn"' + tail('swpBatchPost', 'Post selected to Finance', 'post')
+    + '<button class="btn" type="button" id="swpBatchClear"' + (lock || !n ? ' disabled' : '') + '>Clear selection</button></div>';
+}
+function bindSessionPayrollBatch(app, w){
+  const scope = SessionPayrollBatch.scope();
+  (w.list || []).forEach(function(p, i){
+    const el = app.querySelector('#swpPick' + i);
+    if(el) el.addEventListener('change', function(){ SessionBatch.toggle(scope, p.id, this.checked); });
+  });
+  const all = app.querySelector('#swpPickAll');
+  if(all) all.addEventListener('change', function(){
+    if(this.checked) SessionBatch.selectAll(scope, sessionPayrollBatchPickable(w).map(function(p){ return p.id; }));
+    else SessionBatch.clearSelection();
+  });
+  const click = function(id, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener('click', fn); };
+  click('swpBatchApprove', function(){ SessionPayrollBatch.approve(); });
+  click('swpBatchCommit', function(){ SessionPayrollBatch.proposeCommit(); });
+  click('swpBatchPost', function(){ SessionPayrollBatch.proposePost(); });
+  click('swpBatchClear', function(){ SessionBatch.clearSelection(); });
+}
+
 // After a render: the element the section asked for, else null (the workspace decides).
 function sessionPayrollFocusTarget(app, hint){
   if(hint === 'message') return app.querySelector('#swpMutationMessage');
@@ -1106,4 +1220,52 @@ function sessionPayrollFocusTarget(app, hint){
   if(hint === 'field:paymentMethod') return app.querySelector('#swpPayMethod');     // AFI-4f
   if(hint === 'section') return app.querySelector('#authTitle');
   return null;
+}
+
+// F-06: how an Approved record is settled — regular or supplemental payroll, and its payment.
+const SESSION_OVERTIME_SETTLEMENT_TEXT = Object.freeze({
+  title: 'Payroll and payment',
+  loading: 'Checking which payroll includes this overtime…',
+  error: 'TAM OS could not read the payroll and payment status of this overtime. Its approval is not affected.',
+  inconsistent: 'More than one payroll or payment matches this overtime. Review the payroll records before taking action.',
+  awaiting: 'Approved — awaiting payroll',
+  awaitingText: 'Not yet included in a payroll plan or a supplemental payroll. Prepare payroll for the month to include it.',
+  regular: 'regular payroll', supplemental: 'supplemental payroll',
+  preparing: 'is being prepared', unposted: 'committed, awaiting payment (not posted to Finance yet)',
+  posted: 'committed, awaiting payment (posted to Finance)', paid: 'paid'
+});
+function sessionOvertimeSettlementHTML(principal, d){
+  if(!principal || principal.principalType !== PRINCIPAL_TYPES.CEO || d.status !== 'Approved') return '';
+  const T = SESSION_OVERTIME_SETTLEMENT_TEXT;
+  const st = SessionOvertimeSettlement.forRecord(d);
+  let body;
+  if(!st || st.status === 'loading') body = '<p class="hint" role="status" aria-busy="true">' + escapeHtml(T.loading) + '</p>';
+  else if(st.status === 'error') body = '<p class="auth-message auth-message-warn" role="alert">' + escapeHtml(T.error) + '</p><div class="auth-actions"><button class="btn" type="button" id="swoSettleRetryBtn">Retry</button></div>';
+  else if(st.status === 'inconsistent') body = '<p class="auth-message auth-message-warn" role="alert">' + escapeHtml(T.inconsistent) + '</p>';
+  else if(!st.source) body = '<p>' + statusBadgeHTML(T.awaiting, 'attention') + '</p><p class="hint">' + escapeHtml(T.awaitingText) + '</p>'
+    + '<div class="auth-actions"><button class="btn" type="button" id="swoSettleOpenPayroll">Open Payroll for ' + escapeHtml(sessionOvertimeMonthLabel(d.monthKey)) + '</button></div>';
+  else {
+    const which = st.source === 'supplementalPayroll' ? T.supplemental : T.regular;
+    const phase = st.docStatus !== 'Committed' ? T.preparing + ' (' + st.docStatus + ')' : T[st.payment] || '';
+    const badge = st.payment === 'paid' ? statusBadgeHTML('Paid', 'done')
+      : st.docStatus === 'Committed' ? statusBadgeHTML('Awaiting payment', 'planned') : statusBadgeHTML('In ' + which, 'info');
+    body = '<p>' + badge + '</p><p class="hint">Included in ' + escapeHtml(which) + ' for ' + escapeHtml(sessionOvertimeMonthLabel(st.monthKey)) + ': ' + escapeHtml(phase)
+      + (st.payment === 'paid' && st.executedOn ? ', payment recorded for ' + escapeHtml(st.executedOn) : '') + '.</p>'
+      + '<div class="auth-actions"><button class="btn" type="button" id="swoSettleOpenDoc">' + (st.source === 'supplementalPayroll' ? 'Open supplemental payroll' : 'Open payroll plan') + '</button></div>';
+  }
+  return '<section class="card" id="swoSettlement" aria-labelledby="swoSettlementTitle"><h2 class="section-title" id="swoSettlementTitle">' + escapeHtml(T.title) + '</h2>' + body + '</section>';
+}
+
+// F-06: the settlement card's controls, bound by the Overtime view after it renders.
+function bindSessionOvertimeSettlement(app, sd){
+  const click = function(id, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener('click', function(){ if(el.isConnected !== false) fn(); }); };
+  // Read again, or open the payroll document that holds this overtime.
+  click('swoSettleRetryBtn', function(){ SessionOvertimeSettlement.retry(sd); });
+  click('swoSettleOpenPayroll', function(){ if(sd && sessionGoTo('payroll')) SessionPayroll.setMonth(sd.monthKey); });
+  click('swoSettleOpenDoc', function(){
+    const st = sd ? SessionOvertimeSettlement.forRecord(sd) : null;
+    if(!st || !st.docId || !sessionGoTo('payroll')) return;
+    SessionPayroll.setMonth(st.monthKey);
+    if(st.source === 'supplementalPayroll') SessionPayroll.openSupplemental(st.docId); else SessionPayroll.openDetail(st.docId);
+  });
 }

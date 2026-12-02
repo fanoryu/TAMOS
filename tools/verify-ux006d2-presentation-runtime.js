@@ -178,8 +178,8 @@ const attrOf = (html, id, attr) => {
     const shell = read('css/shell.css');
     check(!/\.identity-(selector|select|context|rail)\b/.test(shell),
       'shell.css carries no selector, context-block or rail-chip rule');
-    check(/\.sidebar\.collapsed \.sidebar-collapse-btn\{/.test(shell) && /\.sidebar\.collapsed:hover \.nav-label/.test(shell),
-      'the neighbouring collapsed-rail and hover-peek rules are preserved');
+    check(/\.sidebar\.collapsed \.sidebar-collapse-btn\{/.test(shell) && !/\.sidebar\.collapsed:hover/.test(shell),
+      'the neighbouring collapsed-rail rule is preserved (F-03: the hover peek is removed)');
     const shellJs = read('js/ui/shell-render.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
     check(!/IdentitySelector|identityPrincipal|identity-(selector|context|rail)/.test(shellJs),
       'the shell mounts, binds and syncs no selector'); }
@@ -244,7 +244,10 @@ const attrOf = (html, id, attr) => {
   /* 6. D2-6 — presentation changed no decision */
   console.log('-- 6. D2-6 : presentation changed no authorization decision --');
   { const rt = loadRuntime();
-    check(Object.keys(rt.ACTIONS).length === 21, 'ACTIONS remains exactly 21 (D2 adds no capability; BF-4a2 added account.manage)');
+    // Forge item 6 authorized revision (Owner GO 2026-12-01): the values equal the accepted vocabulary exactly (D2 adds
+    // no capability; BF-4a2 account.manage; AWP-01 x3 = 24). Was: Object.keys(ACTIONS).length === 21 (pre-AWP-01).
+    check(require('./authz-action-oracle.js').registryMatches(Object.keys(rt.ACTIONS).map(function(k){ return rt.ACTIONS[k]; })),
+      'ACTIONS equals the 24 accepted actions exactly (D2 adds no capability; BF-4a2 account.manage; AWP-01 x3)');
     const stab = read('js/core/stabilization.js');
     const helper = (stab.match(/function authzDisabled[\s\S]*?\n\}/) || [''])[0];
     check(/return can\(action, resource\) \?/.test(helper),

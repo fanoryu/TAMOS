@@ -133,7 +133,7 @@ function sessionWorkspaceValue(v){
 
 function sessionWorkspaceRows(rows){
   return '<div class="table-wrap"><table><tbody>'
-    + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(r[0]) + '</th><td>' + sessionWorkspaceValue(r[1]) + '</td></tr>'; }).join('')
+    + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(rpLabel(r[0])) + '</th><td>' + rpCellHTML(r[0], r[1], sessionWorkspaceValue) + '</td></tr>'; }).join('')
     + '</tbody></table></div>';
 }
 
@@ -298,16 +298,109 @@ function sessionWorkspaceListHTML(w){
   }
   if(w.listStatus !== SESSION_EMPLOYEE_STATUS.READY || !w.list) return tabs + '<p class="auth-lead" role="status">Loading employees…</p>';
   if(!w.list.length) return tabs + '<div class="empty">No employee records' + (w.listArchived ? '' : ' (archived records are under "Including archived")') + '.</div>';
-  const rows = w.list.map(function(e, i){
+  const L = SessionEmployeeList;
+  const shown = sessionEmployeeListShown(w.list);
+  const pay = L.salaryState === 'ready';
+  const rows = shown.map(function(i){
+    const e = w.list[i];
     return '<tr><td>' + sessionWorkspaceValue(e.employeeCode) + '</td><td>' + sessionWorkspaceValue(e.fullName) + '</td>'
       + '<td>' + sessionWorkspaceValue(e.jobTitle) + '</td><td>' + sessionWorkspaceValue(e.department) + '</td>'
       + '<td>' + sessionWorkspaceValue(e.employmentStatus) + (e.archived ? ' <span class="pill pill-status-archived">Archived</span>' : '') + '</td>'
+      + (pay ? '<td>' + (Object.prototype.hasOwnProperty.call(L.salaries, e.id) && L.salaries[e.id] !== null ? moneyHTML(L.salaries[e.id]) : '<span class="ux-muted">—</span>') + '</td>' : '')
       + '<td>' + escapeHtml(SESSION_WORKSPACE_ACCOUNT_LABELS[e.accountState]) + '</td>'
       + '<td><button class="btn" type="button" data-sw-open="' + i + '"' + dis + '>View</button></td></tr>';
   }).join('');
-  return tabs + '<div class="table-wrap"><table><thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Job title</th>'
-    + '<th scope="col">Department</th><th scope="col">Employment</th><th scope="col">Login</th><th scope="col" aria-label="Open record"></th></tr></thead>'
-    + '<tbody>' + rows + '</tbody></table></div>';
+  return tabs + sessionEmployeeListToolsHTML(w, dis, shown.length)
+    + (shown.length ? '<div class="table-wrap"><table><thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Job title</th>'
+    + '<th scope="col">Department</th><th scope="col">Employment</th>' + (pay ? '<th scope="col">Monthly base salary</th>' : '') + '<th scope="col">Login</th><th scope="col" aria-label="Open record"></th></tr></thead>'
+    + '<tbody>' + rows + '</tbody></table></div>' : '<div class="empty">No employee matches the search.</div>');
+}
+
+/* ---------- UX-OPS-1: employee search, Active / Inactive filter, salaries and CSV export (CEO) ---------- */
+// Memory only (never storage), cleared with the session (AuthBoot). The list answer carries no
+// salary: "Show salaries" reads each listed record's detail (the existing CEO read, a few at a time)
+// and keeps only its monthly base salary. The CSV holds the rows shown — code, name, job title,
+// department, employment status, archived and the salary — through SessionCsv (formula
+// neutralising); no id, login state, contact details or any security value.
+const SessionEmployeeList = { q: '', status: 'all', salaries: {}, salaryState: 'idle', salaryGen: 0, exporting: false, partial: false };
+function sessionEmployeeListClear(){
+  SessionEmployeeList.q = ''; SessionEmployeeList.status = 'all'; SessionEmployeeList.salaries = {};
+  SessionEmployeeList.salaryState = 'idle'; SessionEmployeeList.salaryGen++; SessionEmployeeList.exporting = false; SessionEmployeeList.partial = false;
+}
+function sessionEmployeeInactive(e){ return e.archived || e.employmentStatus !== 'Active'; }
+function sessionEmployeeListShown(list){
+  const q = SessionEmployeeList.q.trim().toLowerCase();
+  const out = [];
+  list.forEach(function(e, i){
+    if(SessionEmployeeList.status === 'active' && sessionEmployeeInactive(e)) return;
+    if(SessionEmployeeList.status === 'inactive' && !sessionEmployeeInactive(e)) return;
+    if(q && [e.employeeCode, e.fullName, e.jobTitle, e.department].every(function(v){ return String(v || '').toLowerCase().indexOf(q) === -1; })) return;
+    out.push(i);
+  });
+  return out;
+}
+function sessionEmployeeListToolsHTML(w, dis, n){
+  const L = SessionEmployeeList;
+  const chip = function(key, label){ return '<button class="ux-chip" type="button" id="swEmpStatus-' + key + '" data-sw-emp-status="' + key + '" aria-pressed="' + (L.status === key) + '"' + dis + '>' + escapeHtml(label) + '</button>'; };
+  const loading = L.salaryState === 'loading';
+  return '<div class="head-controls ux-list-tools" role="group" aria-label="Find employees">'
+    + '<label for="swEmpSearch">Search</label><input class="input" type="search" id="swEmpSearch" autocomplete="off" placeholder="Name, code, job title or department" value="' + escapeHtml(L.q) + '">'
+    + '<span class="ux-chips">' + chip('all', 'All') + chip('active', 'Active') + chip('inactive', 'Inactive') + '</span>'
+    + '<button class="btn" type="button" id="swEmpSalaries"' + (dis || (loading ? ' disabled' : '')) + '>' + (loading ? 'Reading salaries…' : L.salaryState === 'ready' ? 'Hide salaries' : 'Show salaries') + '</button>'
+    + '<button class="btn" type="button" id="swEmpExport"' + (dis || (loading || L.exporting || !n ? ' disabled' : '')) + '>Export CSV</button></div>'
+    + (L.salaryState === 'ready' && L.partial ? '<p class="auth-message auth-message-warn" role="alert">Some salaries could not be read; they show as —. Try Show salaries again.</p>' : '')
+    + '<p class="hint" role="status">' + n + ' of ' + w.list.length + (w.list.length === 1 ? ' employee' : ' employees') + ' shown.</p>';
+}
+// Reads the monthly base salary of every listed employee (CEO detail read), four at a time.
+async function sessionEmployeeLoadSalaries(list){
+  const L = SessionEmployeeList;
+  const mine = ++L.salaryGen;
+  L.salaryState = 'loading';
+  if(typeof render === 'function') render();
+  const got = {};
+  let failed = false;
+  for(let n = 0; n < list.length; n += 4){
+    const outs = await Promise.all(list.slice(n, n + 4).map(function(e){ return EmployeeApi.get(e.id); }));
+    if(mine !== L.salaryGen) return false;
+    for(let k = 0; k < outs.length; k++){
+      const out = outs[k];
+      if(sessionBatchClassify(out) === 'session'){ sessionBatchSessionEnd(out); return false; }
+      if(out.ok) got[list[n + k].id] = out.data.monthlyBaseSalary; else failed = true;
+    }
+  }
+  L.salaries = got;
+  L.salaryState = 'ready';
+  L.partial = failed;
+  if(typeof render === 'function') render();
+  return true;
+}
+async function sessionEmployeeExport(w){
+  const L = SessionEmployeeList;
+  if(L.exporting || !w.list) return;
+  L.exporting = true;
+  try {
+    if(L.salaryState !== 'ready' && !(await sessionEmployeeLoadSalaries(w.list))) return;
+    const rows = sessionEmployeeListShown(w.list).map(function(i){
+      const e = w.list[i];
+      return [SessionCsv.text(e.employeeCode), SessionCsv.text(e.fullName), SessionCsv.text(e.jobTitle), SessionCsv.text(e.department),
+        SessionCsv.text(e.employmentStatus), SessionCsv.text(e.archived ? 'Yes' : 'No'), SessionCsv.money(Object.prototype.hasOwnProperty.call(L.salaries, e.id) ? L.salaries[e.id] : null)];
+    });
+    const doc = SessionCsv.document(['Employee code', 'Full name', 'Job title', 'Department', 'Employment status', 'Archived', 'Monthly base salary'], rows);
+    SessionCsv.download(doc, SessionCsv.filename(['employees', transactionToday()]));
+  } finally { L.exporting = false; if(typeof render === 'function') render(); }
+}
+function bindSessionEmployeeList(app, w){
+  const search = app.querySelector('#swEmpSearch');
+  if(search) search.addEventListener('input', function(){ SessionEmployeeList.q = this.value; if(typeof render === 'function') render(); });
+  const chips = app.querySelectorAll('[data-sw-emp-status]');
+  for(let c = 0; c < chips.length; c++) chips[c].addEventListener('click', function(){ SessionEmployeeList.status = this.getAttribute('data-sw-emp-status'); if(typeof render === 'function') render(); });
+  const sal = app.querySelector('#swEmpSalaries');
+  if(sal) sal.addEventListener('click', function(){
+    if(SessionEmployeeList.salaryState === 'ready'){ SessionEmployeeList.salaryState = 'idle'; SessionEmployeeList.salaries = {}; SessionEmployeeList.salaryGen++; if(typeof render === 'function') render(); }
+    else if(w.list) sessionEmployeeLoadSalaries(w.list);
+  });
+  const exp = app.querySelector('#swEmpExport');
+  if(exp) exp.addEventListener('click', function(){ sessionEmployeeExport(w); });
 }
 
 function sessionWorkspaceDetailHTML(w){
@@ -391,6 +484,129 @@ function sessionAccountOpenerHTML(auth){
     + ((auth.busy || a.busy) ? ' disabled' : '') + '>Account security</button>';
 }
 
+function sessionSignOutHTML(auth){
+  return '<button class="btn" id="authSignOutBtn" type="button"' + ((auth.busy || (auth.account && auth.account.busy)) ? ' disabled' : '') + (auth.busy ? ' aria-busy="true"' : '') + '>' + (auth.busy ? 'Signing out…' : 'Sign out') + '</button>';
+}
+
+/* ---------- Owner GO 2026-12-01 (4.3): the sidebar profile menu ----------
+   At the foot of the sidebar: one button with the signed-in account opens a small menu with the
+   account, Account security (WP-1, unchanged), the Light / Dark theme and Sign out. It stays open
+   until closed or a navigation (and while a sign-out is running). Escape closes it and returns focus to the profile button. In the collapsed rail the menu
+   opens beside the rail; in the mobile drawer it opens in place. Memory only (SessionShellNav). */
+function sessionProfileMenuHTML(auth, principal){
+  const who = (principal && principal.displayName) ? principal.displayName : '';
+  const role = principal && principal.principalType === PRINCIPAL_TYPES.CEO ? 'CEO' : (principal && principal.principalType === PRINCIPAL_TYPES.EMPLOYEE ? 'Employee' : '');
+  const open = SessionShellNav.profile === true || !!auth.busy;   // a running sign-out stays visible
+  const theme = sessionThemeCurrent();
+  const initial = who ? who.trim().charAt(0).toUpperCase() : '?';
+  const themeBtn = function(id, value, label){
+    return '<button class="btn" type="button" id="' + id + '" data-sw-theme="' + value + '" aria-pressed="' + (theme === value) + '">' + label + '</button>';
+  };
+  return '<div class="sidebar-profile" id="swProfile">'
+    + '<button class="nav-item sidebar-profile-btn" type="button" id="swProfileBtn" aria-controls="swProfileMenu" aria-expanded="' + open + '" title="Account: ' + escapeHtml(who) + '">'
+    + '<span class="ic sidebar-avatar" aria-hidden="true">' + escapeHtml(initial) + '</span>'
+    + '<span class="nav-label sidebar-profile-name">' + escapeHtml(who) + (role && role !== who ? '<span class="sidebar-profile-role">' + role + '</span>' : '') + '</span>'
+    + '<span class="chev" aria-hidden="true">' + (open ? '▾' : '▴') + '</span></button>'
+    + '<div class="sidebar-profile-menu" id="swProfileMenu" role="group" aria-label="Account"' + (open ? '' : ' hidden') + '>'
+    + '<p class="sidebar-profile-who">Signed in as <strong>' + escapeHtml(who) + '</strong>.</p>'
+    + sessionAccountOpenerHTML(auth)
+    + '<div class="sidebar-theme" role="group" aria-label="Theme"><span class="sidebar-theme-label" aria-hidden="true">Theme</span>'
+    + themeBtn('swThemeLight', 'light', 'Light') + themeBtn('swThemeDark', 'dark', 'Dark') + '</div>'
+    + sessionSignOutHTML(auth)
+    + '</div></div>';
+}
+
+// Shows or hides the profile menu in place (no repaint; focus stays where it is).
+function sessionProfileApply(app, open){
+  SessionShellNav.profile = open;
+  const menu = app.querySelector('#swProfileMenu');
+  const btn = app.querySelector('#swProfileBtn');
+  // UX-OPS-1 motion: the menu fades and scales in only when the user opens it (a repaint renders it settled).
+  if(menu && menu.classList) menu.classList.toggle('sw-menu-enter', open && menu.hidden && sessionMotionMs('--motion-fast') > 0);
+  if(menu) menu.hidden = !open;
+  if(btn && typeof btn.setAttribute === 'function'){
+    btn.setAttribute('aria-expanded', String(open));
+    const chev = btn.querySelector ? btn.querySelector('.chev') : null;
+    if(chev) chev.textContent = open ? '▾' : '▴';
+  }
+}
+
+/* ---------- UX-OPS-1 final motion polish (Owner GO 2026-12-02) ----------
+   The shell is re-rendered on every paint, so a CSS entry animation in the markup would replay on every
+   table update, filter, keystroke or background load. Instead, after a paint the workspace adds the entry
+   class itself, and only while the entry is still due: the page content after a route change (the current
+   nav item changed), a confirmation panel when it first appears. A repaint during that short window
+   continues the running animation at its elapsed time (no restart, no flicker); after it, content renders
+   settled. Durations come from the CSS motion tokens (css/tokens.css), the one source of truth; reduced
+   motion sets them to zero, so nothing is added. Nothing here delays, blocks or changes a request, a focus
+   decision or a mutation: it only adds a class to elements already rendered. Memory only. */
+const SESSION_MOTION_PANELS = '[aria-labelledby="swConfirmTitle"],[aria-labelledby="swpPanelTitle"],[aria-labelledby="swoPanelTitle"],[aria-labelledby="swbTitle"],#sfVoidForm,#frActionForm';
+const SessionMotion = { route: null, routeAt: 0, panels: {}, drawerClosedAt: 0 };
+// A motion token in milliseconds (0 without a computed style, e.g. reduced motion or a harness).
+function sessionMotionMs(name){
+  if(typeof getComputedStyle !== 'function' || typeof document === 'undefined' || !document || !document.documentElement) return 0;
+  const v = String(getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim();
+  const n = parseFloat(v);
+  return isFinite(n) && n > 0 ? (/ms$/.test(v) ? n : n * 1000) : 0;
+}
+function sessionMotionEnter(el, cls, name, since, ms){
+  const t = Date.now() - since;
+  if(!el || !el.classList || !(ms > 0) || t >= ms) return;   // finished (or no motion): render settled
+  el.classList.add(cls);
+  if(t > 0 && typeof el.getAnimations === 'function'){
+    el.getAnimations({ subtree: true }).forEach(function(a){ if(a.animationName === name) a.currentTime = t; });
+  }
+}
+function sessionMotionApply(app){
+  const main = app.querySelector('#main');
+  if(!main) return;
+  const cur = app.querySelector('#sidebar [aria-current="page"]');
+  const route = cur && typeof cur.id === 'string' ? cur.id : '';
+  const now = Date.now();
+  if(route !== SessionMotion.route){ SessionMotion.route = route; SessionMotion.routeAt = now; SessionMotion.panels = {}; }
+  sessionMotionEnter(main, 'sw-page-enter', 'sw-page-enter', SessionMotion.routeAt, sessionMotionMs('--motion-page'));
+  // A drawer closed by a navigation tap: the repaint renders a new, closed sidebar, which slides out from open
+  // (the in-place close already slides through the CSS transition). Drawer mode only.
+  const sidebar = app.querySelector('#sidebar');
+  if(sidebar && sidebarIsDrawerMode() && !SessionShellDrawer.open) sessionMotionEnter(sidebar, 'sw-drawer-leave', 'sw-drawer-leave', SessionMotion.drawerClosedAt, sessionMotionMs('--motion-panel'));
+  const panels = typeof main.querySelectorAll === 'function' ? main.querySelectorAll(SESSION_MOTION_PANELS) : [];
+  const seen = {};
+  const ms = sessionMotionMs('--motion-dialog');
+  for(let i = 0; i < panels.length; i++){
+    const key = panels[i].id || panels[i].getAttribute('aria-labelledby');
+    seen[key] = Object.prototype.hasOwnProperty.call(SessionMotion.panels, key) ? SessionMotion.panels[key] : now;
+    sessionMotionEnter(panels[i], 'sw-dialog-enter', 'sw-pop', seen[key], ms);
+  }
+  SessionMotion.panels = seen;   // a panel that closed animates again the next time it opens
+}
+
+function bindSessionProfileMenu(app){
+  const btn = app.querySelector('#swProfileBtn');
+  const menu = app.querySelector('#swProfileMenu');
+  if(btn) btn.addEventListener('click', function(e){
+    if(e && typeof e.preventDefault === 'function') e.preventDefault();
+    if(this.isConnected === false) return;
+    const open = !(menu && !menu.hidden);
+    sessionProfileApply(app, open);
+    if(open && menu && typeof menu.querySelector === 'function'){ const first = menu.querySelector('button:not([disabled])'); if(first && typeof first.focus === 'function') first.focus(); }
+  });
+  if(menu) menu.addEventListener('keydown', function(e){
+    if(!e || e.key !== 'Escape' || menu.hidden) return;
+    e.preventDefault(); if(typeof e.stopPropagation === 'function') e.stopPropagation();
+    sessionProfileApply(app, false);
+    if(btn && typeof btn.focus === 'function') btn.focus();
+  });
+  const themes = app.querySelectorAll('[data-sw-theme]');
+  for(let i = 0; i < themes.length; i++){
+    themes[i].addEventListener('click', function(e){
+      if(e && typeof e.preventDefault === 'function') e.preventDefault();
+      if(this.isConnected === false) return;
+      sessionThemeChoose(this.getAttribute('data-sw-theme'));
+      for(let j = 0; j < themes.length; j++) themes[j].setAttribute('aria-pressed', String(themes[j].getAttribute('data-sw-theme') === sessionThemeCurrent()));
+    });
+  }
+}
+
 function sessionAccountSecurityHTML(a){
   if(!a) return '';
   if(!a.panel){
@@ -435,7 +651,7 @@ function sessionAccountSecurityHTML(a){
 }
 
 function bindSessionAccountSecurity(app){
-  const on = function(id, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener('click', fn); };
+  const on = function(id, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener('click', function(e){ if(el.isConnected !== false) fn.call(this, e); }); };
   on('authAccountBtn', function(){
     if(AuthBoot.snapshot().account.panel) AuthBoot.closeAccount(); else AuthBoot.openAccount('menu');
   });
@@ -448,6 +664,7 @@ function bindSessionAccountSecurity(app){
   if(form){
     form.addEventListener('submit', function(e){
       e.preventDefault();
+      if(this.isConnected === false) return;
       const read = function(id){ const el = form.querySelector('#' + id); const v = el ? el.value : ''; if(el) el.value = ''; return v; };
       const current = read('authAcctCurrent');
       const next = read('authAcctNew');
@@ -480,10 +697,12 @@ function sessionWorkspaceHTML(auth, w){
   const finance = ceo && fin.open && !payroll && !overtime && !audit;                // Phase 1: the CEO's Finance
   const rq = SessionRequestsStore.snapshot();
   const requests = (ceo || employee) && rq.open && !payroll && !overtime && !audit && !finance;   // I4: Finance Requests / My reimbursements
-  const home = (ceo || employee) && SessionHome.isOpen() && !payroll && !overtime && !audit && !finance && !requests;   // UX-1: the role's Home
+  const payments = ceo && SessionPayments.isOpen() && !payroll && !overtime && !audit && !finance && !requests;   // UX-OPS-1: the CEO's Payments
+  const home = (ceo || employee) && SessionHome.isOpen() && !payroll && !overtime && !audit && !finance && !requests && !payments;   // UX-1: the role's Home
   const busy = w.mutation.status === SESSION_MUTATION_STATUS.PENDING || ot.mutation.status === SESSION_OVERTIME_MUTATION_STATUS.PENDING
     || pr.mutation.status === SESSION_PAYROLL_MUTATION_STATUS.PENDING || fin.mutation.status === SESSION_LEDGER_MUTATION_STATUS.PENDING
-    || rq.mutation.status === SESSION_REQUESTS_MUTATION_STATUS.PENDING;
+    || rq.mutation.status === SESSION_REQUESTS_MUTATION_STATUS.PENDING
+    || SessionBatch.active();                                          // UX-OPS-1: a batch running or being prepared
   let title = ceo ? (w.detailId ? (w.form ? 'Edit employee record' : 'Employee record') : 'Employees') : (employee ? 'My profile' : 'TAM OS');
   let body;
   if(payroll){ title = renderSessionPayrollTitle(pr, principal); body = renderSessionPayrollHTML(principal, pr); }
@@ -491,42 +710,57 @@ function sessionWorkspaceHTML(auth, w){
   else if(audit){ const au = SessionAuditStore.snapshot(); title = renderSessionAuditTitle(au); body = renderSessionAuditHTML(au); }
   else if(finance){ title = renderSessionLedgerTitle(fin); body = renderSessionLedgerHTML(fin); }
   else if(requests){ title = renderSessionRequestsTitle(principal, rq); body = renderSessionRequestsHTML(principal, rq); }
+  else if(payments){ title = 'Payments'; body = renderSessionPaymentsHTML(); }
   else if(home){ title = 'Home'; body = sessionHomeHTML(principal); }
   else if(ceo) body = w.detailId ? sessionWorkspaceDetailHTML(w) : sessionWorkspaceListHTML(w);
   else if(employee) body = sessionWorkspaceSelfHTML(w);
   else body = '<p class="auth-message auth-message-warn" role="alert">' + escapeHtml(SESSION_WORKSPACE_ERRORS.UNAVAILABLE) + '</p>';
-  const head = '<div class="page-head"><div><h1 class="auth-title" id="authTitle" tabindex="-1">' + escapeHtml(title) + '</h1>'
-    + '<p class="auth-lead">Signed in as <strong>' + escapeHtml(who) + '</strong>.</p></div>'
-    // WP-1: Account security beside Sign out, in a wrapping row (two buttons fit at 320px).
-    + '<div class="head-controls">' + sessionAccountOpenerHTML(auth)
-    + '<button class="btn" id="authSignOutBtn" type="button"' + ((auth.busy || (auth.account && auth.account.busy)) ? ' disabled' : '') + (auth.busy ? ' aria-busy="true"' : '') + '>' + (auth.busy ? 'Signing out…' : 'Sign out') + '</button></div></div>';
   const model = AuthBoot.allowsWorkspace() ? sessionNavModel(principal) : null;
-  // No shell (no navigation model): the single card, as before.
-  if(!model) return '<main class="auth-screen" id="main"><section class="card" aria-labelledby="authTitle">' + head + sessionAccountSecurityHTML(auth.account) + body + '</section></main>';
+  // No shell (no navigation model): the single card, as before — account actions in its head.
+  if(!model){
+    const head = '<div class="page-head"><div><h1 class="auth-title" id="authTitle" tabindex="-1">' + escapeHtml(title) + '</h1>'
+      + '<p class="auth-lead">Signed in as <strong>' + escapeHtml(who) + '</strong>.</p></div>'
+      // WP-1: Account security beside Sign out, in a wrapping row (two buttons fit at 320px).
+      + '<div class="head-controls">' + sessionAccountOpenerHTML(auth) + sessionSignOutHTML(auth) + '</div></div>';
+    return '<main class="auth-screen" id="main"><section class="card" aria-labelledby="authTitle">' + head + sessionAccountSecurityHTML(auth.account) + body + '</section></main>';
+  }
   // UI-INT-1: in the shell the page head sits above the cards, as on every v2.11.0 page; Account
-  // security is its own card under it.
-  const page = head + sessionAccountSecurityHTML(auth.account) + '<section class="card" aria-labelledby="authTitle">' + body + '</section>';
-  const route = payroll ? 'payroll' : (overtime ? 'overtime' : (audit ? 'audit' : (finance ? (fin.view === 'transactions' ? 'transactions' : 'finance') : (requests ? 'requests' : (home ? SESSION_HOME_ROUTE : 'main')))));
+  // security is its own card under it. Owner GO 2026-12-01 (4.3): the signed-in account, Account
+  // security, the theme and Sign out are in the profile menu at the foot of the sidebar.
+  const head = '<div class="page-head"><div><h1 class="auth-title" id="authTitle" tabindex="-1">' + escapeHtml(title) + '</h1></div></div>';
+  // UX-OPS-1: the batch confirmation, progress and results card stays above whichever page is shown
+  // until it is closed (an unknown outcome needs the CEO to state that they checked it).
+  const page = head + sessionAccountSecurityHTML(auth.account) + (ceo ? sessionBatchPanelHTML() : '') + '<section class="card" aria-labelledby="authTitle">' + body + '</section>';
+  const route = payroll ? 'payroll' : (overtime ? 'overtime' : (audit ? 'audit' : (finance ? (fin.view === 'transactions' ? 'transactions' : 'finance') : (requests ? 'requests' : (payments ? 'payments' : (home ? SESSION_HOME_ROUTE : 'main'))))));
   sessionRouteSync(model, route);                              // UX-1: the address bar follows the page
-  return sessionShellHTML(model, route, busy, page);
+  return sessionShellHTML(model, route, busy, page, sessionProfileMenuHTML(auth, principal));
 }
 
 function bindSessionWorkspace(app){
-  const on = function(id, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener('click', fn); };
+  const on = function(id, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener('click', function(e){ if(el.isConnected !== false) fn.call(this, e); }); };
   on('authSignOutBtn', function(){ AuthBoot.signOut(); });
   bindSessionAccountSecurity(app);                             // WP-1: in every section
   // AFI-4b1: the section switch — never while a write of any section is in flight. UX-1: every
   // sidebar item and Home shortcut opens its route through sessionGoTo() (the same idle rule and
   // nav model), as a user navigation (a new history entry). Was: one closure per section here.
-  const go = function(id){ return function(){ SessionRouter.push = true; if(!sessionGoTo(id)) SessionRouter.push = false; }; };
+  const go = function(id, month){ return function(){
+    if(this.isConnected === false) return;
+    SessionRouter.push = true;
+    if(!sessionGoTo(id, false, month)) SessionRouter.push = false;
+  }; };
   SESSION_ROUTES.forEach(function(r){ on(r.button, go(r.id)); });
   const shortcuts = app.querySelectorAll('[data-sw-go]');
-  for(let i = 0; i < shortcuts.length; i++) shortcuts[i].addEventListener('click', go(shortcuts[i].getAttribute('data-sw-go')));
+  for(let i = 0; i < shortcuts.length; i++){
+    const el = shortcuts[i];
+    el.addEventListener('click', go(el.getAttribute('data-sw-go'), el.getAttribute('data-sw-month')));
+  }
+  bindSessionBatch(app);                                       // UX-OPS-1: the batch card, on any page
   if(SessionPayrollStore.snapshot().open){ bindSessionPayroll(app); return; }
   if(SessionOvertimeStore.snapshot().open){ bindSessionOvertime(app); return; }
   if(SessionAuditStore.snapshot().open){ bindSessionAudit(app); return; }
   if(SessionLedgerStore.snapshot().open){ bindSessionLedger(app); return; }
   if(SessionRequestsStore.snapshot().open){ bindSessionRequests(app); return; }   // I4
+  if(SessionPaymentsStore.snapshot().open){ bindSessionPayments(app); return; }   // UX-OPS-1
   const au = AuthBoot.snapshot();
   if(SessionHome.isOpen() && au.principal){ bindSessionHome(app); return; }
   on('swActiveTab', function(){ SessionWorkspace.showArchived(false); });
@@ -549,12 +783,14 @@ function bindSessionWorkspace(app){
     if(email) email.addEventListener('input', function(){ SessionWorkspace.setAccountEmail(this.value); });
     acctForm.addEventListener('submit', function(e){
       e.preventDefault();
+      if(this.isConnected === false) return;
       if(email) SessionWorkspace.setAccountEmail(email.value);
       SessionWorkspace.submitAccountAction();
     });
   } else {
     on('swAcctSubmit', function(){ SessionWorkspace.submitAccountAction(); });
   }
+  bindSessionEmployeeList(app, SessionEmployeeStore.snapshot());   // UX-OPS-1
   const openers = app.querySelectorAll('[data-sw-open]');
   for(let i = 0; i < openers.length; i++){
     openers[i].addEventListener('click', function(){
@@ -573,6 +809,7 @@ function bindSessionWorkspace(app){
     });
     form.addEventListener('submit', function(e){
       e.preventDefault();
+      if(this.isConnected === false) return;
       SESSION_WORKSPACE_FIELDS.forEach(function(def){
         const el = form.querySelector('#swf-' + def.name);
         if(el) SessionWorkspace.setDraft(def.name, el.value);
@@ -607,12 +844,15 @@ function sessionWorkspaceFocus(app, hint, kept){
 
 // Renders the authenticated SESSION workspace. Called only by renderAuthView().
 function renderSessionWorkspace(app, auth){
+  if(SessionRouter.switching) return;
   SessionWorkspace.ensureLoaded(auth.principal);
   SessionOvertime.ensureLoaded(auth.principal);                // AFI-4b1: binds (or destroys) the Overtime data too
   SessionPayroll.ensureLoaded(auth.principal);                 // AFI-4c1: and the Payroll data (AFI-4c2: My payroll too)
   SessionAudit.ensureLoaded(auth.principal);                   // AFI-4g: and the CEO's Audit data
   SessionLedger.ensureLoaded(auth.principal);                 // Phase 1: and the CEO's Finance data
   SessionRequests.ensureLoaded(auth.principal);               // I4: and the Finance Requests data
+  SessionBatch.bindPrincipal(auth.principal);                  // UX-OPS-1: a batch belongs to one principal
+  SessionPayments.ensureLoaded(auth.principal);                // UX-OPS-1: and the CEO's Payments data
   // UX-1: once per sign-in, a direct link / refresh opens the route in the address bar (through
   // sessionGoTo, which repaints); otherwise the role's Home. The listener is bound once.
   if(!SessionRouter.bound && typeof addEventListener === 'function'){ SessionRouter.bound = true; addEventListener('hashchange', sessionRouteOnHash); }
@@ -632,6 +872,7 @@ function renderSessionWorkspace(app, auth){
   app.innerHTML = sessionWorkspaceHTML(auth, SessionEmployeeStore.snapshot());
   const model = AuthBoot.allowsWorkspace() ? sessionNavModel(auth.principal) : null;
   if(model) bindSessionShell(app, model);                      // U1: before the section buttons' own listeners
+  if(model) sessionMotionApply(app);                           // UX-OPS-1 motion: page entry / panels, never replayed
   bindSessionWorkspace(app);
   const hint = SessionEmployeeStore.takeFocus();
   const otHint = SessionOvertimeStore.takeFocus();
@@ -705,7 +946,7 @@ const SESSION_HOME_TEXT = Object.freeze({
 });
 const SESSION_HOME_PAYROLL_STAGES = Object.freeze([
   ['Draft', 'Draft', 'neutral'], ['Reviewed', 'Reviewed', 'info'], ['Ready', 'Ready — approved, not paid', 'attention'],
-  ['Committed', 'Committed — final, not paid', 'final'], ['Cancelled', 'Cancelled', 'stop']
+  ['Committed', 'Committed', 'final'], ['Cancelled', 'Cancelled', 'stop']
 ]);
 const SESSION_HOME_OVERTIME_STATUSES = Object.freeze([
   ['Draft', 'neutral'], ['Submitted', 'info'], ['Reviewed', 'info'], ['Approved', 'final'], ['Rejected', 'stop']
@@ -768,14 +1009,11 @@ function sessionHomeCeoFinanceHTML(t, month){
     const d = r.data;
     // I4 (ADR-016 §6): the Approved-not-paid line, below and apart from the paid totals — never added to them.
     const a = d.approvedNotPaid;
-    body = '<dl class="ux-kv"><dt>Income (Rp)</dt><dd>' + moneyHTML(d.general.income) + '</dd><dt>Expenses (Rp)</dt><dd>' + moneyHTML(d.general.expense) + '</dd>'
-      + '<dt>Net (Rp)</dt><dd>' + moneyHTML(d.general.net) + '</dd></dl>'
-      + '<p class="ux-muted">Financial Posts for ' + escapeHtml(sessionPayrollMonthLabel(month)) + ', as reported by TAM OS.</p>'
-      + '<dl class="ux-kv" id="swhApprovedNotPaid"><dt>Approved, not paid (Rp)</dt><dd>' + moneyHTML(a.amount) + '</dd><dt>Requests waiting for payment</dt><dd>' + escapeHtml(String(a.count)) + '</dd></dl>'
-      + '<p class="ux-muted">' + (a.count ? 'Approved finance requests dated this month. Committed, not yet paid: not counted in the expenses or the net above.' : 'No approved request is waiting for payment this month.') + '</p>';
+    body = '<p class="ux-muted">Approved finance requests dated ' + escapeHtml(sessionPayrollMonthLabel(month)) + '.</p>'
+      + '<dl class="ux-kv" id="swhApprovedNotPaid"><dt>Approved, awaiting payment</dt><dd>' + sessionHomeRupiah(a.amount) + '</dd><dt>Requests waiting for payment</dt><dd>' + escapeHtml(String(a.count)) + '</dd></dl>'
+      + '<p class="ux-muted">' + (a.count ? 'These amounts enter cash expenses when paid.' : 'No approved request is waiting for payment this month.') + '</p>';
   }
-  return sessionHomeCardHTML('swhFinance', 'Finance — ' + sessionPayrollMonthLabel(month), body,
-    sessionHomeGoHTML('finance', 'Open Overview', false) + sessionHomeGoHTML('transactions', 'Transactions', false) + sessionHomeGoHTML('requests', 'Finance Requests', false));
+  return sessionHomeCardHTML('swhFinance', 'Finance and outstanding requests', body, sessionHomeGoHTML('finance', 'View finance report', false));
 }
 
 function sessionHomeCeoActivityHTML(t){
@@ -796,9 +1034,9 @@ function sessionHomeEmployeeLatestHTML(t){
   if(!body){
     const p = s.data;
     body = p
-      ? '<p class="ux-muted">' + escapeHtml(sessionPayrollMonthLabel(p.monthKey)) + ' · ' + statusBadgeHTML('Committed — final, not paid', 'final') + '</p>'
-        + '<div class="ux-card-value">Rp ' + moneyHTML(p.totalAmount) + '</div>'
-        + '<dl class="ux-kv"><dt>Base salary (Rp)</dt><dd>' + moneyHTML(p.baseSalary) + '</dd><dt>Overtime (Rp)</dt><dd>' + moneyHTML(p.overtimeAmount) + '</dd></dl>'
+      ? '<p class="ux-muted">' + escapeHtml(sessionPayrollMonthLabel(p.monthKey)) + ' · ' + statusBadgeHTML('Committed', 'final') + '</p>'
+        + '<div class="ux-card-value">' + moneyHTML(p.totalAmount) + '</div>'
+        + '<dl class="ux-kv"><dt>Base salary</dt><dd>' + moneyHTML(p.baseSalary) + '</dd><dt>Overtime</dt><dd>' + moneyHTML(p.overtimeAmount) + '</dd></dl>'
       : '<p class="ux-muted">No committed payroll in the last three months.</p>';
   }
   return sessionHomeCardHTML('swhLatestPay', 'Latest committed payroll', body, sessionHomeGoHTML('payroll', 'Open My payroll', false));
@@ -817,12 +1055,29 @@ function sessionHomeEmployeeOvertimeHTML(t, month){
   return sessionHomeCardHTML('swhOvertime', 'My overtime — ' + sessionPayrollMonthLabel(month), body, sessionHomeGoHTML('overtime', 'Log or view overtime', true));
 }
 
+function sessionHomeRupiah(exact){
+  return moneyHTML(exact);
+}
+
+function sessionHomeKpisHTML(report){
+  if(!report || report.status !== 'ready') return '';
+  const f = report.data.consolidated;
+  const kpis = [['Income', f.income], ['Expenses', f.expense], ['Net financial movement', f.net]];
+  return '<div class="enterprise-kpis" role="group" aria-label="Financial summary">' + kpis.map(function(kpi){
+    return '<dl class="enterprise-kpi"><dt>' + escapeHtml(kpi[0]) + '</dt><dd>' + sessionHomeRupiah(kpi[1]) + '</dd></dl>';
+  }).join('') + '</div><p class="ux-muted">Cash basis. Expenses include recorded payroll payments.</p>';
+}
+
 function sessionHomeHTML(principal){
   const h = SessionHome.snapshot();
   const t = h.tiles, month = h.month || sessionPayrollCurrentMonth();
   if(principal.principalType === PRINCIPAL_TYPES.CEO){
-    return '<p class="hint">What needs your attention this month. Every number is read from TAM OS; open a section to act.</p><div class="ux-home-grid">'
-      + sessionHomeCeoOvertimeHTML(t, month) + sessionHomeCeoPayrollHTML(t, month) + sessionHomeCeoFinanceHTML(t, month) + sessionHomeCeoActivityHTML(t) + '</div>';
+    return '<div class="enterprise-home"><p class="enterprise-period">' + escapeHtml(sessionPayrollMonthLabel(month)) + '</p>'
+      + sessionHomeKpisHTML(t.report)
+      + '<nav class="enterprise-quick-actions" aria-label="Quick access">' + sessionHomeGoHTML('transactions', 'Transactions', true)
+      + sessionHomeGoHTML('requests', 'Finance Requests', false) + sessionHomeGoHTML('payroll', 'Payroll', false) + '</nav>'
+      + '<div class="ux-home-grid">' + sessionHomeCeoFinanceHTML(t, month) + sessionHomeCeoActivityHTML(t)
+      + sessionHomeCeoPayrollHTML(t, month) + sessionHomeCeoOvertimeHTML(t, month) + '</div></div>';
   }
   return '<div class="ux-home-grid">' + sessionHomeEmployeeLatestHTML(t) + sessionHomeEmployeeOvertimeHTML(t, month)
     + sessionHomeCardHTML('swhProfile', 'My profile', '<p class="ux-muted">Your employee record as held by TAM OS.</p>', sessionHomeGoHTML('main', 'Open My profile', false))
@@ -893,12 +1148,13 @@ function sessionWorkspaceIdle(){
     && SessionOvertimeStore.snapshot().mutation.status !== SESSION_OVERTIME_MUTATION_STATUS.PENDING
     && SessionPayrollStore.snapshot().mutation.status !== SESSION_PAYROLL_MUTATION_STATUS.PENDING
     && SessionLedgerStore.snapshot().mutation.status !== SESSION_LEDGER_MUTATION_STATUS.PENDING
-    && SessionRequestsStore.snapshot().mutation.status !== SESSION_REQUESTS_MUTATION_STATUS.PENDING;   // I4
+    && SessionRequestsStore.snapshot().mutation.status !== SESSION_REQUESTS_MUTATION_STATUS.PENDING   // I4
+    && !SessionBatch.active();                                                                          // UX-OPS-1: no navigation while a batch runs
 }
 
 // Opens a SESSION destination: true when it was opened. Only a route of the principal's nav
 // model, and never while a write of any section is in flight (the U1 / AFI-4b1 rule).
-function sessionGoTo(id){
+function sessionGoTo(id, preserveDrill, overtimeMonth){
   const a = AuthBoot.snapshot();
   const model = a.state === AUTH_STATES.AUTHENTICATED && AuthBoot.allowsWorkspace() ? sessionNavModel(a.principal) : null;
   if(!model || !sessionRouteAllowed(model, id) || !sessionWorkspaceIdle()) return false;
@@ -906,17 +1162,39 @@ function sessionGoTo(id){
   try {
     SessionHome.setOpen(id === 'home');
     if(id !== 'overtime') SessionOvertime.show(false);
-    if(id !== 'payroll') SessionPayroll.show(false);
+    if(id !== 'payroll'){
+      if(SessionPayrollStore.snapshot().open) SessionPayroll.back();
+      SessionPayroll.show(false);
+    }
     if(id !== 'audit') SessionAudit.show(false);
     if(id !== 'finance' && id !== 'transactions') SessionLedger.show(false);
     if(id !== 'requests') SessionRequests.show(false);      // I4
+    if(id !== 'payments') SessionPayments.show(false);      // UX-OPS-1
     if(id === 'home') SessionHome.load();
-    else if(id === 'requests'){ if(!SessionRequestsStore.snapshot().open) SessionRequests.show(true); }
-    else if(id === 'overtime') SessionOvertime.show(true);
-    else if(id === 'payroll') SessionPayroll.show(true);
-    else if(id === 'audit') SessionAudit.show(true);
+    else if(id === 'main'){
+      SessionWorkspace.back();
+      SessionEmployeeStore.closeForm();
+    }
+    else if(id === 'requests'){
+      if(SessionRequestsStore.snapshot().open) SessionRequests.back();
+      else SessionRequests.show(true);
+    }
+    else if(id === 'overtime'){
+      SessionOvertime.back();
+      SessionOvertimeStore.closeForm();
+      if(overtimeMonth) SessionOvertimeFilter.decision = false;
+      SessionOvertime.show(true);
+      if(overtimeMonth) SessionOvertime.setMonth(overtimeMonth);
+    }
+    else if(id === 'payroll'){ SessionPayroll.show(true); SessionPayroll.landing(); }
+    else if(id === 'payments'){ SessionPayments.show(true); SessionPayments.reload(); }   // UX-OPS-1: always the authoritative status
+    else if(id === 'audit'){ if(SessionAuditStore.snapshot().open) SessionAudit.show(false); SessionAudit.show(true); }
     else if(id === 'finance' || id === 'transactions'){
       const view = id === 'transactions' ? 'transactions' : 'dashboard';
+      if(!preserveDrill && SessionLedgerStore.snapshot().open){
+        SessionLedgerStore.closeForm();
+        SessionLedgerStore.closeVoid();
+      }
       if(!SessionLedgerStore.snapshot().open) SessionLedger.show(true);
       if(SessionLedgerStore.snapshot().open && SessionLedgerStore.snapshot().view !== view) SessionLedger.setView(view);
     }
@@ -931,7 +1209,7 @@ function sessionGoTo(id){
 function sessionOpenLedgerTransaction(target){
   if(!target || !sessionWorkspaceIdle() || !SessionLedger.drill(target)) return false;
   SessionRouter.push = true;
-  if(sessionGoTo('transactions')) return true;
+  if(sessionGoTo('transactions', true)) return true;
   SessionRouter.push = false;
   SessionLedger.show(false);                                   // not admitted: nothing of the drill is kept
   return false;
@@ -1018,6 +1296,10 @@ const SESSION_ROUTES = Object.freeze([
   // has no request item, so the item borrows the Finance group's Execution icon (navItem only; the label is ours).
   Object.freeze({ id: 'requests', button: 'swSectionRequests', group: 'finance', navItem: 'executioncenter', hash: Object.freeze({ ceo: 'requests', employee: 'reimbursements' }),
     labels: Object.freeze({ ceo: 'Finance Requests', employee: 'My reimbursements' }) }),
+  // UX-OPS-1 (Owner GO 2026-12-02): the CEO's Payments page (Payment Execution Center), after Finance
+  // Requests. NAV_GROUPS has no payments item; it borrows the Finance group's Cash Flow icon (navItem only).
+  Object.freeze({ id: 'payments', button: 'swSectionPayments', group: 'finance', navItem: 'cashflow', hash: 'payments',
+    labels: Object.freeze({ ceo: 'Payments' }) }),
   Object.freeze({ id: 'audit', button: 'swSectionAudit', group: 'system', navItem: 'activity', hash: 'activity',
     labels: Object.freeze({ ceo: 'Activity Log' }) })
 ]);
@@ -1044,7 +1326,7 @@ function sessionNavModel(principal){
       const own = Object.prototype.hasOwnProperty.call(SESSION_GROUP_LABELS, role) && Object.prototype.hasOwnProperty.call(SESSION_GROUP_LABELS[role], g.id);
       out = { id: g.id, label: own ? SESSION_GROUP_LABELS[role][g.id] : g.label, items: [] }; groups.push(out);
     }
-    out.items.push(Object.freeze({ id: r.id, button: r.button, label: r.labels[role], ic: n.ic, hash: sessionRouteHash(r, role), hashes: Object.freeze(sessionRouteHashes(r)), more: !!r.more && r.more.indexOf(role) !== -1 }));
+    out.items.push(Object.freeze({ id: r.id, button: r.button, label: r.labels[role], hash: sessionRouteHash(r, role), hashes: Object.freeze(sessionRouteHashes(r)), more: !!r.more && r.more.indexOf(role) !== -1 }));
   });
   if(!groups.some(function(g){ return g.items.some(function(i){ return i.id === SESSION_HOME_ROUTE; }); })) return null;
   return Object.freeze({ role: role, home: SESSION_HOME_ROUTE,
@@ -1056,17 +1338,64 @@ function sessionRouteAllowed(model, id){
   return !!model && model.groups.some(function(g){ return g.items.some(function(i){ return i.id === id; }); });
 }
 
+// UX-OPS-1 final sidebar icons (Owner GO 2026-12-02): one line icon per SESSION route, drawn for TAM OS in
+// the Lucide style (24-unit grid, 2-unit round stroke, no fill) and embedded here — no font, file or network
+// request. The stroke is currentColor, so the icon takes the item's own colour in every state and theme.
+// The icon is decorative (aria-hidden); the item's text label and title stay its accessible name and tooltip.
+// Constant markup only: nothing in it comes from data. The LOCAL shell keeps the NAV_GROUPS glyphs.
+// Was: the NAV_GROUPS Unicode glyph of the borrowed navItem (◆ ☺ ▣ ৳ ⏱ ≡ ⚡ ∼ ☰).
+const SESSION_NAV_ICON_PATHS = Object.freeze({
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 21v-6h4v6"/>',
+  main: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.13a4 4 0 0 1 0 7.75"/><path d="M22 21a7 7 0 0 0-4-6.32"/>',
+  finance: '<path d="M6 20v-5"/><path d="M12 20v-8"/><path d="M18 20V9"/><path d="m4 9 5-4 4 3 7-5"/>',
+  payroll: '<path d="M17 6V4a1 1 0 0 0-1.3-.95L4.5 6"/><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M21 11h-4a2 2 0 0 0 0 4h4"/>',
+  overtime: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  transactions: '<path d="M4 8h16"/><path d="m16 4 4 4-4 4"/><path d="M20 16H4"/><path d="m8 12-4 4 4 4"/>',
+  requests: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 9h1"/><path d="M9 13h6"/><path d="M9 17h6"/>',
+  payments: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>',
+  audit: '<path d="m3 6 2 2 3-3"/><path d="m3 13 2 2 3-3"/><path d="M12 6h9"/><path d="M12 13h9"/><path d="M12 20h9"/><path d="M4 20h4"/>'
+});
+function sessionNavIconHTML(id){
+  const paths = Object.prototype.hasOwnProperty.call(SESSION_NAV_ICON_PATHS, id) ? SESSION_NAV_ICON_PATHS[id] : '';
+  return '<svg class="nav-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + paths + '</svg>';
+}
+
 function sessionNavItemHTML(item, active, busy){
   const on = item.id === active;
   return '<button class="nav-item' + (on ? ' active' : '') + '" type="button" id="' + item.button + '"' + (on ? ' aria-current="page"' : '') + (busy ? ' disabled' : '') + ' title="' + escapeHtml(item.label) + '">'
-    + '<span class="ic" aria-hidden="true">' + item.ic + '</span><span class="nav-label">' + escapeHtml(item.label) + '</span></button>';
+    + '<span class="ic" aria-hidden="true">' + sessionNavIconHTML(item.id) + '</span><span class="nav-label">' + escapeHtml(item.label) + '</span></button>';
+}
+
+// Owner GO 2026-12-01 (final usability 4.1 / 4.2): the browser-local UI preferences — the theme and the
+// desktop rail — are read and written ONLY through TamUiPrefs (js/boot/theme-boot.js, the one storage
+// boundary, which accepts nothing but theme light|dark and sidebar expanded|collapsed). This module never
+// touches storage. Without the boot file (a harness) nothing is remembered: light, expanded.
+function sessionUiPref(name){
+  return (typeof TamUiPrefs === 'object' && TamUiPrefs !== null && typeof TamUiPrefs.get === 'function') ? TamUiPrefs.get(name) : null;
+}
+function sessionUiRemember(name, value){
+  return (typeof TamUiPrefs === 'object' && TamUiPrefs !== null && typeof TamUiPrefs.set === 'function') ? TamUiPrefs.set(name, value) : false;
+}
+// The theme in effect (the boot file applied it before the first paint).
+function sessionThemeCurrent(){
+  const root = typeof document !== 'undefined' && document && document.documentElement ? document.documentElement : null;
+  return root && root.dataset && root.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+function sessionThemeChoose(theme){
+  if(theme !== 'light' && theme !== 'dark') return;
+  if(!sessionUiRemember('theme', theme)){
+    const root = typeof document !== 'undefined' && document && document.documentElement ? document.documentElement : null;
+    if(root && root.dataset) root.dataset.theme = theme;   // not stored: this page only
+  }
 }
 
 // UI-INT-1: the v2.11.0 sidebar state for SESSION — desktop rail collapse, collapsed groups and
 // the Finance "More" disclosure. Memory only (never State, never storage); the group that holds
 // the current route is always expanded, and "More" is always open while its item is current.
 // "More" starts open (v2.11.0 starts it closed) so Overtime is visible on first sight.
-const SessionShellNav = { collapsed: false, groups: {}, more: true };
+// Owner GO 2026-12-01 (4.1): the rail starts as the user last left it on this browser (TamUiPrefs).
+// `profile`: the sidebar profile menu is open (memory only).
+const SessionShellNav = { collapsed: sessionUiPref('sidebar') === 'collapsed', groups: {}, more: true, profile: false };
 
 function sessionNavGroupHTML(g, current, busy){
   const own = g.items.some(function(i){ return i.id === current; });
@@ -1096,7 +1425,7 @@ function sessionBreadcrumbHTML(model, current){
 }
 
 // The shell around `content` (the page head and cards). `active` is a route id of the model.
-function sessionShellHTML(model, active, busy, content){
+function sessionShellHTML(model, active, busy, content, profile){
   const current = sessionRouteAllowed(model, active) ? active : model.home;
   const nav = model.groups.map(function(g){ return sessionNavGroupHTML(g, current, busy); }).join('');
   return '<a class="skip-link" href="#main" id="skipLink">Skip to main content</a>'
@@ -1107,7 +1436,8 @@ function sessionShellHTML(model, active, busy, content){
     + '<div class="mark">TAM&nbsp;<span class="os">OS</span></div></div>'
     + '<button class="sidebar-collapse-btn" id="sidebarCollapseBtn" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><span aria-hidden="true">«</span></button></div>'
     + '<nav class="nav" aria-label="Primary navigation">' + nav + '</nav>'
-    + '<div class="sidebar-foot">' + escapeHtml(APP_NAME) + ' v' + APP_VERSION + '<br>' + escapeHtml(APP_TAGLINE) + '<br>' + escapeHtml(SESSION_SHELL_FOOT) + '</div></div>'
+    + '<div class="sidebar-foot">' + escapeHtml(APP_NAME) + ' v' + APP_VERSION + '<br>' + escapeHtml(APP_TAGLINE) + '<br>' + escapeHtml(SESSION_SHELL_FOOT) + '</div>'
+    + (profile || '') + '</div>'
     + '<main class="main" id="main" tabindex="-1">' + sessionBreadcrumbHTML(model, current) + content + '</main>';
 }
 
@@ -1209,6 +1539,7 @@ function sessionShellCloseDrawer(app, restore){
   const wasOpen = SessionShellDrawer.open;
   const ret = SessionShellDrawer.ret;
   SessionShellDrawer.open = false; SessionShellDrawer.ret = null;
+  if(wasOpen) SessionMotion.drawerClosedAt = Date.now();     // UX-OPS-1 motion: a repaint right after keeps the slide-out
   sessionShellApplyDrawer(app);
   if(!wasOpen || !restore) return;
   const target = (ret && ret !== document.body && typeof ret.focus === 'function' && document.contains(ret)) ? ret : app.querySelector('#navHamburger');
@@ -1254,7 +1585,13 @@ function bindSessionShell(app, model){
   // UI-INT-1: the rail collapse toggles in place; a group head or "More" flips SessionShellNav and
   // repaints (focus stays on the same control, by id). The current route's group and "More" stay open.
   const cbtn = app.querySelector('#sidebarCollapseBtn');
-  if(cbtn) cbtn.addEventListener('click', function(e){ e.preventDefault(); SessionShellNav.collapsed = !SessionShellNav.collapsed; sessionShellApplyRail(app); });
+  if(cbtn) cbtn.addEventListener('click', function(e){
+    e.preventDefault();
+    SessionShellNav.collapsed = !SessionShellNav.collapsed;
+    sessionUiRemember('sidebar', SessionShellNav.collapsed ? 'collapsed' : 'expanded');   // Owner GO 4.1
+    sessionShellApplyRail(app);
+  });
+  bindSessionProfileMenu(app);
   const heads = app.querySelectorAll('[data-sw-group]');
   for(let h = 0; h < heads.length; h++){
     heads[h].addEventListener('click', function(e){
@@ -1278,7 +1615,7 @@ function bindSessionShell(app, model){
   // A tap in the mobile drawer navigates, then dismisses it (as in the LOCAL shell).
   model.groups.forEach(function(g){ g.items.forEach(function(i){
     const b = app.querySelector('#' + i.button);
-    if(b) b.addEventListener('click', function(){ if(SessionShellDrawer.open) sessionShellCloseDrawer(app, false); });
+    if(b) b.addEventListener('click', function(){ SessionShellNav.profile = false; if(SessionShellDrawer.open) sessionShellCloseDrawer(app, false); });
   }); });
   // A viewport change (e.g. desktop -> mobile) re-applies the drawer state; bound once, for the page.
   if(!SessionShellDrawer.mq && typeof matchMedia === 'function'){
@@ -1308,7 +1645,9 @@ function bindSessionShell(app, model){
 // Leaving the shell (any non-AUTHENTICATED view): no drawer stays open behind the auth views.
 function sessionShellReset(app){
   SessionShellDrawer.open = false; SessionShellDrawer.ret = null; SessionShellDrawer.held = false; SessionShellDrawer.hamLast = false;
-  SessionShellNav.collapsed = false; SessionShellNav.groups = {}; SessionShellNav.more = true;   // UI-INT-1: the next user starts expanded
+  // UI-INT-1 groups and "More" start afresh; Owner GO 4.1: the rail is this browser's remembered choice.
+  SessionShellNav.collapsed = sessionUiPref('sidebar') === 'collapsed'; SessionShellNav.groups = {}; SessionShellNav.more = true; SessionShellNav.profile = false;
+  SessionMotion.route = null; SessionMotion.panels = {};       // UX-OPS-1 motion: the next shell enters afresh
   // UX-1: once the shell has been shown, leaving it (sign-out, session loss) drops its route from the
   // address bar; before that (the boot check) a deep link is kept for the coming sign-in.
   if(SessionRouter.applied) sessionRouteClear();

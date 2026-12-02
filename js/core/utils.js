@@ -111,14 +111,45 @@ function moneyDisplay(v){
   while(int.length > 3){ grouped = '.' + int.slice(-3) + grouped; int = int.slice(0, -3); }
   return m[1] + int + grouped + (m[3] === undefined ? '' : ',' + m[3]);
 }
+// F-05 (Forge, 2026-12-01): the one business-view Rupiah form — 'Rp5.000.000', 'Rp343.750', 'Rp0',
+// '-Rp1.500'. Whole-rupiah decimals (',00') are dropped; any other decimals are kept ('Rp1.093.750,25').
+// Still a pure string transform of the exact server string; a non-decimal value is returned unchanged.
+function rupiahDisplay(v){
+  if(v === null || v === undefined) return '';
+  const s = String(v);
+  const m = MONEY_DISPLAY_PATTERN.exec(s);
+  if(!m) return s;
+  return m[1] + 'Rp' + moneyDisplay(s.slice(m[1].length)).replace(/,0+$/, '');
+}
 function moneyHTML(v){
   const exact = (v === null || v === undefined) ? '' : String(v);
   if(exact === '') return '—';
-  return '<data class="ux-money" value="' + escapeHtml(exact) + '">' + escapeHtml(moneyDisplay(exact)) + '</data>';
+  return '<data class="ux-money" value="' + escapeHtml(exact) + '">' + escapeHtml(rupiahDisplay(exact)) + '</data>';
 }
+
+// F-04 (Forge, 2026-12-01): a display-only step tracker in the existing .ux-steps style. `current` is
+// the index of the step to do next (steps.length: all done). It shows where a record is; it never acts.
+function sessionStepsHTML(ariaLabel, steps, current){
+  return '<ol class="ux-steps" aria-label="' + escapeHtml(ariaLabel) + '">' + steps.map(function(label, i){
+    const done = i < current;
+    return '<li class="ux-step' + (done ? ' ux-step-done' : '') + '"' + (i === current ? ' aria-current="step"' : '') + '>'
+      + (done ? '✓ ' : '') + (i + 1) + '. ' + escapeHtml(label) + '</li>';
+  }).join('') + '</ol>';
+}
+
+// F-05: a key/value row whose label ends in " (Rp)" shows its value as Rupiah and drops the suffix.
+function rpLabel(label){ return String(label).replace(/ \(Rp\)$/, ''); }
+function rpCellHTML(label, v, plain){ return / \(Rp\)$/.test(String(label)) ? moneyHTML(v) : plain(v); }
 
 // UX-1: a status badge — text + shape + colour, never colour alone (WCAG 1.4.1). `text` is the
 // caller's fixed status wording; `tone` one of UX_TONES (anything else is neutral).
+// SESSION approval surfaces supply the existing, permission-checked button markup.
+function sessionApprovalBarHTML(status, amountLabel, amount, controls){
+  return '<div class="session-workflow-bar" role="group" aria-label="Workflow actions">'
+    + '<div class="session-workflow-summary">' + status
+    + (amount == null ? '' : '<span>' + escapeHtml(amountLabel) + ' <strong>' + moneyHTML(amount) + '</strong></span>') + '</div>'
+    + controls + '</div>';
+}
 const UX_TONES = Object.freeze({ neutral: '○', info: '◐', attention: '◆', final: '■', planned: '▲', done: '✓', stop: '✕' });
 function statusBadgeHTML(text, tone){
   const t = Object.prototype.hasOwnProperty.call(UX_TONES, tone) ? tone : 'neutral';

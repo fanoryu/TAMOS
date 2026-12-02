@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 'use strict';
+const { rupiahId } = require('./ux-money-oracle.js');   // F-05: the business Rupiah form
+const ot$ = (v) => '<data class="ux-money" value="' + v + '">' + rupiahId(v) + '</data>';
 /* ============================================================
    AFI-4b1 / AFI-4b2 — SESSION OVERTIME WORKSPACE RUNTIME VERIFICATION
    ------------------------------------------------------------
@@ -354,19 +356,32 @@ function firewall(rt, label){
   // ever rendered here. Was: the CEO's switch ended at Payroll.
   check(!/id="swSection/.test(html) && !/id="swp|id="swau/.test(html),
     label + ': the Payroll item (CEO "Payroll", Employee "My payroll") is shell chrome only, never active here; no Payroll section control is ever rendered here');
-  const denyHtml = html;
+  const SETTLE = /<section class="card" id="swoSettlement"[\s\S]*?<\/section>/;
+  const denyHtml = html.replace(SETTLE, '');
   check(!/identity-selector|identityPrincipalSelect|Acting as|class="sidebar"|data-nav=|Payroll|Payslip|Finance|ledger|journal|payment|\btax\b|Smart Import|Backup|Restore|Start fresh|Commit|Post to/i.test(denyHtml) && !/id="swp/.test(html),
     label + ': the DOM carries no "Acting as", navigation, Payroll / Finance entry or vocabulary (beyond the CEO\'s exact Payroll section button), commit / post control or local data tool');
   const w = rt.ot();
   const p = rt.AuthBoot.snapshot().principal;
   const disclosed = !!w.detailId && !!w.detail && rt.sessionOvertimeValuationWanted(p, w.detail);
-  const outside = html.replace(/<section class="card" id="swoValuation"[\s\S]*?<\/section>/, '')
+  const stickyAmount = /<span>Approval amount <strong><data class="ux-money" value="([0-9]+\.00)">Rp[\d.,]+<\/data><\/strong><\/span>/;
+  const foundAmount = html.match(stickyAmount);
+  const offeredAmount = !!p && p.principalType === 'ceo' && disclosed && !w.panel
+    && w.detail.status === 'Reviewed' && w.valuationStatus === 'ready' && !!w.valuation
+    && w.valuation.kind === 'preview' && w.valuation.id === w.detail.id && w.valuation.hours === w.detail.hours;
+  check(offeredAmount ? !!foundAmount && foundAmount[1] === w.valuation.amount : !foundAmount,
+    label + ': only the CEO with a matching review preview sees its exact amount in the actions');
+  const outside = html.replace(SETTLE, '').replace(stickyAmount, '').replace(/<section class="card" id="swoValuation"[\s\S]*?<\/section>/, '')
     .replace(/<section class="card" aria-labelledby="swoPanelTitle"[^>]*><h2 [^>]*>Approve this overtime\?<\/h2>[\s\S]*?<\/section>/, '')
     .replace(/<p [^>]*id="swoMutationMessage"[^>]*>[\s\S]*?<\/p>/, '');
   const MONEY = /\b(Rp|salary|rate|amount|wage|estimat|hourly|multiplier)/i;
-  check(!MONEY.test(disclosed ? outside : html), label + ': no money, rate, salary, amount or pay estimate in the DOM outside the BF-4b2 valuation disclosure' + (disclosed ? '' : ' (none here: nothing is disclosed)'));
+  // UX-OPS-1 authorized revision (Owner GO 2026-12-02): the CEO's decision-selection bar ("Approve selected") is set
+  // aside like the Approve control; it shows no amount — amounts appear only in the batch approval confirmation.
+  // Was: no such bar.
+  const BAR = /<div class="ux-batch-bar" role="group" aria-label="Selected overtime records">[\s\S]*?<\/div>/;
+  check(!/Rp|data class="ux-money"/.test((html.match(BAR) || [''])[0]), label + ': the selection bar carries no amount');
+  check(!MONEY.test((disclosed ? outside : html).replace(BAR, '')), label + ': no money, rate, salary, amount or pay estimate in the DOM outside the BF-4b2 valuation disclosure' + (disclosed ? '' : ' (none here: nothing is disclosed)'));
   // UX-1 authorized revision: also set aside the Approved badge, the CEO's decision steps and their one hint. Was: <td>Approved</td> only.
-  check(!/Approv/i.test(outside.split(otCell('Approved')).join('').replace(/<ol class="ux-steps" aria-label="Decision steps">[\s\S]*?<\/ol>/, '').split(OT_DECISION_HINT).join('')
+  check(!/Approv/i.test(outside.replace(BAR, '').split(otCell('Approved')).join('').replace(/<ol class="ux-steps" aria-label="Decision steps">[\s\S]*?<\/ol>/, '').split(OT_DECISION_HINT).join('')
       .replace(/<button class="btn btn-accent" type="button" id="swoApproveBtn"[^>]*>Approve<\/button>/, '')),
     label + ': "Approv…" appears only as the Approved status, the Approve control or inside the approval disclosure');
   const ceoReviewed = !!p && p.principalType === 'ceo' && !!w.detail && w.detail.status === 'Reviewed' && !!w.detailId;
@@ -697,9 +712,15 @@ function firewall(rt, label){
     [ME_CEO, R2, 'reject', 'Rejected', 'Reject'], [ME_CEO, R3, 'reject', 'Rejected', 'Reject']]){
     const after = Object.assign({}, r, { status: to, version: r.version + 1 });
     const rt = await detail(me, r.id, r, { [W[op]]: [ok(one(after))] });
+    // UX-OPS-1 authorized revision (OD-3): the CEO's Submit and Review are reversible and sent on the click; an
+    // Employee's own Submit and every Reject keep the panel. Was: a panel first for every transition.
+    const direct = me.role === 'ceo' && (op === 'submit' || op === 'review');
     rt.app.fire('swo' + label + 'Btn', 'click'); await flush();
-    check(lastFocus(rt) === 'swoPanelTitle' && posts(rt).length === 0, 'K. ' + (me.role === 'ceo' ? 'CEO' : 'Employee') + ' ' + op + ' ' + r.status + ': a panel first, nothing sent');
-    rt.app.fire('swoPanelConfirm', 'click'); await flush();
+    if(direct) check(posts(rt, W[op]).length === 1, 'K. CEO ' + op + ' ' + r.status + ': sent on the click (OD-3), no panel first');
+    else {
+      check(lastFocus(rt) === 'swoPanelTitle' && posts(rt).length === 0, 'K. ' + (me.role === 'ceo' ? 'CEO' : 'Employee') + ' ' + op + ' ' + r.status + ': a panel first, nothing sent');
+      rt.app.fire('swoPanelConfirm', 'click'); await flush();
+    }
     const p = posts(rt, W[op]);
     check(p.length === 1 && keys(bodyOf(p[0])) === 'expectedVersion,id' && bodyOf(p[0]).id === r.id && bodyOf(p[0]).expectedVersion === r.version
       && rt.ot().detail.status === to && rt.ot().panel === null && lastFocus(rt) === 'swoMutationMessage',
@@ -708,32 +729,32 @@ function firewall(rt, label){
   }
   for(const [op, from, wrong] of [['submit', R1, 'Draft'], ['review', R2, 'Rejected'], ['reject', R3, 'Reviewed']]){
     const rt = await detail(ME_CEO, from.id, from, { [W[op]]: [ok(one(Object.assign({}, from, { status: wrong })))] });
-    rt.app.fire('swo' + op[0].toUpperCase() + op.slice(1) + 'Btn', 'click'); await flush(); rt.app.fire('swoPanelConfirm', 'click'); await flush();
+    rt.app.fire('swo' + op[0].toUpperCase() + op.slice(1) + 'Btn', 'click'); await flush(); if(op === 'reject'){ rt.app.fire('swoPanelConfirm', 'click'); await flush(); }
     check(rt.ot().mutation.status === 'ambiguous' && countOf(rt, REC(from.id)) === 2 && posts(rt).length === 1, 'K. ' + op + ' answered with status ' + wrong + ' is not confirmed: the record is read again, nothing resent');
   }
 
   /* ---------- L. 400 / 403 / 404 / 409 ---------- */
   {
     const rt = await detail(ME_CEO, ID2, R2, { [W.review]: [err(403, 'forbidden')], '/api/auth/me': [ok(ME_CEO)] });
-    rt.app.fire('swoReviewBtn', 'click'); await flush(); rt.app.fire('swoPanelConfirm', 'click'); await flush();
+    rt.app.fire('swoReviewBtn', 'click'); await flush();
     check(posts(rt).length === 1 && /You do not have permission to make this change\./.test(rt.appHTML()) && rt.state() === 'AUTHENTICATED' && rt.ot().panel !== null,
       'L. 403 with an unchanged CSRF token is a genuine denial: one request, a fixed message, still signed in');
   }
   {
     const rt = await detail(ME_CEO, ID1, R1, { [W.submit]: [err(404, 'not_found')] });
-    rt.app.fire('swoSubmitBtn', 'click'); await flush(); rt.app.fire('swoPanelConfirm', 'click'); await flush();
+    rt.app.fire('swoSubmitBtn', 'click'); await flush();
     check(rt.ot().detailId === null && countOf(rt, OT(MONTH)) === 2 && /no longer available\. The list was reloaded\./.test(rt.appHTML()), 'L. 404 closes the record and reads the month again');
   }
   {
     const R1v2 = Object.assign({}, R1, { version: 2, hours: '3.00' });
     const R1s = Object.assign({}, R1v2, { status: 'Submitted', version: 3 });
     const rt = await detail(ME_CEO, ID1, R1, { [W.submit]: [err(409, 'conflict'), ok(one(R1s))], [REC(ID1)]: [ok(one(R1)), ok(one(R1v2))] });
-    rt.app.fire('swoSubmitBtn', 'click'); await flush(); rt.app.fire('swoPanelConfirm', 'click'); await flush();
+    rt.app.fire('swoSubmitBtn', 'click'); await flush();
     check(posts(rt).length === 1 && rt.ot().panel !== null && /id="swoReloadBtn"/.test(rt.appHTML()) && /changed or the action is no longer available/.test(rt.appHTML()),
       'L. 409: no retry, the panel stays, "Reload record" offered');
     rt.app.fire('swoReloadBtn', 'click'); await flush();
     check(countOf(rt, REC(ID1)) === 2 && rt.ot().detail.version === 2 && rt.ot().panel === null, 'L. Reload record reads the record again (version 2) and closes the stale panel');
-    rt.app.fire('swoSubmitBtn', 'click'); await flush(); rt.app.fire('swoPanelConfirm', 'click'); await flush();
+    rt.app.fire('swoSubmitBtn', 'click'); await flush();
     check(posts(rt).length === 2 && bodyOf(posts(rt)[1]).expectedVersion === 2 && rt.ot().detail.status === 'Submitted', 'L. the next confirm uses the reloaded version');
   }
   {
@@ -800,7 +821,7 @@ function firewall(rt, label){
   }
   for(const [op, from] of [['review', R2], ['reject', R2]]){
     const rt = await detail(ME_CEO, from.id, from, { [W[op]]: [err(503, 'service_unavailable')], [REC(from.id)]: [ok(one(from))] });
-    rt.app.fire('swo' + op[0].toUpperCase() + op.slice(1) + 'Btn', 'click'); await flush(); rt.app.fire('swoPanelConfirm', 'click'); await flush();
+    rt.app.fire('swo' + op[0].toUpperCase() + op.slice(1) + 'Btn', 'click'); await flush(); if(op === 'reject'){ rt.app.fire('swoPanelConfirm', 'click'); await flush(); }
     check(posts(rt).length === 1 && countOf(rt, REC(from.id)) === 2 && rt.ot().panel === null && /The record read again is Submitted, not/.test(rt.appHTML()),
       'N. ' + op + ' 503: not resent; reconciled — still Submitted, the action was not applied');
   }
@@ -1017,8 +1038,8 @@ function firewall(rt, label){
     check(rt.ot().panel === null, 'T. the controller refuses the approval panel while no matching preview is ready');
     gV.resolve(ok({ overtimeValuation: PV5 })); await flush();
     html = rt.appHTML();
-    check(enabled(html, 'swoApproveBtn') && html.indexOf('<th scope="row">Amount (Rp)</th><td>12345.00</td>') !== -1
-      && html.indexOf('<th scope="row">Monthly salary basis (Rp)</th><td>8000000.00</td>') !== -1 && html.indexOf('<th scope="row">Overtime hours</th><td>7.50</td>') !== -1
+    check(enabled(html, 'swoApproveBtn') && html.indexOf('<th scope="row">Amount</th><td>' + ot$('12345.00') + '</td>') !== -1
+      && html.indexOf('<th scope="row">Monthly salary basis</th><td>' + ot$('8000000.00') + '</td>') !== -1 && html.indexOf('<th scope="row">Overtime hours</th><td>7.50</td>') !== -1
       && html.indexOf('<th scope="row">Standard monthly hours</th><td>160.00</td>') !== -1
       && html.indexOf('<th scope="row">Method</th><td>TAM-OT-1 — internal TAM overtime method (not a statutory calculation)</td>') !== -1,
       'T. the preview shows amount, salary basis, hours, standard hours and the internal method — exactly the server strings (12345.00 is not TAM-OT-1 of its inputs: nothing is recomputed)');
@@ -1027,7 +1048,7 @@ function firewall(rt, label){
     firewall(rt, 'T. CEO preview');
     rt.app.fire('swoApproveBtn', 'click'); await flush();
     html = rt.appHTML();
-    check(posts(rt).length === 0 && lastFocus(rt) === 'swoPanelTitle' && /Approve this overtime\?/.test(html) && html.indexOf('Amount to approve (Rp): <strong>12345.00</strong>') !== -1,
+    check(posts(rt).length === 0 && lastFocus(rt) === 'swoPanelTitle' && /Approve this overtime\?/.test(html) && html.indexOf('Amount to approve: <strong>' + ot$('12345.00') + '</strong>') !== -1,
       'T. Approve opens an inline confirmation repeating the exact previewed amount; nothing sent');
     rt.app.fire('swoPanelConfirm', 'click'); rt.app.fire('swoPanelConfirm', 'click'); rt.SessionOvertime.confirmPanel(); await flush();
     const p = posts(rt, W.approve);
@@ -1040,7 +1061,7 @@ function firewall(rt, label){
     html = rt.appHTML();
     check(rt.ot().detail.status === 'Approved' && rt.ot().valuation.kind === 'approved' && rt.ot().valuationStatus === 'ready' && valuationCalls(rt) === 1
       && /Approved valuation \(frozen at approval\)/.test(html) && !/Valuation preview/.test(html) && /Overtime record approved\. Its valuation is now frozen\./.test(html)
-      && html.indexOf('<td>12345.00</td>') !== -1 && buttons(html) === '' && lastFocus(rt) === 'swoMutationMessage',
+      && html.indexOf('<td>' + ot$('12345.00') + '</td>') !== -1 && buttons(html) === '' && lastFocus(rt) === 'swoMutationMessage',
       'T. a confirmed approval applies the Approved record and its frozen valuation from the same answer; no controls remain');
     const n = rt.net.calls.length;
     ['approve', 'reject', 'delete', 'submit', 'review'].forEach((k) => rt.SessionOvertime.openPanel(k)); rt.SessionOvertime.openEdit(); rt.SessionOvertime.confirmPanel(); await flush();
@@ -1056,7 +1077,7 @@ function firewall(rt, label){
   {
     const rt = await detail(ME_CEO, IDA, RA, { [OT(MONTH)]: [ok(CEO_MONTH5)], [VAL(IDA)]: [ok({ overtimeValuation: AVA })] });
     const html = rt.appHTML();
-    check(valuationCalls(rt) === 1 && /Approved valuation \(frozen at approval\)/.test(html) && html.indexOf('<td>98765.00</td>') !== -1 && html.indexOf('<td>7000000.00</td>') !== -1
+    check(valuationCalls(rt) === 1 && /Approved valuation \(frozen at approval\)/.test(html) && html.indexOf('<td>' + ot$('98765.00') + '</td>') !== -1 && html.indexOf('<td>' + ot$('7000000.00') + '</td>') !== -1
       && /Later salary changes do not alter it\./.test(html) && buttons(html) === '', 'T. CEO opening an Approved record: its frozen valuation, read once; no controls');
     firewall(rt, 'T. CEO Approved detail');
   }
@@ -1077,13 +1098,13 @@ function firewall(rt, label){
     const html = rt.appHTML();
     check(posts(rt, W.approve).length === 1 && rt.ot().panel === null && countOf(rt, REC(ID5)) === 2 && valuationCalls(rt) === 2 && rt.ot().valuation.amount === '13000.00',
       'U. 409: one POST; the panel closed; the record read again; a fresh preview read');
-    check(/The amount changed from Rp 12345\.00 to Rp 13000\.00\. Check it, then approve again\./.test(html) && html.indexOf('<td>13000.00</td>') !== -1 && html.indexOf('<td>8500000.00</td>') !== -1,
+    check(/The amount changed from Rp12\.345 to Rp13\.000\. Check it, then approve again\./.test(html) && html.indexOf('<td>' + ot$('13000.00') + '</td>') !== -1 && html.indexOf('<td>' + ot$('8500000.00') + '</td>') !== -1,
       'U. amount changed (salary changed): "The amount changed from Rp 12345.00 to Rp 13000.00" and the fresh preview shown');
     await flush(20);
     check(posts(rt, W.approve).length === 1 && enabled(html, 'swoApproveBtn') && rt.ot().mutation.status === 'error', 'U. nothing is approved automatically: still one POST; Approve offered again');
     firewall(rt, 'U. amount changed');
     rt.app.fire('swoApproveBtn', 'click'); await flush();
-    check(rt.appHTML().indexOf('Amount to approve (Rp): <strong>13000.00</strong>') !== -1 && posts(rt, W.approve).length === 1, 'U. the second approval needs a new Approve — its panel shows the NEW amount');
+    check(rt.appHTML().indexOf('Amount to approve: <strong>' + ot$('13000.00') + '</strong>') !== -1 && posts(rt, W.approve).length === 1, 'U. the second approval needs a new Approve — its panel shows the NEW amount');
     rt.app.fire('swoPanelConfirm', 'click'); await flush();
     check(posts(rt, W.approve).length === 2 && bodyOf(posts(rt, W.approve)[1]).expectedAmount === '13000.00' && rt.ot().detail.status === 'Approved',
       'U. … and a new Confirm, which sends the fresh preview\'s amount');
@@ -1144,7 +1165,7 @@ function firewall(rt, label){
     if(timeout){ rt.net.timers.splice(0).forEach((fn) => fn()); await flush(); }
     await flush(20);
     check(posts(rt, W.approve).length === 1 && rt.ot().mutation.status === 'ambiguous' && rt.ot().detail.status === 'Approved' && rt.ot().valuation.kind === 'approved'
-      && /could not confirm the approval, but the record read again is now Approved\. Its frozen amount is Rp 12345\.00\./.test(rt.appHTML()) && !/Overtime record approved\./.test(rt.appHTML()),
+      && /could not confirm the approval, but the record read again is now Approved\. Its frozen amount is Rp12\.345\./.test(rt.appHTML()) && !/Overtime record approved\./.test(rt.appHTML()),
       'V. approve ' + label + ' + now Approved: not resent, never reported as confirmed; the frozen amount read and shown');
   }
 
@@ -1177,7 +1198,9 @@ function firewall(rt, label){
     rt.app.fire('swSectionMain', 'click'); await flush();
     check(rt.ot().valuation === null && !/12345.00/.test(rt.appHTML()), 'W. switching to Employees (where a salary may change) drops the preview');
     rt.app.fire('swSectionOvertime', 'click'); await flush();
-    check(valuationCalls(rt) === 2 && rt.appHTML().indexOf('<td>13000.00</td>') !== -1, 'W. back on Overtime the preview is read again (the current server amount, never a remembered one)');
+    check(rt.ot().detailId === null && valuationCalls(rt) === 1, 'W. the sidebar lands on Overtime without a stale record or preview');
+    await rt.SessionOvertime.openDetail(ID5); await flush();
+    check(valuationCalls(rt) === 2 && rt.appHTML().indexOf('<td>' + ot$('13000.00') + '</td>') !== -1, 'W. reopening the record reads the current server valuation');
   }
   {
     const gV = deferred();
@@ -1213,7 +1236,7 @@ function firewall(rt, label){
       'W. a malformed preview is refused whole: a message and Retry valuation; Approve stays disabled');
     rt.app.fire('swoValuationRetryBtn', 'click'); await flush();
     html = rt.appHTML();
-    check(valuationCalls(rt) === 2 && enabled(html, 'swoApproveBtn') && html.indexOf('<td>12345.00</td>') !== -1, 'W. Retry valuation reads it again');
+    check(valuationCalls(rt) === 2 && enabled(html, 'swoApproveBtn') && html.indexOf('<td>' + ot$('12345.00') + '</td>') !== -1, 'W. Retry valuation reads it again');
   }
 
   /* ---------- X. approval: 401, CSRF recovery, denial, 404 ---------- */
@@ -1263,8 +1286,8 @@ function firewall(rt, label){
   {
     const rt = await detail(ME_EMP, IDS5, S5, { [OT(MONTH)]: [ok(EMP_MONTH5)], [VAL(IDS5)]: [ok({ overtimeValuation: AVS5 })] });
     const html = rt.appHTML();
-    check(valuationCalls(rt) === 1 && countOf(rt, VAL(IDS5)) === 1 && /Approved valuation \(frozen at approval\)/.test(html) && html.indexOf('<td>54321.00</td>') !== -1
-      && html.indexOf('<th scope="row">Monthly salary basis (Rp)</th><td>900000.00</td>') !== -1 && !/1000000\.00/.test(html) && buttons(html) === '',
+    check(valuationCalls(rt) === 1 && countOf(rt, VAL(IDS5)) === 1 && /Approved valuation \(frozen at approval\)/.test(html) && html.indexOf('<td>' + ot$('54321.00') + '</td>') !== -1
+      && html.indexOf('<th scope="row">Monthly salary basis</th><td>' + ot$('900000.00') + '</td>') !== -1 && !/1000000\.00/.test(html) && buttons(html) === '',
       'Y. Employee + own Approved: their frozen valuation (salary basis 900000.00 at approval — not the current 1000000.00); no controls');
     firewall(rt, 'Y. Employee own Approved');
     rt.app.fire('swoBackBtn', 'click'); await flush();

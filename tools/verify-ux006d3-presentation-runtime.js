@@ -244,7 +244,9 @@ function seed(rt, principal){
   /* 6. D3-6 — presentation never becomes the authorization source of truth */
   console.log('-- 6. D3-6 : presentation is not authorization --');
   { const rt = loadRuntime();
-    check(Object.keys(rt.ACTIONS).length === 21, 'ACTIONS remains exactly 21 (D3 adds no capability; BF-4a2 added account.manage)');
+    // Forge item 6 authorized revision (Owner GO 2026-12-01): exact equality with the accepted vocabulary
+    // (tools/authz-action-oracle.js: BF-4a2 account.manage + AWP-01 x3 = 24). Was: a count of 21, which predates AWP-01.
+    check(require('./authz-action-oracle.js').registryMatches(Object.keys(rt.ACTIONS).map(function(k){ return rt.ACTIONS[k]; })), 'ACTIONS equals the 24 accepted actions exactly (D3 adds no capability; BF-4a2 account.manage; AWP-01 x3)');
     const helper = (read('js/core/stabilization.js').match(/function authzDisabled[\s\S]*?\n\}/) || [''])[0];
     check(/return can\(action, resource\) \?/.test(helper),
       'the availability condition is still the frozen delegation to can()');

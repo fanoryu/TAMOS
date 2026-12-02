@@ -72,6 +72,11 @@ final class OvertimeStore
     // BF-4b2: a record with its frozen valuation (all NULL unless Approved), for the CEO and the owner.
     public const VALUATION_SQL = 'SELECT id, company_id, employee_id AS owner_employee_id, hours, status, version, valuation_method, valuation_salary, valuation_standard_hours, approved_amount FROM overtime_records WHERE id = :id AND company_id = :company_id';
     public const VALUATION_SELF_SQL = 'SELECT id, company_id, employee_id AS owner_employee_id, hours, status, version, valuation_method, valuation_salary, valuation_standard_hours, approved_amount FROM overtime_records WHERE id = :id AND company_id = :company_id AND employee_id = :self_employee_id';
+    // F-04: another APPROVED record of the same employee, month, day (both without a day counts as the
+    // same) and hours — a possible duplicate of the record being approved. Read with a shared lock
+    // inside the approval transaction, after the owner's lock, so it sees every committed approval of
+    // that employee (approvals of one employee are serialized by that lock).
+    public const APPROVED_EQUIVALENT_SQL = "SELECT id, company_id, employee_id AS owner_employee_id FROM overtime_records WHERE company_id = :company_id AND employee_id = :employee_id AND month_key = :month_key AND hours = :hours AND overtime_date <=> :overtime_date AND status = 'Approved' AND id <> :id LIMIT 1 LOCK IN SHARE MODE";
 
     // Writes. A new record is always a version 1 Draft; the owner comes from the authorized
     // candidate (CEO) or the scope itself (Employee), never from the request.
@@ -247,6 +252,27 @@ final class OvertimeStore
     {
         $rows = $this->db->select($scope, $scope->isSelf() ? self::VALUATION_SELF_SQL : self::VALUATION_SQL, ['id' => $id]);
         return $rows[0] ?? null;
+    }
+
+    /**
+     * F-04: whether another record of the same employee with the same month, day and hours is already
+     * Approved. Must run inside the approval transaction, after lockValuationInputs() and lock().
+     *
+     * @param array<string, mixed> $current the locked record (lock())
+     */
+    public function hasApprovedEquivalent(Authorization $auth, array $current): bool
+    {
+        $record = self::authorized($auth);
+        if ($auth->action !== Action::OvertimeManage || $auth->scope->isSelf() || $record->ownerEmployeeId === null || $current['id'] !== $record->id) {
+            throw new \LogicException('an approved equivalent is looked up only for the authorized approval, in company scope');
+        }
+        return $this->db->select($auth->scope, self::APPROVED_EQUIVALENT_SQL, [
+            'id' => $record->id,
+            'employee_id' => $record->ownerEmployeeId,
+            'month_key' => (string) $current['month_key'],
+            'hours' => (string) $current['hours'],
+            'overtime_date' => $current['overtime_date'] === null ? null : (string) $current['overtime_date'],
+        ]) !== [];
     }
 
     /**

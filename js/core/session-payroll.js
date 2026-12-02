@@ -183,6 +183,8 @@ const SESSION_SUPPLEMENTAL_ACTIONS = Object.freeze({
 });
 // The Supplemental confirmations and writes, and the operation each one is.
 const SESSION_SUPPLEMENTAL_PANEL_KINDS = Object.freeze(['suppGenerate', 'suppReview', 'suppApprove', 'suppReturn', 'suppCancel', 'suppCommit']);
+// UX-OPS-1 (OD-3): the reversible steps sent without a confirmation; every other kind keeps one.
+const SESSION_PAYROLL_DIRECT_KINDS = Object.freeze(['generate', 'review', 'approve', 'return', 'suppGenerate', 'suppReview', 'suppApprove', 'suppReturn']);
 const SESSION_SUPPLEMENTAL_OPERATION = Object.freeze({ suppReview: 'review', suppApprove: 'approve', suppReturn: 'return', suppCancel: 'cancel', suppCommit: 'commit' });
 function sessionSupplementalActions(principal, doc){
   if(!sessionPayrollIsCeo(principal) || !doc) return SESSION_PAYROLL_NONE;
@@ -224,6 +226,7 @@ function sessionFinanceStatus(s, sourceKind, source){
   if(s.finStatus === SESSION_PAYROLL_STATUS.ERROR && s.finMonth === source.monthKey) return Object.freeze({ state: 'error' });
   if(s.finStatus !== SESSION_PAYROLL_STATUS.READY || !s.fin || s.finMonth !== source.monthKey) return Object.freeze({ state: 'loading' });
   const hits = s.fin.filter((p) => p.sourceKind === sourceKind && p.sourceId === source.id);
+  if(hits.length > 1) return Object.freeze({ state: 'inconsistent' });
   return hits.length ? Object.freeze({ state: 'posted', posting: hits[0] }) : Object.freeze({ state: 'unposted' });
 }
 // AFI-4e: what the reads of a posting intent's source show — 'posted' (a posting of it at the
@@ -254,7 +257,7 @@ function sessionFinanceExecutionStatus(s, sourceKind, source){
   if(s.execStatus !== SESSION_PAYROLL_STATUS.READY || !s.exec || s.execMonth !== p.monthKey) return Object.freeze({ state: 'loading', posting: p });
   const hits = s.exec.filter((e) => e.financePostingId === p.id);
   if(!hits.length) return Object.freeze({ state: 'unrecorded', posting: p });
-  if(hits[0].amount !== p.amount || hits[0].employeeId !== p.employeeId || hits[0].monthKey !== p.monthKey) return Object.freeze({ state: 'inconsistent', posting: p });
+  if(hits.length !== 1 || hits[0].amount !== p.amount || hits[0].employeeId !== p.employeeId || hits[0].monthKey !== p.monthKey) return Object.freeze({ state: 'inconsistent', posting: p });
   return Object.freeze({ state: 'recorded', posting: p, financeExecution: hits[0] });
 }
 // AFI-4f: what the reads of an execution intent show — 'recorded' (an execution of its posting at
@@ -266,6 +269,7 @@ function sessionFinanceExecutionIntentState(s, intent){
   if(s.finStatus !== SESSION_PAYROLL_STATUS.READY || !s.fin || s.finMonth !== intent.monthKey
     || s.execStatus !== SESSION_PAYROLL_STATUS.READY || !s.exec || s.execMonth !== intent.monthKey) return null;
   const hits = s.exec.filter((e) => e.financePostingId === intent.financePostingId);
+  if(hits.length > 1) return 'stale';
   if(hits.length){
     const e = hits[0];
     return (e.amount === intent.amount && e.executedOn === intent.executedOn && e.paymentMethod === intent.paymentMethod
@@ -806,7 +810,9 @@ const SessionPayroll = (function(){
 
   function pending(){ return SessionPayrollStore.snapshot().mutation.status === SESSION_PAYROLL_MUTATION_STATUS.PENDING; }
   // The authenticated CEO, the section shown, no write in flight (every write).
-  function canAct(){ return sessionPayrollIsCeo(principalNow()) && SessionPayrollStore.snapshot().open && !pending(); }
+  // UX-OPS-1: and no batch running or holding an unknown outcome (SessionBatch, OD-2).
+  function batchBusy(){ return typeof SessionBatch === 'object' && SessionBatch.blocking(); }
+  function canAct(){ return sessionPayrollIsCeo(principalNow()) && SessionPayrollStore.snapshot().open && !pending() && !batchBusy(); }
   // AFI-4c2: the CEO or a bound Employee, the section shown, no write in flight (navigation, reads).
   function canRead(){
     const p = principalNow();
@@ -1238,6 +1244,17 @@ const SessionPayroll = (function(){
       if(value === true) SessionPayrollStore.setFocus('section');
       paint();
     },
+    // Land on the month list and refresh both authoritative payment inputs on return.
+    landing(){
+      if(!canRead()) return;
+      SessionPayrollStore.closeDetail();
+      SessionPayrollStore.closeSuppDetail();
+      SessionPayrollStore.closePanel();
+      SessionPayrollStore.resetMutation();
+      SessionPayrollStore.resetPayDraft();
+      const s = SessionPayrollStore.snapshot();
+      if(s.listStatus !== SESSION_PAYROLL_STATUS.IDLE) return loadMonth(s.month);
+    },
     // Previous / Next (delta -1 / +1) and the month field ("YYYY-MM").
     shiftMonth(delta){
       const s = SessionPayrollStore.snapshot();
@@ -1348,6 +1365,26 @@ const SessionPayroll = (function(){
       }
       SessionPayrollStore.setFocus('panel');
       paint();
+    },
+    // UX-OPS-1 (OD-3): a reversible step — Prepare payroll, Review, Approve, Return to draft, and
+    // their Supplemental equivalents — is sent at once, without a confirmation: the same checks,
+    // the same matrix, the same single write as a confirmed one. Cancel plan, Commit, Post to
+    // Finance and Record payment keep their confirmation (SESSION_PAYROLL_CONFIRMED_KINDS).
+    async act(kind, planId){
+      if(!canAct() || SESSION_PAYROLL_DIRECT_KINDS.indexOf(kind) === -1 || SessionPayrollStore.snapshot().panel) return;
+      this.openPanel(kind, planId);
+      const a = SessionPayrollStore.snapshot().panel;
+      if(!a || a.kind !== kind) return;
+      return this.confirmPanel();
+    },
+    // UX-OPS-1: after a batch — the month list and its Finance status read again.
+    reloadMonth(){
+      const s = SessionPayrollStore.snapshot();
+      if(!s.open || !OvertimeCalendar.isMonth(s.month)) return;
+      SessionPayrollStore.closeDetail();
+      SessionPayrollStore.closeSuppDetail();
+      SessionPayrollStore.resetMutation();
+      return loadMonth(s.month);
     },
     cancelPanel(){
       if(!canAct() || !SessionPayrollStore.snapshot().panel) return;
@@ -1467,5 +1504,70 @@ const SessionPayroll = (function(){
       paint();
       return loading;
     }
+  });
+})();
+
+/* ---------- F-06: the settlement of an Approved overtime record (CEO, read only) ----------
+   Approval stays the overtime lifecycle; settlement is shown beside it, from the server's own
+   links only: the record is in a payroll plan or a supplemental payroll when that document's
+   detail lists the record's id (payroll_plan_overtime / supplemental_payroll_overtime). Its
+   payment follows the one Finance posting of that document and the one payment recorded for that
+   posting. Nothing is inferred from approval; more than one match is reported, never as Paid.
+   Existing CEO reads only (no write, no new endpoint). Memory only; dropped on another record. */
+const SessionOvertimeSettlement = (function(){
+  let key = null, seq = 0, state = null;
+  function keyOf(r){ return r.id + ':' + r.version; }
+  function paint(){ if(typeof render === 'function') render(); }
+  function live(r){ return (d) => d.status !== 'Cancelled' && d.employeeId === r.employeeId; }
+  async function payment(month, sourceKind, sourceId){
+    const fin = await FinancePostingApi.month(month);
+    if(!fin.ok) return { status: 'error' };
+    const posts = fin.data.filter((p) => p.sourceKind === sourceKind && p.sourceId === sourceId);
+    if(posts.length > 1) return { status: 'inconsistent' };
+    if(!posts.length) return { status: 'ready', payment: 'unposted' };
+    const ex = await FinanceExecutionApi.month(month);
+    if(!ex.ok) return { status: 'error' };
+    const recs = ex.data.filter((e) => e.financePostingId === posts[0].id);
+    if(recs.length > 1 || (recs.length === 1 && recs[0].amount !== posts[0].amount)) return { status: 'inconsistent' };
+    return { status: 'ready', payment: recs.length ? 'paid' : 'posted', executedOn: recs.length ? recs[0].executedOn : null };
+  }
+  async function resolve(r){
+    const plans = await PayrollApi.month(r.monthKey);
+    if(!plans.ok) return { status: 'error' };
+    const found = [];
+    for(const p of plans.data.filter(live(r))){
+      const d = await PayrollApi.get(p.id);
+      if(!d.ok) return { status: 'error' };
+      if(d.data.overtime.some((o) => o.id === r.id)) found.push({ kind: 'payrollPlan', doc: d.data.plan });
+    }
+    const supp = await SupplementalApi.month(r.monthKey);
+    if(!supp.ok) return { status: 'error' };
+    for(const s of supp.data.filter(live(r))){
+      const d = await SupplementalApi.get(s.id);
+      if(!d.ok) return { status: 'error' };
+      if(d.data.overtime.some((o) => o.id === r.id)) found.push({ kind: 'supplementalPayroll', doc: d.data.doc });
+    }
+    if(found.length > 1) return { status: 'inconsistent' };
+    if(!found.length) return { status: 'ready', source: null };
+    const src = found[0];
+    const out = { status: 'ready', source: src.kind, docId: src.doc.id, docStatus: src.doc.status, monthKey: src.doc.monthKey, payment: null };
+    if(src.doc.status !== 'Committed') return out;
+    const pay = await payment(src.doc.monthKey, src.kind, src.doc.id);
+    if(pay.status !== 'ready') return pay;
+    out.payment = pay.payment; out.executedOn = pay.executedOn;
+    return out;
+  }
+  return Object.freeze({
+    // The answer for record `r` (Approved, shown to the CEO), or null while none is known.
+    forRecord(r){ return r && key === keyOf(r) ? state : null; },
+    ensure(r){
+      if(!r || r.status !== 'Approved' || key === keyOf(r)) return;
+      key = keyOf(r); state = { status: 'loading' };
+      const mine = ++seq;
+      resolve(r).then((res) => { if(mine !== seq) return; state = res; paint(); },
+        () => { if(mine !== seq) return; state = { status: 'error' }; paint(); });
+    },
+    retry(r){ if(r && key === keyOf(r)){ key = null; this.ensure(r); paint(); } },
+    reset(){ seq++; key = null; state = null; }
   });
 })();

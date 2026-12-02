@@ -150,6 +150,7 @@ async function assertSE0(rt, S, label, invoke, opts){
   return result;
 }
 
+const { registryMatches, AWP01_ACTIONS, ACTION_VALUES } = require('./authz-action-oracle.js');   // item 6: the exact vocabulary
 (async function main(){
   console.log('== UX-006C2C-3 DESTRUCTIVE / LIFECYCLE AUTHORIZATION — RUNTIME VERIFICATION ==');
   console.log('   rows 1-9; ACTIONS 17 -> 20; denied => SE-0 and never reported as success.');
@@ -162,13 +163,16 @@ async function assertSE0(rt, S, label, invoke, opts){
   /* 1. Registry */
   console.log('-- 1. ACTIONS registry (17 -> 20) --');
   { const rt = loadRuntime();
-    check(rt.ACTION_SET.length === 21, 'ACTIONS: exactly 21 (20 after the C2C-3 amendment, + BF-4a2 account.manage)');
+    // Forge item 6 authorized revision (Owner GO 2026-12-01): the registry equals the written-out vocabulary exactly —
+    // 20 after C2C-3, + BF-4a2 account.manage, + the three AWP-01 own-Draft reimbursement actions (ADR-016 §3) = 24.
+    // Was: ACTION_SET.length === 21, which predates AWP-01 and also failed on accepted main.
+    check(registryMatches(rt.ACTION_SET) && rt.ACTION_SET.length === 24, 'ACTIONS: exactly the 24 accepted actions, in order (20 after the C2C-3 amendment, + BF-4a2 account.manage, + AWP-01 x3)');
     NEW_ACTIONS.forEach(function(a){ check(rt.ACTION_SET.indexOf(a) !== -1, 'ACTIONS: ' + a + ' exists'); });
     check(rt.ACTIONS.IMPORT_UNDO === 'import.undo' && rt.ACTIONS.DATA_RESTORE === 'data.restore'
       && rt.ACTIONS.DATA_RESET === 'data.reset', 'ACTIONS: the three keys map to their frozen values');
     ['recurring.manage','bank.manage','employee.merge'].forEach(function(r){
       check(rt.ACTION_SET.indexOf(r) === -1, 'ACTIONS: rejected action ' + r + ' is absent'); });
-    check(new Set(rt.ACTION_SET).size === 21, 'ACTIONS: no duplicate values');
+    check(new Set(rt.ACTION_SET).size === ACTION_VALUES.length, 'ACTIONS: no duplicate values');
     check(rt.ACTION_SET.indexOf('finance.execute') !== -1 && rt.ACTION_SET.indexOf('import.commit') !== -1,
       'ACTIONS: pre-existing vocabulary preserved'); }
 
@@ -181,7 +185,12 @@ async function assertSE0(rt, S, label, invoke, opts){
   { const rt = loadRuntime(); seed(rt);
     check(rt.w.getCurrentUser() === null, 'null: identity genuinely unresolved');
     NEW_ACTIONS.forEach(function(a){ check(rt.w.can(a) === false, 'null: denied ' + a + ' (fail-closed)'); });
-    check(rt.w.can('data.restor') === false && rt.w.can('') === false, 'null: unknown action strings still deny'); }
+    check(rt.w.can('data.restor') === false && rt.w.can('') === false, 'null: unknown action strings still deny');
+    // Item 6: the AWP-01 actions stay fail-closed without a principal.
+    AWP01_ACTIONS.forEach(function(a){ check(rt.w.can(a) === false && rt.w.can(a, { status: 'Draft' }) === false, 'null: denied ' + a + ' (fail-closed, AWP-01)'); }); }
+  { const rt = loadRuntime(); seed(rt, EMP_P);
+    // Item 6: an Employee never gets an AWP-01 action without an own Draft resource, nor on a submitted one.
+    AWP01_ACTIONS.forEach(function(a){ check(rt.w.can(a) === false && rt.w.can(a, { status: 'Submitted' }) === false, 'Employee: denied ' + a + ' without an own Draft (AWP-01)'); }); }
 
   /* 3. Row 1 — Smart Import undo (cross-domain SE-0 + audit semantics) */
   console.log('-- 3. row 1 : undoLastSmartImport -> import.undo --');

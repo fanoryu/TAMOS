@@ -141,23 +141,29 @@ function sessionAuditExportHTML(){
   return '<div class="auth-actions"><button class="btn" type="button" id="swauExportBtn">Export CSV</button></div>';
 }
 
+// UX-OPS-1 compact toolbar (Owner GO 2026-12-02): Export CSV sits beside the month bar once the month is read.
+function sessionAuditToolbarHTML(w){
+  const ready = w.listStatus === SESSION_AUDIT_STATUS.READY && w.list && w.listMonth === w.month;
+  return '<div class="ux-toolbar">' + sessionAuditMonthBarHTML(w) + (ready ? sessionAuditExportHTML() : '') + '</div>';
+}
+
 function sessionAuditMonthBarHTML(w){
   return '<div class="head-controls" role="group" aria-label="Month">'
-    + '<button class="btn" type="button" id="swauPrevMonth">Previous month</button>'
+    + '<button class="btn btn-icon" type="button" id="swauPrevMonth" aria-label="Previous month" title="Previous month"><span aria-hidden="true">‹</span></button>'
     + '<label for="swauMonth">Month</label><input class="input" type="month" id="swauMonth" name="month" autocomplete="off" value="' + escapeHtml(w.month || '') + '">'
-    + '<button class="btn" type="button" id="swauNextMonth">Next month</button></div>';
+    + '<button class="btn btn-icon" type="button" id="swauNextMonth" aria-label="Next month" title="Next month"><span aria-hidden="true">›</span></button></div>';
 }
 
 function sessionAuditMonthHTML(w){
   const message = w.notice === 'monthInvalid' || w.notice === 'exportUnavailable'
     ? '<p class="auth-message auth-message-warn" id="swauMessage" role="alert" tabindex="-1">' + escapeHtml(SESSION_AUDIT_TEXT[w.notice]) + '</p>'
     : (w.notice === 'exported' ? '<p class="auth-message" id="swauMessage" role="status" tabindex="-1">' + escapeHtml(SESSION_AUDIT_TEXT.exported) + '</p>' : '');
-  const head = '<p class="hint">' + escapeHtml(SESSION_AUDIT_TEXT.lead) + '</p>' + sessionAuditMonthBarHTML(w) + message
+  const head = '<p class="hint">' + escapeHtml(SESSION_AUDIT_TEXT.lead) + '</p>' + sessionAuditToolbarHTML(w) + message
     + '<h2 class="section-title" id="swauListTitle" tabindex="-1">' + escapeHtml(sessionAuditMonthLabel(w.month)) + ' (WIB)</h2>';
   if(w.listStatus === SESSION_AUDIT_STATUS.ERROR && w.error && w.error.scope === 'list') return head + sessionAuditErrorHTML(w.error);
   if(w.listStatus !== SESSION_AUDIT_STATUS.READY || !w.list || w.listMonth !== w.month) return head + '<p class="auth-lead" role="status" aria-busy="true">' + escapeHtml(SESSION_AUDIT_TEXT.loadingMonth) + '</p>';
-  if(!w.list.length) return head + '<div class="empty" role="status">No audit events in ' + escapeHtml(sessionAuditMonthLabel(w.month)) + ' (WIB).</div>' + sessionAuditExportHTML();
-  return head + sessionAuditExportHTML() + sessionAuditTableHTML(w.list, 'month');
+  if(!w.list.length) return head + '<div class="empty" role="status">No audit events in ' + escapeHtml(sessionAuditMonthLabel(w.month)) + ' (WIB).</div>';
+  return head + sessionAuditTableHTML(w.list, 'month');
 }
 
 function sessionAuditRecordHTML(w){
@@ -208,7 +214,7 @@ function renderSessionAuditHTML(w){
 }
 
 function bindSessionAudit(app){
-  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, fn); };
+  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, function(e){ if(el.isConnected !== false) fn.call(this, e); }); };
   on('swauPrevMonth', 'click', function(){ SessionAudit.shiftMonth(-1); });
   on('swauNextMonth', 'click', function(){ SessionAudit.shiftMonth(1); });
   on('swauMonth', 'change', function(){ SessionAudit.setMonth(this.value); });

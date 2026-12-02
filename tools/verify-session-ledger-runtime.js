@@ -296,11 +296,11 @@ function firewall(rt, label){
       'B. Payroll is its own table — posted and paid — never a Financial Post row');
     // PD-6 (Owner 2026-11-13): the consolidated metric is explicitly labelled cash basis; posted payroll stays separately visible.
     check(/<h3 class="section-title">Consolidated \(cash basis\)<\/h3><div class="table-wrap" id="sfConsolidated">/.test(html) && /Financial Posts and payroll paid \(cash basis\)<\/th>/.test(html)
-      && /id="sfConsolidated"[\s\S]*<td>12000000\.00<\/td><td>6000000\.00<\/td><td>6000000\.00<\/td>/.test(html) && /Voided in this range: 1 \(Rp 2500000\.00\)/.test(html),
+      && /id="sfConsolidated"[\s\S]*<td>12000000\.00<\/td><td>6000000\.00<\/td><td>6000000\.00<\/td>/.test(html) && /Voided in this range: 1 \(2500000\.00\)/.test(html),   // F-05: the Rp is inside the money cell
       'B. the consolidated total and the voided transactions are shown exactly as the server sent them');
     const m = money(rt);
     // I4 authorized revision (ADR-016 §6): the Approved-not-paid table adds 5 amounts (four posts and all). Was: 21.
-    check(m.ok && m.count === 26 && /<data class="ux-money" value="-2500000\.00">-2\.500\.000,00<\/data>/.test(shellContent(rt)),
+    check(m.ok && m.count === 26 && /<data class="ux-money" value="-2500000\.00">-Rp2\.500\.000<\/data>/.test(shellContent(rt)),
       'B. UX-1 (UX-OD-07): every dashboard amount is the exact server string in <data value>, shown with display-only grouping (26 amounts, 21 before I4; the negative net keeps its sign)');
     firewall(rt, 'B');
   }
@@ -418,10 +418,11 @@ function firewall(rt, label){
   {
     const rt = await open({});
     const P = rt.sessionLedgerAmountPreview;
-    const READS = /^Reads as Rp /, REFUSED = /^This amount is not accepted\./, GROUPED = /^Write the amount without thousands separators/;
+    const READS = /^Reads as Rp[0-9]/, REFUSED = /^This amount is not accepted\./, GROUPED = /^Write the amount without thousands separators/;
     const cases = [
-      ['1500000.00', READS, 'Reads as Rp 1.500.000,00.'], ['1.00', READS, 'Reads as Rp 1,00.'],
-      ['999999999999999.00', READS, 'Reads as Rp 999.999.999.999.999,00.'],
+      // F-05: the business Rupiah form (whole-rupiah decimals dropped).
+      ['1500000.00', READS, 'Reads as Rp1.500.000.'], ['1.00', READS, 'Reads as Rp1.'],
+      ['999999999999999.00', READS, 'Reads as Rp999.999.999.999.999.'],
       ['1000000000000000.00', REFUSED], ['9999999999999999.00', REFUSED], ['0.00', REFUSED], ['00.00', REFUSED],
       ['1500000.50', REFUSED], ['01500000.00', REFUSED],
       ['1.500.000', GROUPED], ['1,500,000.00', GROUPED], ['1500000', null], ['', null]
@@ -795,7 +796,7 @@ function firewall(rt, label){
   }
 
   /* ---------- R. T2.6 (OD-CUT-3 r8): overlapping reads, answers in a controlled order (Owner GO 2026-11-25) ---------- */
-  // Opening Transactions from another section reads the report (the section opens on Overview) and then the list.
+  // Overview and Transactions each start their own read. Switch explicitly to create a real overlap.
   // Each answer is held by a deferred route and released in the order a test chooses. A gate answer is the Basic
   // 401 of the HTTP gate: an HTML body, so UNAVAILABLE (api-client normalize), never UNAUTHENTICATED.
   {
@@ -808,6 +809,8 @@ function firewall(rt, label){
     async function race(first, second, answers){
       const d = { report: deferred(), list: deferred() };
       const rt = await boot(ME_CEO, Object.assign({ [REP(...APRIL)]: [d.report.route], [RANGE(...APRIL)]: [d.list.route] }, answers || {}));
+      rt.app.fire('swSectionFinance', 'click'); await flush();
+      check(reads(rt).join('+') === 'report', 'Overview starts only the report read');
       rt.app.fire('swSectionTransactions', 'click'); await flush();
       const sent = reads(rt).join('+');
       d[first].release(first === 'report' ? (answers && answers.reportAnswer || GATE()) : (answers && answers.listAnswer || GATE())); await flush();
@@ -820,7 +823,7 @@ function firewall(rt, label){
 
     // R1 / R2: both reads denied by the gate, in each arrival order.
     const r1 = await race('report', 'list');
-    check(r1.sent === 'report+list' && shownError(r1.rt), 'R1. Transactions opened from another section reads report then list; report then list UNAVAILABLE: the Transactions error is shown (alert + Retry), not a loading line');
+    check(r1.sent === 'report+list' && shownError(r1.rt), 'R1. Overview then Transactions starts the two explicitly selected reads; report then list UNAVAILABLE: the Transactions error is shown (alert + Retry), not a loading line');
     const r2 = await race('list', 'report');
     check(r2.sent === 'report+list' && shownError(r2.rt) && r2.rt.sf().reportStatus === 'idle',
       'R2. list then report UNAVAILABLE: the late report answer is ignored, the Transactions error is still shown (was: "Loading transactions…" with no alert)');
@@ -835,6 +838,7 @@ function firewall(rt, label){
     for(const late of [['data', () => ok(LIST)], ['a gate denial', GATE]]){
       const dl = deferred(); const dr = deferred();
       const rt = await boot(ME_CEO, { [REP(...APRIL)]: [dr.route, ok(REPORT)], [RANGE(...APRIL)]: [dl.route] });
+      rt.app.fire('swSectionFinance', 'click'); await flush();
       rt.app.fire('swSectionTransactions', 'click'); await flush();
       rt.app.fire('swSectionFinance', 'click'); await flush();
       const sent = reads(rt).join('+');
