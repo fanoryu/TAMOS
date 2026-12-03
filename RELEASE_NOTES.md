@@ -10,6 +10,14 @@ migration); `ACTIONS` **21** (20 at v2.11.0; BF-4a2 added `account.manage`).
 > §7 and §11). Until then **v2.11.0 — Identity Refresh remains the latest published release** (recorded below). Nothing
 > here approves a deployment: Gate D and Gate R stay on **HOLD**.
 
+> **Publication status (3 December 2026).** v3.0.0 is published as a **software pre-release**
+> ([GitHub release `v3.0.0`](https://github.com/fanoryu/TAM-OS-Next/releases/tag/v3.0.0); annotated tag on merge
+> commit `93487f438090390a91b65dea98e273cb8ad6fa16`, PR #114). It is **not** marked Latest: **v2.11.0 — Identity
+> Refresh remains the latest published release** and the Latest stable release. The GitHub release carries no assets;
+> the installation archive is held privately. A pre-release is not a production release: it is not deployed, not
+> production-approved, and passes no gate — Gate D and Gate R stay on **HOLD**, release-v3.0.0 stays HOLD as the
+> production release gate, E12 is OPEN and Phase E is NO-GO. The candidate wording in this section is kept as recorded.
+
 > **Status update (2026-11-13; this candidate record is kept as written).** The figures in this section describe the
 > candidate as prepared on `main` @ `8ef3d6be` (102 package files, migrations 0001–0035, package digest `819f74ac…`).
 > Finance Phase 1 has since merged into the v3.0.0 candidate on `main` as source (PR #85; see
@@ -27,11 +35,18 @@ evidence; none of it is an installation, a deployment or an operational acceptan
 | Readiness | State |
 |---|---|
 | Software (source + tests) | Independently reviewed and accepted (F-01, F-02R, F-03, F-04, HIGH-01, HIGH-02 closed) |
-| Installation package | Final archive built and verified; not yet installed anywhere |
+| v3.0.0 software pre-release | **Published** 3 December 2026 (pre-release, not Latest; no assets) |
+| Installation package | Final archive built and **verified**; not yet installed anywhere |
 | Target server | **Unverified** — no host evidence exists |
 | Owner installation (WinSCP) | **Pending** |
+| Operational acceptance | **Pending** |
 | E12 external security review | **OPEN** |
 | Phase E (production cutover) | **NO-GO** |
+| Latest stable release | **v2.11.0** — Identity Refresh |
+
+The accepted installation candidate (digest `f39aaedd…`) was reproduced exactly from source commit `925fdd2`. The
+merge commit `93487f4` differs from it only in documentation; staging from it changes only the generated provenance
+files `INVENTORY.md` and `MANIFEST.json`, which record the source commit. No runtime file differs.
 
 **What the final candidate adds** (details in [`CHANGELOG.md`](CHANGELOG.md), *Unreleased*): the CEO batch
 operations of UX-OPS-1 — Monthly Overtime Worksheet, bulk payroll, Payment Execution Center — the searchable

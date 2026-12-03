@@ -42,8 +42,9 @@ deployment-specific configuration or secrets. A ready-to-use template for this l
 > the final archive `TAM-OS-NEXT-v3.0.0.zip` (SHA-256 `2cff532c…`) carries the web root, the private backend,
 > migrations 0001–0042, templates with placeholders only, and the installation, update, backup and recovery guide
 > [`tools/deployment/PANDUAN-INSTALASI.md`](../tools/deployment/PANDUAN-INSTALASI.md) (Bahasa Indonesia). It is staged
-> from source by `tools/deployment/stage-rc.js`. The installation has not taken place; target-server readiness is
-> unverified, E12 is OPEN and Phase E is NO-GO. Backups follow the guide's backup procedure (`BACKUP.md` in the
+> from source by `tools/deployment/stage-rc.js`. v3.0.0 is published as a software pre-release on GitHub; the archive
+> is not a release asset and is held privately. The installation has not taken place; target-server readiness is
+> unverified, operational acceptance is pending, E12 is OPEN and Phase E is NO-GO. Backups follow the guide's backup procedure (`BACKUP.md` in the
 > archive) and the encrypted off-host requirement of [`DATA-SAFETY.md`](DATA-SAFETY.md).
 
 The published release (v2.11.0) is a single-page, client-only application that uses **no backend, database or API**

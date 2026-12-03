@@ -2,14 +2,17 @@
 
 ## Unreleased
 
-Not deployed and not released: entries here are merged into `main` (or proposed for merge) but are not part of any
-published release, and none is on a production host. Hostinger stays NO-GO; Gate D, Gate R and v3.0.0 stay on HOLD.
-Status words in older entries such as "not merged" or "proposed for merge" are kept as recorded; AWP-05, ARCH-OT-1,
-PAY-DRIFT-1 and CR-01 are merged into `main` (PRs #100–#103).
+**Publication status (3 December 2026).** Everything in this section and in the 3.0.0 entry below is part of the
+**v3.0.0 software pre-release** (annotated tag `v3.0.0` on merge commit `93487f4`, PR #114; GitHub pre-release, not
+Latest, no assets). The heading is kept as recorded. Nothing here is deployed or on a production host: v2.11.0
+remains the Latest stable release, release-v3.0.0 stays HOLD as the production release gate, Gate D and Gate R stay
+on HOLD, Hostinger stays NO-GO, E12 is OPEN and Phase E is NO-GO. Status words in older entries such as "not
+merged", "proposed for merge" or "not released" are kept as recorded; AWP-05, ARCH-OT-1, PAY-DRIFT-1 and CR-01 are
+merged into `main` (PRs #100–#103).
 
 ### Added
-- **v3.0.0 final candidate — UX-OPS-1 operational simplification and release-blocker corrections (release
-  integration branch; not merged, not deployed, not released).** Developed under Owner GOs of 1–2 December 2026 on
+- **v3.0.0 final candidate — UX-OPS-1 operational simplification and release-blocker corrections (merged by PR
+  #114 as `93487f4`; in the v3.0.0 software pre-release; not deployed).** Developed under Owner GOs of 1–2 December 2026 on
   top of `1a597ea` (PR #112), independently reviewed, and frozen (feature freeze 2 December 2026).
   - *Batch operations (CEO).* Monthly Overtime Worksheet (`js/core/session-overtime-batch.js`): one grid per month
     to enter, submit, review and approve overtime for many employees. Bulk payroll (`js/core/session-batch.js`,
