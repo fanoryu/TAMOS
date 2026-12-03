@@ -106,7 +106,9 @@ which switched the source to the sign-in (SESSION) mode and removed "Acting as".
 needs production login and authenticated end-to-end tests to pass (SDR-0002 §22 items 1 and 8). Reports about
 unreleased source are welcome through the same private channel.
 
-The v3.0.0 final candidate (3 December 2026) adds an installation archive, `TAM-OS-NEXT-v3.0.0.zip`, for an Owner-led
+v3.0.0 is published as a software pre-release (3 December 2026; not Latest, not deployed); v2.11.0 remains the
+Latest stable release, and the statements above about the published release describe v2.11.0. The v3.0.0 final
+candidate adds an installation archive, `TAM-OS-NEXT-v3.0.0.zip`, for an Owner-led
 installation; it is not installed and target-server security is unverified (E12 external review OPEN). In SESSION mode
 the server authorizes every write; CEO batch pages call the same per-record endpoints and gain no new permission. The
 CEO break-glass password reset runs on the server as the locked bootstrap database account with column-level grants
@@ -131,7 +133,7 @@ Only the current codebase receives security fixes. Older builds are not maintain
 
 | Version | Supported |
 |---|---|
-| Current `main` of `fanoryu/TAM-OS-Next` (unreleased v3.0.0 SESSION candidate; [status](docs/STATUS.md)) | ✅ |
+| Current `main` of `fanoryu/TAM-OS-Next` (v3.0.0 SESSION software pre-release; [status](docs/STATUS.md)) | ✅ |
 | Any earlier build or release | ❌ |
 
 > **Provenance.** `fanoryu/TAM-OS-Next` is the canonical repository going forward. v2.10.0 was

@@ -247,4 +247,6 @@ tag, release URL, asset names, CI status, branch, and working-tree status.
   safeguards). Complete Backup belongs to the LOCAL application and does not apply to SESSION data.
 - **Publication flags (v3.0.0):** `release.yml` publishes the draft with no `make_latest` and with
   `prerelease: false`, so GitHub marks it **Latest** by default; whether v3.0.0 may become Latest is an
-  Owner decision taken before the tag is pushed.
+  Owner decision taken before the tag is pushed. Recorded outcome (3 December 2026): the workflow stayed disabled
+  and did not run; v3.0.0 was published by hand as a pre-release, not Latest and with no assets. Promotion to
+  Latest needs a separate Owner GO.

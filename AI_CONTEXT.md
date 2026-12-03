@@ -21,6 +21,13 @@ integrated on branch `release/3.0.0`. Accepted candidate digest `f39aaedd…`; i
 `TAM-OS-NEXT-v3.0.0.zip` SHA-256 `2cff532c…`; schema head 42 (migration 0043 declined by the Owner). Owner installation
 pending, target server unverified, E12 OPEN, Phase E NO-GO. Current figures and gates: [docs/STATUS.md](docs/STATUS.md).
 
+**v3.0.0 software pre-release (2026-12-03):** under Owner GO, PR #114 was merged (true merge `93487f4`, parents
+`1293bb8` and `c39c21d`), annotated tag `v3.0.0` was created on it, and a GitHub pre-release was published draft
+first, not Latest and with no assets (the repository is public; the installation archive stays private). The
+`Release` workflow stays disabled and did not run. v2.11.0 remains the Latest stable release. Installation package
+verified; target server UNVERIFIED; Owner installation and operational acceptance PENDING; E12 OPEN; Phase E NO-GO;
+release-v3.0.0 stays HOLD as the production release gate (status contract `candidate-state` PUBLISHED-PRERELEASE).
+
 **Historical v2.11.0 source milestone (preserved):** `APP_VERSION` is **v2.11.0 — "Identity Refresh"** (the merged BRAND-1
 identity modernization); `SCHEMA_VERSION` 6; `ACTIONS` 21 (20 until BF-4a2 added `account.manage`). The published v2.11.0 portable artifact is
 `dist/tam-os-v2.11.0.html` (1,676,709 bytes, SHA-256

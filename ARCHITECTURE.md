@@ -39,8 +39,8 @@ while the portable artifact is unchanged. `fanoryu/TAM-OS-Next` is canonical goi
 the production module-order scripts, vendored SheetJS 0.18.5, licence texts), each file byte-identical to its source,
 recorded by the committed `dist/package-manifest.json`. The page has no inline executable script and makes
 no third-party request, so it runs under a strict Content-Security-Policy (header contract:
-`tools/package-headers.js`; see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) §8). It is **unreleased** until the
-next version. The published **v2.11.0 (Identity Refresh)** single-file artifact, `dist/tam-os-v2.11.0.html`
+`tools/package-headers.js`; see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) §8). It is the
+source of the v3.0.0 software pre-release (3 December 2026; not Latest, not deployed). The published **v2.11.0 (Identity Refresh)** single-file artifact, `dist/tam-os-v2.11.0.html`
 (typography embedded, XLSX parser CDN-loaded), stays in `dist/` as frozen history, pinned by digest.
 The pilot has **not** launched — **PILOT-1 remains ON HOLD** pending the multi-user readiness gate (no VPS
 is required; see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) §8); the backend is **source only and not
