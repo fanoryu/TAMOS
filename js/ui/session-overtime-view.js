@@ -114,7 +114,8 @@ const SESSION_OVERTIME_ACTION_BUTTONS = Object.freeze({
 
 // UX-1 (Owner GO 2026-11-17, Overtime TO-BE A): status tones, the CEO's "Needs decision" filter
 // (Submitted or Reviewed — memory only, never storage) and the two-step decision path. Review and
-// approval stay two separate actions, each with its own confirmation; nothing is batched.
+// approval stay two separate actions. UX-OPS-1 (OD-3): Review is sent without a confirmation, and the
+// CEO may select several records for one approval confirmation (SessionOvertimeBatch).
 const SESSION_OVERTIME_TONES = Object.freeze({ Draft: 'neutral', Submitted: 'info', Reviewed: 'info', Approved: 'final', Rejected: 'stop' });
 const SessionOvertimeFilter = { decision: false };
 function sessionOvertimeBadgeHTML(status){
@@ -156,9 +157,37 @@ function sessionOvertimeLabel(principal, w, employeeId){
   return sessionOvertimeOwnerLabel(principal, w.labelsStatus, w.people, employeeId);
 }
 function sessionOvertimeOwnerAria(principal, w, r){
-  return sessionOvertimeLabel(principal, w, r.employeeId) + ', ' + (r.overtimeDate || '');
+  return sessionOvertimeLabel(principal, w, r.employeeId) + ', ' + sessionOvertimeDateText(r);
 }
+// F-06: overtimeDate is optional (D-BF4b1-1) — a record without a day is recorded for its whole month.
+const SESSION_OVERTIME_NO_DATE = 'Whole month (no day recorded)';
+function sessionOvertimeDateText(r){ return r && r.overtimeDate ? r.overtimeDate : SESSION_OVERTIME_NO_DATE; }
 function sessionOvertimeBusy(w){ return w.mutation.status === SESSION_OVERTIME_MUTATION_STATUS.PENDING; }
+
+// F-04: possible duplicates (sessionOvertimeEquivalents, js/core/session-overtime-batch.js) in the month
+// list — counted once per render, per employee, month, day and hours, over the records not Rejected.
+const SESSION_OVERTIME_POSSIBLE_DUPLICATE = 'Possible duplicate';
+function sessionOvertimeDuplicateKey(r){ return [r.employeeId, r.monthKey, r.overtimeDate || '', r.hours].join('|'); }
+function sessionOvertimeDuplicateCounts(list){
+  const n = {};
+  (list || []).forEach(function(r){ if(r.status !== 'Rejected'){ const k = sessionOvertimeDuplicateKey(r); n[k] = (n[k] || 0) + 1; } });
+  return n;
+}
+// The warning on a record that has possible duplicates in the month list shown, or ''.
+function sessionOvertimeDuplicateHTML(w, d){
+  const twins = d.status === 'Rejected' ? [] : sessionOvertimeListEquivalents(w, d);
+  if(!twins.length) return '';
+  // The AFI-4b2 firewall keeps the word "Approv…" to the status, the Approve control and the approval disclosure.
+  const blocked = sessionOvertimeApprovedTwin(w, d);
+  const text = SESSION_OVERTIME_POSSIBLE_DUPLICATE + ' — this employee has ' + (twins.length === 1 ? 'another record' : twins.length + ' other records') + ' this month with the same day and hours ('
+    + twins.map(function(o){ return sessionOvertimeDateText(o) + ', ' + o.hours + ' h'; }).join('; ') + '). '
+    + (blocked ? 'One of them is already final, so TAM OS will not accept this one as well: the same work is never paid twice. If it is the same work, reject this record.'
+      : 'Equal entries are not always the same work. Compare them in the month list first; if it is the same work, reject the extra one.');
+  return '<p class="auth-message auth-message-warn" id="swoDuplicate" role="alert">' + escapeHtml(text) + '</p>';
+}
+function sessionOvertimeApprovedTwin(w, d){
+  return d.status !== 'Approved' && sessionOvertimeListEquivalents(w, d).some(function(o){ return o.status === 'Approved'; });
+}
 
 // The failure message, with the wait for a 429 and the server reference when known.
 function sessionOvertimeErrorHTML(error, text){
@@ -178,7 +207,7 @@ function sessionOvertimeAmbiguousText(w){
   const d = w.detailStatus === SESSION_OVERTIME_STATUS.READY ? w.detail : null;
   // AFI-4b2: an unconfirmed approval, by what the record read again shows — never resent.
   if(m.kind === 'approve' && d && d.status === 'Approved'){
-    const frozen = w.valuationStatus === SESSION_OVERTIME_STATUS.READY && w.valuation && w.valuation.kind === 'approved' ? ' Its frozen amount is Rp ' + w.valuation.amount + '.' : '';
+    const frozen = w.valuationStatus === SESSION_OVERTIME_STATUS.READY && w.valuation && w.valuation.kind === 'approved' ? ' Its frozen amount is ' + rupiahDisplay(w.valuation.amount) + '.' : '';
     return 'TAM OS could not confirm the approval, but the record read again is now Approved.' + frozen;
   }
   if(m.kind === 'approve' && d && d.status === 'Reviewed') return 'TAM OS could not confirm the approval. The record read again is still Reviewed: it was not approved. Check the current amount, then approve again.';
@@ -206,7 +235,9 @@ function sessionOvertimeApproveConflictText(w){
   if(!d || d.status !== 'Reviewed') return 'The record changed: it is now ' + (d ? d.status : 'unknown') + ' and can no longer be approved.';
   if(w.valuationStatus === SESSION_OVERTIME_STATUS.ERROR) return (w.valuationError && w.valuationError.kind === 'CONFLICT') ? SESSION_OVERTIME_VALUATION_TEXT.unvalued : 'TAM OS did not approve the record, and its current amount could not be read. Use Retry to read it.';
   if(!sessionOvertimePreviewMatches(d, w.valuationStatus, w.valuation)) return 'TAM OS did not approve the record: it or its amount changed. The current amount is being read again…';
-  if(w.valuation.amount !== sent) return 'The amount changed from Rp ' + sent + ' to Rp ' + w.valuation.amount + '. Check it, then approve again.';
+  if(w.valuation.amount !== sent) return 'The amount changed from ' + rupiahDisplay(sent) + ' to ' + rupiahDisplay(w.valuation.amount) + '. Check it, then approve again.';
+  // F-04: the same record, version and amount — the server refused a possible duplicate of an approved record.
+  if(w.mutation.target && d.version === w.mutation.target.version) return 'TAM OS did not approve the record: another record of this employee with the same day and hours is already approved (possible duplicate), and the same work is never paid twice. Compare them in the month list; if it is the same work, reject this record.';
   return 'The record changed. Check it, then approve again.';
 }
 
@@ -311,7 +342,7 @@ function sessionOvertimePanelHTML(principal, w){
   const conflict = w.mutation.status === SESSION_OVERTIME_MUTATION_STATUS.ERROR && w.mutation.error && w.mutation.error.kind === 'CONFLICT';
   const what = sessionOvertimeLabel(principal, w, d.employeeId) + ' — ' + sessionOvertimeMonthLabel(d.monthKey) + (d.overtimeDate ? ', ' + d.overtimeDate : '') + ' — ' + d.hours + ' hours (' + d.status + ').';
   // AFI-4b2: the approval repeats the exact amount of the preview it is sent against.
-  const amount = (w.panel.kind === 'approve' && w.valuation) ? '<p class="auth-lead">Amount to approve (Rp): <strong>' + escapeHtml(w.valuation.amount) + '</strong></p>' : '';
+  const amount = (w.panel.kind === 'approve' && w.valuation) ? '<p class="auth-lead">Amount to approve: <strong>' + moneyHTML(w.valuation.amount) + '</strong></p>' : '';
   return '<section class="card" aria-labelledby="swoPanelTitle"' + (busy ? ' aria-busy="true"' : '') + '>'
     + '<h2 class="section-title" id="swoPanelTitle" tabindex="-1">' + escapeHtml(panel.title) + '</h2>'
     + '<p class="auth-lead">' + escapeHtml(what) + ' ' + escapeHtml(panel.text) + '</p>' + amount
@@ -324,17 +355,20 @@ function sessionOvertimePanelHTML(principal, w){
 
 function sessionOvertimeMonthBarHTML(w, dis){
   return '<div class="head-controls" role="group" aria-label="Month">'
-    + '<button class="btn" type="button" id="swoPrevMonth"' + dis + '>Previous month</button>'
+    + '<button class="btn btn-icon" type="button" id="swoPrevMonth" aria-label="Previous month" title="Previous month"' + dis + '><span aria-hidden="true">‹</span></button>'
     + '<label for="swoMonth">Month</label><input class="input" type="month" id="swoMonth" name="month" autocomplete="off"' + dis + ' value="' + escapeHtml(w.month || '') + '">'
-    + '<button class="btn" type="button" id="swoNextMonth"' + dis + '>Next month</button></div>';
+    + '<button class="btn btn-icon" type="button" id="swoNextMonth" aria-label="Next month" title="Next month"' + dis + '><span aria-hidden="true">›</span></button></div>';
 }
 
 function sessionOvertimeListHTML(principal, w){
   const busy = sessionOvertimeBusy(w);
   const dis = busy ? ' disabled' : '';
+  // UX-OPS-1 compact toolbar (Owner GO 2026-12-02): the month bar and the page actions share one row.
   const head = (w.form ? sessionOvertimeFormHTML(principal, w)
-      : '<div class="auth-actions"><button class="btn btn-accent" type="button" id="swoAddBtn"' + dis + '>Add overtime</button></div>' + sessionOvertimeMutationHTML(w))
-    + (w.form ? '' : sessionOvertimeMonthBarHTML(w, dis))
+      : '<div class="ux-toolbar">' + sessionOvertimeMonthBarHTML(w, dis)
+        + '<div class="auth-actions"><button class="btn btn-accent" type="button" id="swoAddBtn"' + dis + '>Add overtime</button>'
+        + (principal.principalType === PRINCIPAL_TYPES.CEO ? '<button class="btn" type="button" id="swoSheetBtn"' + (dis || (SessionBatch.blocking() ? ' disabled' : '')) + '>Monthly worksheet</button>' : '')
+        + '</div></div>' + sessionOvertimeMutationHTML(w))
     + '<h2 class="section-title">' + escapeHtml(sessionOvertimeMonthLabel(w.month)) + '</h2>';
   const labels = (principal.principalType === PRINCIPAL_TYPES.CEO && w.labelsStatus === SESSION_OVERTIME_STATUS.ERROR && !w.form)
     ? '<p class="auth-message auth-message-warn" role="alert">Employee names could not be loaded; records show "Unknown employee".</p>'
@@ -344,15 +378,24 @@ function sessionOvertimeListHTML(principal, w){
     return head + sessionOvertimeErrorHTML(w.error) + retry;
   }
   if(w.listStatus !== SESSION_OVERTIME_STATUS.READY || !w.list || w.listMonth !== w.month) return head + '<p class="auth-lead" role="status" aria-busy="true">Loading overtime records…</p>';
+  const sheet = principal.principalType === PRINCIPAL_TYPES.CEO && !w.form ? sessionOvertimeSheetHTML(w) : '';
+  if(sheet) return head + labels + sheet;
   if(!w.list.length) return head + labels + '<div class="empty">No overtime records for ' + escapeHtml(sessionOvertimeMonthLabel(w.month)) + '.</div>';
   const ceo = principal.principalType === PRINCIPAL_TYPES.CEO;
+  const scope = SessionOvertimeBatch.scope();
+  const lock = dis || (SessionBatch.blocking() ? ' disabled' : '');
   const waiting = w.list.filter(sessionOvertimeNeedsDecision).length;
   if(!waiting) SessionOvertimeFilter.decision = false;
   const only = ceo && SessionOvertimeFilter.decision;
+  const twins = sessionOvertimeDuplicateCounts(w.list);
   const rows = w.list.map(function(r, i){
     if(only && !sessionOvertimeNeedsDecision(r)) return '';
-    return '<tr><td>' + sessionOvertimeValue(r.overtimeDate) + '</td><td>' + escapeHtml(sessionOvertimeLabel(principal, w, r.employeeId)) + '</td>'
-      + '<td>' + escapeHtml(r.hours) + '</td><td>' + sessionOvertimeBadgeHTML(r.status) + '</td>'
+    const picked = SessionBatch.isSelected(scope, r.id);
+    const pick = ceo ? '<td class="ux-pick-cell">' + (sessionOvertimeNeedsDecision(r)
+      ? '<input type="checkbox" class="ux-pick" id="swoPick' + i + '"' + (picked ? ' checked' : '') + lock + ' aria-label="Select the record of ' + escapeHtml(sessionOvertimeOwnerAria(principal, w, r)) + '">' : '') + '</td>' : '';
+    return '<tr' + (picked ? ' class="ux-row-picked"' : '') + '>' + pick + '<td>' + (r.overtimeDate ? escapeHtml(r.overtimeDate) : '<span class="ux-muted">' + escapeHtml(SESSION_OVERTIME_NO_DATE) + '</span>') + '</td><td>' + escapeHtml(sessionOvertimeLabel(principal, w, r.employeeId)) + '</td>'
+      + '<td>' + escapeHtml(r.hours) + '</td><td>' + sessionOvertimeBadgeHTML(r.status)
+      + (ceo && r.status !== 'Rejected' && twins[sessionOvertimeDuplicateKey(r)] > 1 ? ' <span class="ux-muted">' + escapeHtml(SESSION_OVERTIME_POSSIBLE_DUPLICATE) + '</span>' : '') + '</td>'
       + '<td><button class="btn" type="button" id="swoOpen' + i + '"' + dis + ' aria-label="Open the record of ' + escapeHtml(sessionOvertimeOwnerAria(principal, w, r)) + '">View</button></td></tr>';
   }).join('');
   const filter = ceo && waiting
@@ -360,7 +403,17 @@ function sessionOvertimeListHTML(principal, w){
       + '<span class="ux-chips"><button class="ux-chip" type="button" id="swoFilterDecision" aria-pressed="' + only + '"' + dis + '>Needs decision <span class="ux-chip-count">' + escapeHtml(String(waiting)) + '</span></button>'
       + '<button class="ux-chip" type="button" id="swoFilterAll" aria-pressed="' + !only + '"' + dis + '>All <span class="ux-chip-count">' + escapeHtml(String(w.list.length)) + '</span></button></span></div>'
     : '';
-  return head + labels + filter + '<div class="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Employee</th><th scope="col">Hours</th>'
+  const decided = ceo ? w.list.filter(sessionOvertimeNeedsDecision) : [];
+  const chosen = decided.filter(function(r){ return SessionBatch.isSelected(scope, r.id); }).length;
+  const bar = ceo && decided.length ? '<div class="ux-batch-bar" role="group" aria-label="Selected overtime records">'
+    + '<span class="ux-batch-count" role="status">' + chosen + ' selected</span>'
+    + '<button class="btn btn-accent" type="button" id="swoBatchApprove"' + (lock || !chosen ? ' disabled' : '') + '>Approve selected (' + chosen + ')</button>'
+    + '<button class="btn" type="button" id="swoBatchClear"' + (lock || !chosen ? ' disabled' : '') + '>Clear selection</button>'
+    + '<span class="hint">Selected records are marked reviewed, valued, then shown with their amounts for one approval confirmation.</span></div>' : '';
+  const all = ceo && decided.length && chosen === decided.length;
+  return head + labels + filter + bar + '<div class="table-wrap"><table><thead><tr>'
+    + (ceo ? '<th scope="col" class="ux-pick-cell"><input type="checkbox" class="ux-pick" id="swoPickAll"' + (all ? ' checked' : '') + (lock || !decided.length ? ' disabled' : '') + ' aria-label="Select every record that needs a decision"></th>' : '')
+    + '<th scope="col">Date</th><th scope="col">Employee</th><th scope="col">Hours</th>'
     + '<th scope="col">Status</th><th scope="col" aria-label="Open record"></th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table></div>';
 }
@@ -385,7 +438,7 @@ function sessionOvertimeValuationHTML(principal, w){
     const rows = [['Amount (Rp)', v.amount], ['Monthly salary basis (Rp)', v.monthlySalaryBasis], ['Overtime hours', v.hours],
       ['Standard monthly hours', v.standardMonthlyHours], ['Method', v.method === OVERTIME_VALUATION_METHOD ? T.method : null]];
     body = '<p class="hint">' + escapeHtml(approved ? T.approvedLead : T.previewLead) + '</p>'
-      + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(r[0]) + '</th><td>' + sessionOvertimeValue(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(rpLabel(r[0])) + '</th><td>' + rpCellHTML(r[0], r[1], sessionOvertimeValue) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   }
   return '<section class="card" id="swoValuation" aria-labelledby="swoValuationTitle"><h2 class="section-title" id="swoValuationTitle">' + escapeHtml(approved ? T.approved : T.preview) + '</h2>' + body + '</section>';
 }
@@ -405,21 +458,28 @@ function sessionOvertimeDetailHTML(principal, w){
   // Approve waits for a ready preview of this very record (AFI-4b2).
   const actions = w.panel ? '' : sessionOvertimeActions(principal, d).map(function(k){
     const off = busy || (k === 'approve' && !sessionOvertimePreviewMatches(d, w.valuationStatus, w.valuation));
-    return '<button class="' + SESSION_OVERTIME_ACTION_BUTTONS[k].cls + '" type="button" id="' + SESSION_OVERTIME_ACTION_BUTTONS[k].id + '"' + (off ? ' disabled' : '') + '>' + escapeHtml(SESSION_OVERTIME_ACTION_BUTTONS[k].label) + '</button>';
+    const held = off || (k === 'approve' && sessionOvertimeApprovedTwin(w, d));   // F-04: an approved possible duplicate
+    return '<button class="' + SESSION_OVERTIME_ACTION_BUTTONS[k].cls + '" type="button" id="' + SESSION_OVERTIME_ACTION_BUTTONS[k].id + '"' + (held ? ' disabled' : '') + '>' + escapeHtml(SESSION_OVERTIME_ACTION_BUTTONS[k].label) + '</button>';
   }).join('');
   const rows = [
-    ['Employee', sessionOvertimeLabel(principal, w, d.employeeId)], ['Month', sessionOvertimeMonthLabel(d.monthKey)], ['Date', d.overtimeDate],
+    ['Employee', sessionOvertimeLabel(principal, w, d.employeeId)], ['Month', sessionOvertimeMonthLabel(d.monthKey)], ['Date', sessionOvertimeDateText(d)],
     ['Hours', d.hours], ['Work description', d.workDescription], ['Notes', d.notes]
   ];
   const nextId = !w.panel && principal.principalType === PRINCIPAL_TYPES.CEO && w.listMonth === d.monthKey ? sessionOvertimeNextDecision(w, d.id) : null;
   const next = nextId ? '<button class="btn" type="button" id="swoNextDecisionBtn"' + dis + '>Next record needing a decision</button>' : '';
-  return '<h2 class="section-title">' + escapeHtml(sessionOvertimeMonthLabel(d.monthKey)) + ' — ' + escapeHtml(d.hours) + ' hours</h2>'
+  const controls = back + actions + next + '</div>';
+  const approvalBar = actions && principal.principalType === PRINCIPAL_TYPES.CEO && sessionOvertimeNeedsDecision(d)
+    ? sessionApprovalBarHTML(sessionOvertimeBadgeHTML(d.status), 'Approval amount',
+      sessionOvertimePreviewMatches(d, w.valuationStatus, w.valuation) ? w.valuation.amount : null, controls) : '';
+  return '<h2 class="section-title">' + escapeHtml(sessionOvertimeMonthLabel(d.monthKey)) + ' — ' + escapeHtml(d.hours) + ' hours</h2>' + approvalBar
     + (w.panel ? '' : sessionOvertimeMutationHTML(w))
+    + (principal.principalType === PRINCIPAL_TYPES.CEO ? sessionOvertimeDuplicateHTML(w, d) : '')
     + sessionOvertimeStepsHTML(principal, d)
-    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(r[0]) + '</th><td>' + sessionOvertimeValue(r[1]) + '</td></tr>'; }).join('')
+    + '<div class="table-wrap"><table><tbody>' + rows.map(function(r){ return '<tr><th scope="row">' + escapeHtml(rpLabel(r[0])) + '</th><td>' + rpCellHTML(r[0], r[1], sessionOvertimeValue) + '</td></tr>'; }).join('')
     + '<tr><th scope="row">Status</th><td>' + sessionOvertimeBadgeHTML(d.status) + '</td></tr></tbody></table></div>'
     + sessionOvertimeValuationHTML(principal, w)
-    + back + actions + next + '</div>'
+    + (typeof sessionOvertimeSettlementHTML === 'function' ? sessionOvertimeSettlementHTML(principal, d) : '')   // F-06
+    + (approvalBar ? '' : controls)
     + (w.panel && w.panel.id === d.id ? sessionOvertimePanelHTML(principal, w) : '');
 }
 
@@ -434,7 +494,7 @@ function renderSessionOvertimeHTML(principal, w){
 }
 
 function bindSessionOvertime(app){
-  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, fn); };
+  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, function(e){ if(el.isConnected !== false) fn.call(this, e); }); };
   const click = function(id, fn){ on(id, 'click', fn); };
   click('swoAddBtn', function(){ SessionOvertime.openCreate(); });
   click('swoPrevMonth', function(){ SessionOvertime.shiftMonth(-1); });
@@ -445,8 +505,13 @@ function bindSessionOvertime(app){
   click('swoLabelsRetryBtn', function(){ SessionOvertime.retryLabels(); });
   click('swoReloadBtn', function(){ SessionOvertime.reloadRecord(); });
   click('swoEditBtn', function(){ SessionOvertime.openEdit(); });
-  ['delete', 'submit', 'review', 'reject', 'approve'].forEach(function(k){ click(SESSION_OVERTIME_ACTION_BUTTONS[k].id, function(){ SessionOvertime.openPanel(k); }); });
+  ['delete', 'submit', 'review', 'reject', 'approve'].forEach(function(k){ click(SESSION_OVERTIME_ACTION_BUTTONS[k].id, function(){
+    const a = AuthBoot.snapshot();
+    if(sessionOvertimeDirect(a.principal, k)) SessionOvertime.act(k); else SessionOvertime.openPanel(k);
+  }); });
+  bindSessionOvertimeSheet(app);                               // UX-OPS-1: the worksheet and the decision selection
   click('swoValuationRetryBtn', function(){ SessionOvertime.retryValuation(); });
+  if(typeof bindSessionOvertimeSettlement === 'function') bindSessionOvertimeSettlement(app, SessionOvertimeStore.snapshot().detail);   // F-06
   click('swoPanelCancel', function(){ SessionOvertime.cancelPanel(); });
   click('swoPanelConfirm', function(){ SessionOvertime.confirmPanel(); });
   click('swoFormCancel', function(){ SessionOvertime.cancelForm(); });
@@ -474,6 +539,7 @@ function bindSessionOvertime(app){
     });
     form.addEventListener('submit', function(e){
       e.preventDefault();
+      if(this.isConnected === false) return;
       SESSION_OVERTIME_FIELDS.forEach(function(def){
         const el = form.querySelector('#swo-' + def.name);
         if(el) keep(el, def.name);
@@ -481,6 +547,83 @@ function bindSessionOvertime(app){
       SessionOvertime.submitForm();
     });
   }
+}
+
+/* ---------- UX-OPS-1: the monthly overtime worksheet and the decision selection (CEO) ---------- */
+// One row per active employee: date (optional, inside the month), hours, description, and what the
+// month already holds for them. Saving creates NEW records only — several per employee are allowed,
+// nothing existing is changed. "Save and approve" then marks them reviewed, reads each valuation and
+// shows the authoritative amounts for one approval confirmation. Memory only (SessionOvertimeSheet).
+function sessionOvertimeSheetHTML(w){
+  const sh = SessionOvertimeSheet.snapshot();
+  if(!sh.open || sh.month !== w.month) return '';
+  const lock = SessionBatch.blocking() ? ' disabled' : '';
+  const people = sessionOvertimeEligible(w.people);
+  if(w.labelsStatus !== SESSION_OVERTIME_STATUS.READY) return '<section class="card"><p class="auth-lead" role="status" aria-busy="true">Reading the employees…</p></section>';
+  const range = sessionOvertimeDateRange(w.month);
+  const list = w.listMonth === w.month && Array.isArray(w.list) ? w.list : [];
+  const errText = { overtimeDate: 'date must be in this month', hours: 'hours must be more than 0 and at most 744, in steps of 0.25', workDescription: 'description is too long' };
+  const rows = people.map(function(e, i){
+    const r = sh.rows[e.id] || { overtimeDate: '', hours: '', workDescription: '' };
+    const bad = sh.invalid[e.id] || [];
+    const mine = list.filter(function(x){ return x.employeeId === e.id && x.status !== 'Rejected'; });
+    const existing = mine.length ? mine.map(function(x){ return x.hours + ' h (' + x.status + ')'; }).join(', ') : 'None';
+    const field = function(f, type, extra){
+      return '<input class="input" type="' + type + '" id="swoSheet-' + f + '-' + i + '"'
+        + ' value="' + escapeHtml(r[f] || '') + '"' + (bad.indexOf(f) !== -1 ? ' aria-invalid="true"' : '') + lock + extra
+        + ' aria-label="' + escapeHtml(f === 'overtimeDate' ? 'Date' : f === 'hours' ? 'Hours' : 'Description') + ' for ' + escapeHtml(e.fullName) + '">';
+    };
+    return '<tr' + (bad.length ? ' class="ux-row-invalid"' : '') + '><td>' + escapeHtml(e.fullName) + '<div class="ux-muted">' + escapeHtml(e.employeeCode) + '</div></td>'
+      + '<td>' + escapeHtml(existing) + '</td>'
+      + '<td>' + field('overtimeDate', 'date', ' min="' + escapeHtml(range.min) + '" max="' + escapeHtml(range.max) + '"') + '</td>'
+      + '<td>' + field('hours', 'text', ' inputmode="decimal" autocomplete="off" size="5"') + '</td>'
+      + '<td>' + field('workDescription', 'text', ' autocomplete="off" maxlength="500"')
+      + (bad.length ? '<div class="auth-message auth-message-warn" role="alert">Check: ' + escapeHtml(bad.map(function(f){ return errText[f] || f; }).join('; ')) + '.</div>' : '') + '</td></tr>';
+  }).join('');
+  const invalid = Object.keys(sh.invalid).length;
+  return '<section class="card ux-sheet" aria-labelledby="swoSheetTitle"><h2 class="section-title" id="swoSheetTitle" tabindex="-1">Overtime worksheet — ' + escapeHtml(sessionOvertimeMonthLabel(w.month)) + '</h2>'
+    + '<p class="hint">Fill hours for the employees who worked overtime; leave the others empty. Each filled row becomes a NEW record (existing records are never changed). '
+    + 'Entries stay in this browser tab only until saved; they are not stored anywhere else.</p>'
+    + (invalid ? '<p class="auth-message auth-message-warn" role="alert">' + invalid + (invalid === 1 ? ' row needs' : ' rows need') + ' a correction. Nothing was saved.</p>' : '')
+    + (people.length ? '<div class="table-wrap"><table><thead><tr><th scope="col">Employee</th><th scope="col">Already this month</th><th scope="col">Date (optional)</th><th scope="col">Hours</th><th scope="col">Description</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      : '<div class="empty">No active employees.</div>')
+    + '<div class="auth-actions"><button class="btn" type="button" id="swoSheetClose"' + lock + '>Close worksheet</button>'
+    + '<button class="btn" type="button" id="swoSheetSave"' + lock + '>Save as drafts</button>'
+    + '<button class="btn btn-accent" type="button" id="swoSheetApprove"' + lock + '>Save and approve…</button></div>'
+    + '<p class="hint">Save and approve: the records are saved, marked reviewed and valued; then their exact amounts are shown for one approval confirmation.</p></section>';
+}
+
+function bindSessionOvertimeSheet(app){
+  const w = SessionOvertimeStore.snapshot();
+  const click = function(id, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener('click', fn); };
+  click('swoSheetBtn', function(){ SessionOvertimeSheet.open(w.month); });
+  click('swoSheetClose', function(){ SessionOvertimeSheet.close(); });
+  const people = sessionOvertimeEligible(w.people);
+  // Each field of each row, by position in the rendered worksheet (no record id in the page).
+  const each = function(fn){
+    people.forEach(function(e, i){
+      SESSION_OVERTIME_SHEET_FIELDS.forEach(function(f){ const el = app.querySelector('#swoSheet-' + f + '-' + i); if(el) fn(e, f, el); });
+    });
+  };
+  const read = function(){ each(function(e, f, el){ SessionOvertimeSheet.set(e.id, f, el.value); }); };
+  each(function(e, f, el){
+    const keep = function(){ SessionOvertimeSheet.set(e.id, f, el.value); };
+    el.addEventListener('input', keep); el.addEventListener('change', keep);
+  });
+  click('swoSheetSave', function(){ read(); SessionOvertimeBatch.save(false); });
+  click('swoSheetApprove', function(){ read(); SessionOvertimeBatch.save(true); });
+  const scope = SessionOvertimeBatch.scope();
+  (w.list || []).forEach(function(r, i){
+    const el = app.querySelector('#swoPick' + i);
+    if(el) el.addEventListener('change', function(){ SessionBatch.toggle(scope, r.id, this.checked); });
+  });
+  const all = app.querySelector('#swoPickAll');
+  if(all) all.addEventListener('change', function(){
+    if(this.checked) SessionBatch.selectAll(scope, (w.list || []).filter(sessionOvertimeNeedsDecision).map(function(r){ return r.id; }));
+    else SessionBatch.clearSelection();
+  });
+  click('swoBatchApprove', function(){ SessionOvertimeBatch.approveSelected(); });
+  click('swoBatchClear', function(){ SessionBatch.clearSelection(); });
 }
 
 // After a render: the element the section asked for, else null (the workspace decides).

@@ -73,9 +73,9 @@ $ok = static function (Response $r, string $label): array {
 $code = static fn (Response $r): array => [$r->status, envelope($r)['error']['code'] ?? null];
 $step = static fn (array $w, string $who, string $op, array $rec): array
     => $ok($post($w, $who, '/api/overtime-records/' . $op, ['id' => $rec['id'], 'expectedVersion' => $rec['version']]), $op)['overtimeRecord'];
-/** A Reviewed record of $employee with $hours, created, submitted and reviewed by the company's CEO. */
-$reviewed = static function (array $w, string $employee = 'e_a1', string $hours = '10.00', string $ceo = 'ceoA') use ($post, $ok, $step): array {
-    $d = $ok($post($w, $ceo, '/api/overtime-records/create', ['employeeId' => $employee, 'monthKey' => '2026-10', 'hours' => $hours]), 'create')['overtimeRecord'];
+/** A Reviewed record of $employee with $hours (and, F-04, an optional day), created, submitted and reviewed by the company's CEO. */
+$reviewed = static function (array $w, string $employee = 'e_a1', string $hours = '10.00', string $ceo = 'ceoA', ?string $day = null) use ($post, $ok, $step): array {
+    $d = $ok($post($w, $ceo, '/api/overtime-records/create', ['employeeId' => $employee, 'monthKey' => '2026-10', 'hours' => $hours] + ($day === null ? [] : ['overtimeDate' => $day])), 'create')['overtimeRecord'];
     return $step($w, $ceo, 'review', $step($w, $ceo, 'submit', $d));
 };
 $preview = static fn (array $w, string $who, array $rec): Response => $get($w, $who, '/api/overtime-record/valuation', 'id=' . $rec['id']);
@@ -188,13 +188,14 @@ return [
         $w['db']->execute("UPDATE employees SET archived_at = UTC_TIMESTAMP(6) WHERE id = 'e_a2'");
         assertSame([409, 'conflict'], $code($approve($w, 'ceoA', $arch, '257716.00')), 'archived');
         assertSame('Reviewed', $snap($w['db'], $arch['id'])['status']);
-        foreach (['Resigned', 'Terminated', 'Inactive', 'On Leave'] as $status) {
-            $r = $reviewed($w);
+        // F-04: each approved record is its own piece of work (its own day) — equal records would be possible duplicates.
+        foreach (['Resigned' => '2026-10-01', 'Terminated' => '2026-10-02', 'Inactive' => '2026-10-03', 'On Leave' => '2026-10-04'] as $status => $day) {
+            $r = $reviewed($w, 'e_a1', '10.00', 'ceoA', $day);
             $w['db']->execute('UPDATE employees SET employment_status = ? WHERE id = ?', [$status, 'e_a1']);
             assertSame('Approved', $ok($approve($w, 'ceoA', $r, '218750.00'), $status)['overtimeRecord']['status'], $status . ' is still approvable');
             $w['db']->execute("UPDATE employees SET employment_status = 'Active' WHERE id = 'e_a1'");
         }
-        $r = $reviewed($w);
+        $r = $reviewed($w, 'e_a1', '10.00', 'ceoA', '2026-10-05');
         $w['db']->execute("UPDATE users SET status = 'disabled' WHERE id = ?", [$w['s']['empA1']['userId']]);
         $w['db']->execute("UPDATE memberships SET status = 'disabled' WHERE id = ?", [$w['s']['empA1']['membershipId']]);
         assertSame('Approved', $ok($approve($w, 'ceoA', $r, '218750.00'), 'disabled login')['overtimeRecord']['status'], 'the login account is not employment');

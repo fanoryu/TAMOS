@@ -309,6 +309,19 @@ const FinanceRequestApi = (function(){
       const res = await ApiClient.request(FINANCE_REQUEST_ROUTES.list, { method: 'GET', query: { from: from, to: to } });
       return outcome(res, function(d){ return FinanceRequestDecoders.listResponse(d, from, to); });
     },
+    // UX-OPS-1 Payments: the CEO's Approved requests of a range — the same strictly decoded range
+    // read as list() (no new query key), then only the Approved rows; an Approved row that carries
+    // a payment makes the whole answer invalid.
+    async listApproved(from, to){
+      if(!transactionIsRange(from, to)) return refused;
+      const res = await ApiClient.request(FINANCE_REQUEST_ROUTES.list, { method: 'GET', query: { from: from, to: to } });
+      return outcome(res, function(d){
+        const rows = FinanceRequestDecoders.listResponse(d, from, to);
+        if(!rows) return null;
+        const approved = rows.filter(function(r){ return r.status === 'Approved'; });
+        return approved.every(function(r){ return r.payment === null; }) ? approved : null;
+      });
+    },
     async get(id){
       if(typeof id !== 'string' || !TRANSACTION_HEX32.test(id)) return refused;
       const res = await ApiClient.request(FINANCE_REQUEST_ROUTES.one, { method: 'GET', query: { id: id } });

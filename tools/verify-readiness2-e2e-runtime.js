@@ -428,7 +428,9 @@ function mkTxn(over){
   /* ---------- cross-journey invariants ---------- */
   console.log('-- cross-journey : platform invariants unchanged --');
   { const rt = loadRuntime();
-    check(Object.keys(rt.ACTIONS).length === 21, 'ACTIONS remains exactly 21 (no journey added a capability; BF-4a2 added account.manage, SDR-0004)');
+    // Forge item 6 authorized revision (Owner GO 2026-12-01): exact equality with the accepted vocabulary
+    // (tools/authz-action-oracle.js: BF-4a2 account.manage + AWP-01 x3 = 24). Was: a count of 21, which predates AWP-01.
+    check(require('./authz-action-oracle.js').registryMatches(Object.keys(rt.ACTIONS).map(function(k){ return rt.ACTIONS[k]; })), 'ACTIONS equals the 24 accepted actions exactly (no journey added a capability; BF-4a2 account.manage, SDR-0004; AWP-01 x3)');
     check(/const SCHEMA_VERSION = 6;/.test(fs.readFileSync(path.join(ROOT,'js','core','constants.js'),'utf8')),
       'SCHEMA_VERSION remains 6 (no journey required a migration)');
     // Readiness-2 pinned this at 2.9.0 because the release decision was explicitly deferred to

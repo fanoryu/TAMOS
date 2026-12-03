@@ -120,6 +120,10 @@ const AuthBoot = (function(){
       SessionAuditStore.clear();             // AFI-4g: nor the SESSION Audit data
       SessionLedgerStore.clear();           // Phase 1: nor the SESSION Finance data
       SessionRequestsStore.clear();         // I4: nor the SESSION Finance Requests data
+      if(typeof SessionBatch === 'object') SessionBatch.clear();                     // UX-OPS-1: nor a batch, its intents or selection
+      if(typeof SessionOvertimeSheet === 'object') SessionOvertimeSheet.clear();     // UX-OPS-1: nor the overtime worksheet
+      if(typeof SessionPaymentsStore === 'object') SessionPaymentsStore.clear();     // UX-OPS-1: nor the Payments queue
+      if(typeof sessionEmployeeListClear === 'function') sessionEmployeeListClear(); // UX-OPS-1: nor the search, filter or salaries read
     }
     paint();
   }

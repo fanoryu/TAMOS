@@ -238,7 +238,7 @@ function sessionRequestsListHTML(w, principal){
   }).join('');
   return controls + head + '<p class="hint">' + rows.length + ' ' + escapeHtml(rows.length === 1 ? noun.one : noun.many) + (w.filter ? ' ' + escapeHtml(SESSION_REQUESTS_STATUS_TEXT[w.filter]) : '') + ', by date.</p>'
     + '<div class="table-wrap" id="frList"><table><thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">For</th><th scope="col">Financial Post</th>'
-    + '<th scope="col">Category</th><th scope="col">Amount (Rp)</th><th scope="col">Status</th><th scope="col" aria-label="Open"></th></tr></thead><tbody>' + body + '</tbody></table></div>';
+    + '<th scope="col">Category</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col" aria-label="Open"></th></tr></thead><tbody>' + body + '</tbody></table></div>';
 }
 
 function sessionRequestsActionHTML(w, r){
@@ -273,7 +273,7 @@ function sessionRequestsActionHTML(w, r){
   }
   const danger = a.op === 'reject' || a.op === 'cancel';
   return '<form class="card" id="frActionForm" aria-labelledby="frActionTitle" novalidate><h3 class="section-title" id="frActionTitle" tabindex="-1">' + escapeHtml(t.title) + '</h3>'
-    + '<p class="auth-lead">' + escapeHtml(SESSION_REQUESTS_KIND_LABELS[r.kind] + ' of Rp ' + moneyDisplay(r.amount) + ' — ' + r.category + ': ' + r.description) + '</p>'
+    + '<p class="auth-lead">' + escapeHtml(SESSION_REQUESTS_KIND_LABELS[r.kind] + ' of ' + rupiahDisplay(r.amount) + ' — ' + r.category + ': ' + r.description) + '</p>'
     + '<p class="hint">' + escapeHtml(t.lead) + '</p>' + inputs + sessionRequestsMessageHTML(w)
     + '<div class="auth-actions"><button class="btn ' + (danger ? 'btn-danger' : 'btn-accent') + '" type="submit" id="frActionConfirm"' + (busy ? ' disabled aria-busy="true"' : '') + '>' + escapeHtml(t.confirm) + '</button>'
     + '<button class="btn" type="button" id="frActionCancel"' + dis + '>Back</button></div></form>';
@@ -299,7 +299,7 @@ function sessionRequestsDetailHTML(w, principal){
     ['Type', escapeHtml(SESSION_REQUESTS_KIND_LABELS[r.kind])],
     ['Status', sessionRequestsStatusHTML(r)],
     [r.kind === 'paymentRequest' ? 'Payee' : 'Employee', escapeHtml(sessionRequestsForText(w, principal, r))],
-    ['Amount (Rp)', moneyHTML(r.amount)],
+    ['Amount', moneyHTML(r.amount)],
     ['Financial Post', escapeHtml(sessionRequestsPostText(r.financialPost))],
     ['Category', escapeHtml(r.category)],
     ['Description', escapeHtml(r.description)],
@@ -322,11 +322,13 @@ function sessionRequestsDetailHTML(w, principal){
   const buttons = offered.length && !w.action
     ? '<div class="auth-actions" id="frOps">' + offered.map(function(op){ const b = SESSION_REQUESTS_OP_BUTTONS[op]; return '<button class="' + b.cls + '" type="button" id="' + b.id + '"' + dis + '>' + escapeHtml(b.label) + '</button>'; }).join('') + '</div>'
     : '';
+  const approvalBar = buttons && sessionRequestsIsCeo(principal) && (offered.includes('approve') || offered.includes('pay'))
+    ? sessionApprovalBarHTML(sessionRequestsStatusHTML(r), 'Request total', r.amount, buttons) : '';
   const reloading = w.detailStatus === SESSION_REQUESTS_STATUS.LOADING ? '<p class="hint" role="status" aria-busy="true">' + escapeHtml(SESSION_REQUESTS_TEXT.loadingDetail) + '</p>' : '';
   return back + (w.action ? '' : sessionRequestsMessageHTML(w)) + reloading
     + '<h2 class="section-title" id="frDetailTitle" tabindex="-1">' + escapeHtml(SESSION_REQUESTS_KIND_LABELS[r.kind] + ', ' + r.documentDate) + '</h2>'
-    + '<dl class="ux-kv" id="frDetail">' + rows.map(function(x){ return '<dt>' + escapeHtml(x[0]) + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>' + note
-    + buttons + ledger + (w.action ? sessionRequestsActionHTML(w, r) : '')
+    + approvalBar + '<dl class="ux-kv" id="frDetail">' + rows.map(function(x){ return '<dt>' + escapeHtml(x[0]) + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>' + note
+    + (approvalBar ? '' : buttons) + ledger + (w.action ? sessionRequestsActionHTML(w, r) : '')
     + (sessionRequestsIsCeo(principal) ? sessionRequestsHistoryHTML(w) : '');
 }
 
@@ -344,7 +346,7 @@ function renderSessionRequestsHTML(principal, w){
 }
 
 function bindSessionRequests(app){
-  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, fn); };
+  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, function(e){ if(el.isConnected !== false) fn.call(this, e); }); };
   on('frFrom', 'input', function(){ SessionRequests.setRangeDraft('from', this.value); });
   on('frTo', 'input', function(){ SessionRequests.setRangeDraft('to', this.value); });
   on('frRangeForm', 'submit', function(e){
@@ -377,6 +379,7 @@ function bindSessionRequests(app){
     if(amount && preview) amount.addEventListener('input', function(){ preview.textContent = sessionLedgerAmountPreview(this.value); });
     form.addEventListener('submit', function(e){
       e.preventDefault();
+      if(this.isConnected === false) return;
       names.forEach(function(n){ const el = form.querySelector('#frf-' + n); if(el) SessionRequests.setDraft(n, el.value); });
       SessionRequests.submitForm();
     });
@@ -390,6 +393,7 @@ function bindSessionRequests(app){
     });
     action.addEventListener('submit', function(e){
       e.preventDefault();
+      if(this.isConnected === false) return;
       Object.keys(ids).forEach(function(id){ const el = action.querySelector('#' + id); if(el) SessionRequests.setActionField(ids[id], el.value); });
       SessionRequests.confirmAction();
     });

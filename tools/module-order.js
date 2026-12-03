@@ -188,6 +188,15 @@ const ORDER = [
   'core/request-api.js',
   'core/session-requests.js',
   'ui/session-requests-view.js',
+  // --- UX-OPS-1 (Owner GO 2026-12-02): batch operations over the existing per-record calls — the
+  //     sequential runner (bulk payroll), the overtime worksheet, the CEO's Payments page — and
+  //     their views. Functions / frozen objects only; they load after every store and client they
+  //     call, and before auth-boot.js, which clears them with the session. ---
+  'core/session-batch.js',
+  'core/session-overtime-batch.js',
+  'core/session-payments.js',
+  'ui/session-batch-view.js',
+  'ui/session-payments-view.js',
   // --- AFI-2 authenticated boot: the SESSION-mode state machine and its views. Both
   //     define functions/frozen objects only; app-bootstrap.js starts AuthBoot only when
   //     AUTH_MODE is SESSION (LOCAL — the shipped default — never touches them).

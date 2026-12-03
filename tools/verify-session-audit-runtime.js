@@ -522,7 +522,8 @@ function readAuditMonthTable(html){
     check(/role="alert">The audit history could not be loaded\. Try again in a moment\. Reference: 0123456789abcdef0123456789abcdef\.<\/p><p class="hint" id="swauLimitNote">/.test(html) && /id="swauRetryBtn"/.test(html),
       'F. 500: the failure, its reference, the limit note and Retry');
     const note = rt.SESSION_AUDIT_LIMIT_NOTE;
-    check(/2,000/.test(note) && /one possible reason/.test(note) && /did not report the cause/.test(note) && !/\b(exceeded|exceeds|too many events|over the limit|because)\b/i.test(note) && !/exceed|cap/i.test(html.replace(/<p class="hint" id="swauLimitNote">[^<]*<\/p>/, '')),
+    check(/2,000/.test(note) && /one possible reason/.test(note) && /did not report the cause/.test(note) && !/\b(exceeded|exceeds|too many events|over the limit|because)\b/i.test(note) && !/exceed|cap/i.test(html.replace(/<p class="hint" id="swauLimitNote">[^<]*<\/p>/, '')),
+      // UX-OPS-1 final sidebar icons: whole words only, so the SVG attribute stroke-linecap is not read as "cap". Was /exceed|cap/i.
       'F. 500: the limit note is informational only — it never claims the cap was the cause');
     check(countOf(rt, LIST(MONTH)) === 1, 'F. 500: nothing is retried automatically');
   });

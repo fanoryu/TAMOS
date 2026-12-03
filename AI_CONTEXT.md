@@ -14,6 +14,13 @@ decision 2026-11-05): the Distribution-1 package `tam-os-v3.0.0-package.zip`, SE
 areas not migrated. It is a candidate until a separately authorized merge, tag and GitHub Release; **v2.11.0 remains
 the latest published release**. The paragraph below is kept as written at v2.11.0.
 
+**Final candidate (2026-12-03):** UX-OPS-1 (Monthly Overtime Worksheet, bulk payroll, Payment Execution Center,
+employee list, compact UI, icons, motion, `tam_ui_prefs_v1`) and the corrections F-01, F-02/F-02R, F-03 and F-04,
+developed on `codex/enterprise-session-v3` from `1a597ea`, independently reviewed, feature-frozen 2026-12-02, and
+integrated on branch `release/3.0.0`. Accepted candidate digest `f39aaedd…`; installation archive
+`TAM-OS-NEXT-v3.0.0.zip` SHA-256 `2cff532c…`; schema head 42 (migration 0043 declined by the Owner). Owner installation
+pending, target server unverified, E12 OPEN, Phase E NO-GO. Current figures and gates: [docs/STATUS.md](docs/STATUS.md).
+
 **Historical v2.11.0 source milestone (preserved):** `APP_VERSION` is **v2.11.0 — "Identity Refresh"** (the merged BRAND-1
 identity modernization); `SCHEMA_VERSION` 6; `ACTIONS` 21 (20 until BF-4a2 added `account.manage`). The published v2.11.0 portable artifact is
 `dist/tam-os-v2.11.0.html` (1,676,709 bytes, SHA-256

@@ -133,9 +133,12 @@ function sessionLedgerReportCsv(w){
     .concat([amount('Approved, not paid', 'All Financial Posts', r.approvedNotPaid)]);
   return { content: c.document(SESSION_LEDGER_CSV_REPORT, rows), filename: c.filename(['financial-report', w.range.from, 'to', w.range.to]) };
 }
-function sessionLedgerExportHTML(w, note){
+function sessionLedgerExportButtonHTML(w){
   const dis = w.mutation.status === SESSION_LEDGER_MUTATION_STATUS.PENDING || w.form || w.voidTarget ? ' disabled' : '';
-  return '<div class="auth-actions"><button class="btn" type="button" id="sfExportBtn"' + dis + '>Export CSV</button></div>'
+  return '<button class="btn" type="button" id="sfExportBtn"' + dis + '>Export CSV</button>';
+}
+function sessionLedgerExportHTML(w, note){
+  return '<div class="auth-actions">' + sessionLedgerExportButtonHTML(w) + '</div>'
     + (note ? '<p class="hint" id="sfExportNote">' + escapeHtml(note) + '</p>' : '');
 }
 
@@ -149,22 +152,22 @@ function sessionLedgerDashboardHTML(w){
       + '<td>' + (l.count === undefined ? '—' : escapeHtml(String(l.count))) + '</td></tr>';
   };
   const posts = '<div class="table-wrap" id="sfPosts"><table><caption>Income and expenses by Financial Post</caption><thead><tr><th scope="col">Financial Post</th>'
-    + '<th scope="col">Income (Rp)</th><th scope="col">Expenses (Rp)</th><th scope="col">Net (Rp)</th><th scope="col">Transactions</th></tr></thead><tbody>'
+    + '<th scope="col">Income</th><th scope="col">Expenses</th><th scope="col">Net</th><th scope="col">Transactions</th></tr></thead><tbody>'
     + r.posts.map(function(p){ return row(p.name, p); }).join('')
     + row('All Financial Posts', r.general) + '</tbody></table></div>'
-    + '<p class="hint">' + escapeHtml(SESSION_LEDGER_TEXT.voidedNote) + ' Voided in this range: ' + escapeHtml(String(r.voided.count)) + ' (Rp ' + moneyHTML(r.voided.amount) + ').</p>';
+    + '<p class="hint">' + escapeHtml(SESSION_LEDGER_TEXT.voidedNote) + ' Voided in this range: ' + escapeHtml(String(r.voided.count)) + ' (' + moneyHTML(r.voided.amount) + ').</p>';
   const p = r.payroll;
-  const payroll = '<h3 class="section-title">Payroll</h3><div class="table-wrap" id="sfPayroll"><table><caption>Payroll, reported separately</caption><thead><tr><th scope="col">Payroll</th><th scope="col">Amount (Rp)</th><th scope="col">Records</th></tr></thead><tbody>'
+  const payroll = '<h3 class="section-title">Payroll</h3><div class="table-wrap" id="sfPayroll"><table><caption>Payroll, reported separately</caption><thead><tr><th scope="col">Payroll</th><th scope="col">Amount</th><th scope="col">Records</th></tr></thead><tbody>'
     + '<tr><th scope="row">Posted for ' + escapeHtml(p.posted.fromMonth === p.posted.toMonth ? p.posted.fromMonth : p.posted.fromMonth + ' to ' + p.posted.toMonth) + '</th><td>' + moneyHTML(p.posted.amount) + '</td><td>' + escapeHtml(String(p.posted.count)) + '</td></tr>'
     + '<tr><th scope="row">Paid in this range</th><td>' + moneyHTML(p.paid.amount) + '</td><td>' + escapeHtml(String(p.paid.count)) + '</td></tr>'
     + '</tbody></table></div><p class="hint">' + escapeHtml(SESSION_LEDGER_TEXT.payrollNote) + '</p>';
   const c = r.consolidated;
-  const consolidated = '<h3 class="section-title">Consolidated (cash basis)</h3><div class="table-wrap" id="sfConsolidated"><table><caption>Consolidated total, cash basis: general income and expenses plus payroll paid in this range</caption><thead><tr><th scope="col">Total</th><th scope="col">Income (Rp)</th><th scope="col">Expenses (Rp)</th><th scope="col">Net (Rp)</th></tr></thead><tbody>'
+  const consolidated = '<h3 class="section-title">Consolidated (cash basis)</h3><div class="table-wrap" id="sfConsolidated"><table><caption>Consolidated total, cash basis: general income and expenses plus payroll paid in this range</caption><thead><tr><th scope="col">Total</th><th scope="col">Income</th><th scope="col">Expenses</th><th scope="col">Net</th></tr></thead><tbody>'
     + '<tr><th scope="row">Financial Posts and payroll paid (cash basis)</th><td>' + moneyHTML(c.income) + '</td><td>' + moneyHTML(c.expense) + '</td><td>' + moneyHTML(c.net) + '</td></tr></tbody></table></div>';
   // I4 (ADR-016 §6): the Approved-not-paid finance requests, per Financial Post — shown apart, never counted in a total above.
   const a = r.approvedNotPaid;
   const pending = '<h3 class="section-title">Approved, not paid</h3><div class="table-wrap" id="sfApprovedNotPaid"><table><caption>Approved finance requests dated in this range, waiting for payment — not counted in any total above</caption>'
-    + '<thead><tr><th scope="col">Financial Post</th><th scope="col">Amount (Rp)</th><th scope="col">Requests</th></tr></thead><tbody>'
+    + '<thead><tr><th scope="col">Financial Post</th><th scope="col">Amount</th><th scope="col">Requests</th></tr></thead><tbody>'
     + a.posts.map(function(p){ return '<tr><th scope="row">' + escapeHtml(transactionPostName(p.code)) + '</th><td>' + moneyHTML(p.amount) + '</td><td>' + escapeHtml(String(p.count)) + '</td></tr>'; }).join('')
     + '<tr><th scope="row">All Financial Posts</th><td>' + moneyHTML(a.amount) + '</td><td>' + escapeHtml(String(a.count)) + '</td></tr></tbody></table></div>'
     + '<p class="hint">' + escapeHtml(SESSION_LEDGER_TEXT.approvedNote) + '</p>';
@@ -177,7 +180,7 @@ function sessionLedgerAmountPreview(value){
   const v = typeof value === 'string' ? value : '';
   // G-4 correction (2026-11-17): the transaction validator (transactionIsAmount) decides; the preview
   // never reads back a value it would refuse (zero, more than 15 digits). Was: any whole N.00.
-  if(transactionIsAmount(v)) return 'Reads as Rp ' + moneyDisplay(v) + '.';
+  if(transactionIsAmount(v)) return 'Reads as ' + rupiahDisplay(v) + '.';
   if(/^[0-9]+\.[0-9]{2}$/.test(v)) return 'This amount is not accepted. Use a whole Rupiah amount above zero, up to 15 digits, written as 150000.00.';
   if(/[.,][0-9]{3}(?![0-9])/.test(v) || /,/.test(v)) return 'Write the amount without thousands separators, for example 150000.00. Dots and commas are not read as thousands.';
   return '';
@@ -233,7 +236,7 @@ function sessionLedgerVoidHTML(w){
   const busy = w.mutation.status === SESSION_LEDGER_MUTATION_STATUS.PENDING;
   const invalid = w.mutation.kind === 'void' && w.mutation.fields && w.mutation.fields.indexOf('reason') !== -1;
   return '<form class="card" id="sfVoidForm" aria-labelledby="sfVoidTitle" novalidate><h3 class="section-title" id="sfVoidTitle" tabindex="-1">Void transaction</h3>'
-    + '<p class="auth-lead">' + escapeHtml(SESSION_LEDGER_KIND_LABELS[t.kind] + ' of Rp ' + t.amount + ' on ' + t.transactionDate + ', ' + transactionPostName(t.financialPost) + ', ' + t.category + ': ' + t.description) + '</p>'
+    + '<p class="auth-lead">' + escapeHtml(SESSION_LEDGER_KIND_LABELS[t.kind] + ' of ' + rupiahDisplay(t.amount) + ' on ' + t.transactionDate + ', ' + transactionPostName(t.financialPost) + ', ' + t.category + ': ' + t.description) + '</p>'
     + '<p class="hint">' + escapeHtml(SESSION_LEDGER_TEXT.voidLead) + '</p>'
     + '<div class="field"><label for="sfVoidReason">Reason <span aria-hidden="true">*</span></label><input class="input" type="text" id="sfVoidReason" name="reason" autocomplete="off" required aria-required="true"'
     + (invalid ? ' aria-invalid="true" aria-describedby="sfVoidReason-error"' : '') + (busy ? ' disabled' : '') + ' value="' + escapeHtml(v.reason) + '">'
@@ -259,7 +262,7 @@ function sessionLedgerDrillHTML(w){
     const t = sessionLedgerDrillMatch(w);
     body = t ? '<p class="hint">' + escapeHtml(SESSION_LEDGER_TEXT.drillFound) + '</p><dl class="ux-kv" id="sfDrillTxn">' + [
         ['Date', escapeHtml(t.transactionDate)], ['Type', escapeHtml(SESSION_LEDGER_KIND_LABELS[t.kind])], ['Financial Post', escapeHtml(transactionPostName(t.financialPost))],
-        ['Category', escapeHtml(t.category)], ['Description', escapeHtml(t.description)], ['Amount (Rp)', moneyHTML(t.amount)],
+        ['Category', escapeHtml(t.category)], ['Description', escapeHtml(t.description)], ['Amount', moneyHTML(t.amount)],
         ['Status', t.status === 'Voided' ? statusBadgeHTML('Voided', 'stop') + ' ' + escapeHtml(t.void.reason) : statusBadgeHTML('Active', 'done')]
       ].map(function(x){ return '<dt>' + escapeHtml(x[0]) + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>'
       : '<p class="auth-message auth-message-warn" id="sfDrillMissing" role="alert" tabindex="-1">' + escapeHtml(SESSION_LEDGER_TEXT.drillMissing) + '</p>';
@@ -281,14 +284,16 @@ function sessionLedgerTransactionsHTML(w){
   const dis = busy || w.form || w.voidTarget ? ' disabled' : '';
   const head = '<h2 class="section-title" id="sfViewTitle" tabindex="-1">Transactions, ' + escapeHtml(sessionLedgerRangeLabel(w.range)) + '</h2>'
     + (w.drill ? sessionLedgerDrillHTML(w) : '')
-    + (w.form ? sessionLedgerFormHTML(w) : (w.voidTarget ? sessionLedgerVoidHTML(w)
-      : '<div class="auth-actions"><button class="btn btn-accent" type="button" id="sfAddBtn"' + dis + '>Record transaction</button></div>'))
-    + sessionLedgerPostFilterHTML(w, dis);
+    + (w.form ? sessionLedgerFormHTML(w) : (w.voidTarget ? sessionLedgerVoidHTML(w) : ''))
+    // UX-OPS-1 compact toolbar: the Financial Post filter, Export CSV (once read) and Record transaction share one row.
+    + '<div class="ux-toolbar">' + sessionLedgerPostFilterHTML(w, dis) + '<div class="auth-actions">'
+      + (w.listStatus === SESSION_LEDGER_STATUS.READY && w.list ? sessionLedgerExportButtonHTML(w) : '')
+      + (w.form || w.voidTarget ? '' : '<button class="btn btn-accent" type="button" id="sfAddBtn"' + dis + '>Record transaction</button>') + '</div></div>';
   if(w.listStatus === SESSION_LEDGER_STATUS.ERROR && w.error && w.error.scope === 'list') return head + (w.drill ? '' : sessionLedgerErrorHTML(w.error, 'sfReadError'));   // a drill shows it in its panel
   if(w.listStatus !== SESSION_LEDGER_STATUS.READY || !w.list) return head + '<p class="auth-lead" role="status" aria-busy="true">' + escapeHtml(SESSION_LEDGER_TEXT.loadingList) + '</p>';
   const rows = sessionLedgerVisibleRows(w);
   const inPost = w.postFilter ? ' in ' + transactionPostName(w.postFilter) : '';
-  if(!rows.length) return head + '<div class="empty" role="status">No transactions' + escapeHtml(inPost) + ' dated ' + escapeHtml(sessionLedgerRangeLabel(w.range)) + '.</div>' + sessionLedgerExportHTML(w, null);
+  if(!rows.length) return head + '<div class="empty" role="status">No transactions' + escapeHtml(inPost) + ' dated ' + escapeHtml(sessionLedgerRangeLabel(w.range)) + '.</div>';
   const match = sessionLedgerDrillMatch(w);
   const body = rows.map(function(t, i){
     const voided = t.status === 'Voided';
@@ -297,9 +302,9 @@ function sessionLedgerTransactionsHTML(w){
       + '<td>' + (voided ? statusBadgeHTML('Voided', 'stop') + ' ' + escapeHtml(t.void.reason) : statusBadgeHTML('Active', 'done')) + '</td>'
       + '<td>' + (voided ? '' : '<button class="btn" type="button" data-sf-void="' + i + '"' + dis + '>Void</button>') + '</td></tr>';
   }).join('');
-  return head + '<p class="hint">' + rows.length + (rows.length === 1 ? ' transaction' : ' transactions') + escapeHtml(inPost) + ', oldest first.</p>' + sessionLedgerExportHTML(w, null)
+  return head + '<p class="hint">' + rows.length + (rows.length === 1 ? ' transaction' : ' transactions') + escapeHtml(inPost) + ', oldest first.</p>'
     + '<div class="table-wrap" id="sfList"><table><thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Financial Post</th><th scope="col">Category</th>'
-    + '<th scope="col">Description</th><th scope="col">Amount (Rp)</th><th scope="col">Status</th><th scope="col" aria-label="Void"></th></tr></thead><tbody>' + body + '</tbody></table></div>';
+    + '<th scope="col">Description</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col" aria-label="Void"></th></tr></thead><tbody>' + body + '</tbody></table></div>';
 }
 
 // The section title (the workspace heading) and body.
@@ -315,7 +320,7 @@ function renderSessionLedgerHTML(w){
 }
 
 function bindSessionLedger(app){
-  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, fn); };
+  const on = function(id, type, fn){ const el = app.querySelector('#' + id); if(el) el.addEventListener(type, function(e){ if(el.isConnected !== false) fn.call(this, e); }); };
   on('sfFrom', 'input', function(){ SessionLedger.setRangeDraft('from', this.value); });
   on('sfTo', 'input', function(){ SessionLedger.setRangeDraft('to', this.value); });
   on('sfRangeForm', 'submit', function(e){
@@ -343,6 +348,7 @@ function bindSessionLedger(app){
     if(amount && preview) amount.addEventListener('input', function(){ preview.textContent = sessionLedgerAmountPreview(this.value); });
     form.addEventListener('submit', function(e){
       e.preventDefault();
+      if(this.isConnected === false) return;
       SESSION_LEDGER_FORM.forEach(function(def){ const el = form.querySelector('#sff-' + def.name); if(el) SessionLedger.setDraft(def.name, el.value); });
       SessionLedger.submitCreate();
     });
@@ -353,6 +359,7 @@ function bindSessionLedger(app){
     if(reason) reason.addEventListener('input', function(){ SessionLedger.setVoidReason(this.value); });
     voidForm.addEventListener('submit', function(e){
       e.preventDefault();
+      if(this.isConnected === false) return;
       if(reason) SessionLedger.setVoidReason(reason.value);
       SessionLedger.submitVoid();
     });

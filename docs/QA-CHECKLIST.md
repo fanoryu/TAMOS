@@ -109,6 +109,14 @@ Run against `node tools/serve-auth-stub.js` after `node tools/build-package.js` 
 - [ ] **Console:** zero script errors and zero CSP violations (the signed-out `GET /api/auth/me` 401 network line is expected)
 - [ ] **Regression:** `verify-build.js`, all 44 runtime harnesses, and the real-backend suites (WP-E2E-2) on the candidate or
       on a commit whose package differs only by version identity
+- [ ] **Final candidate (UX-OPS-1, F-01…F-04):** all 48 runtime harnesses (including `verify-ux-ops1-runtime.js`) and
+      `node --test tools/test-enterprise-session.js`; the PHP backend and database suites (including
+      `OvertimeDuplicateTest`); `node tools/release-publish.js --selftest`; `tools/verify-backend-boundary.js`
+- [ ] **Installation candidate correspondence:** `node tools/deployment/stage-rc.js <empty dir> <Office LAN kit extract>`
+      from the committed source reproduces the accepted candidate's `SHA256SUMS.txt` for every payload file;
+      `INVENTORY.md`/`MANIFEST.json` differ only in the recorded base commit
+- [ ] **Overtime duplicate (F-04):** approving a second record with the same employee, month, day and hours is refused
+      (409) and nothing changes; the worksheet and bulk approval leave it out and mark it
 
 ## Data-safety confirmations
 - [ ] `SCHEMA_VERSION` unchanged (6) unless an intentional, documented migration

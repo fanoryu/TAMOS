@@ -520,7 +520,7 @@ function firewall(rt, label){
     const rt = await openCeo();
     await openRow(rt, 1, PR_SUB);
     rt.app.fire('frApproveBtn', 'click');
-    check(/commits the company to pay this amount\. It is not a payment/.test(card(rt)) && /Rp 2\.000\.000,00/.test(card(rt)), 'F. Approve names the amount and says it is not a payment');
+    check(/commits the company to pay this amount\. It is not a payment/.test(card(rt)) && /Rp2\.000\.000(?![,0-9])/.test(card(rt)), 'F. Approve names the amount and says it is not a payment');
     rt.net.routes[W.approve] = [err(409, 'conflict')];
     rt.net.routes[ONE(PR_SUB.id)] = [one(Object.assign({}, PR_SUB, { version: 3, amount: '2100000.00' }))];
     const before = rt.net.calls.filter((c) => c.url === YEAR).length;
@@ -530,7 +530,7 @@ function firewall(rt, label){
     check(a.length === 1 && JSON.stringify(bodyOf(a[0])) === JSON.stringify({ financeRequestId: PR_SUB.id, expectedVersion: 2, expectedAmount: '2000000.00' }),
       'F. Approve sends { financeRequestId, expectedVersion, expectedAmount } — the exact amount shown');
     check(rt.rq().action === null && rt.rq().detail.version === 3 && rt.net.calls.filter((c) => c.url === YEAR).length === before + 1 && /changed or moved on/.test(html)
-      && /<dt>Amount \(Rp\)<\/dt><dd>2100000\.00<\/dd>/.test(html) && posts(rt, W.approve).length === 1,
+      && /<dt>Amount<\/dt><dd>2100000\.00<\/dd>/.test(html)   /* F-05: the label drops (Rp); the cell carries it */ && posts(rt, W.approve).length === 1,
       'F. a 409 closes the panel, reads the list and the request again (the new amount shown) and never resends');
     rt.app.fire('frApproveBtn', 'click');
     rt.net.routes[W.approve] = [one(Object.assign({}, PR_SUB, { version: 4, amount: '2100000.00', status: 'Submitted' }))];
@@ -708,18 +708,19 @@ function firewall(rt, label){
   /* ---------- I. Approved-not-paid on Home ---------- */
   {
     const rt = await boot(ME_CEO, { [REP_APRIL]: [ok(REPORT(ANP))] }, '#/home');
-    const html = card(rt);
-    check(/<dt>Income \(Rp\)<\/dt><dd>12000000\.00<\/dd><dt>Expenses \(Rp\)<\/dt><dd>2500000\.00<\/dd><dt>Net \(Rp\)<\/dt><dd>9500000\.00<\/dd>/.test(html),
+    const html = shellContent(rt);
+    check([['Income','12000000.00'],['Expenses','2500000.00'],['Net financial movement','9500000.00']].every(([label, amount]) =>
+      html.includes('<dt>' + label + '</dt><dd><data class="ux-money" value="' + amount + '">')),
       'I. CEO Home keeps income, expenses and net exactly as reported');
-    check(/id="swhApprovedNotPaid"><dt>Approved, not paid \(Rp\)<\/dt><dd>1750000\.00<\/dd><dt>Requests waiting for payment<\/dt><dd>3<\/dd>/.test(html)
-      && /not counted in the expenses or the net above/.test(html) && /data-sw-go="requests"|Finance Requests/.test(html),
+    check(/id="swhApprovedNotPaid"><dt>Approved, awaiting payment<\/dt><dd><data class="ux-money" value="1750000\.00">Rp1\.750\.000<\/data><\/dd><dt>Requests waiting for payment<\/dt><dd>3<\/dd>/.test(html)
+      && /These amounts enter cash expenses when paid/.test(html) && /data-sw-go="requests"/.test(html),
       'I. Home shows the Approved-not-paid amount (exact Rupiah string) and count apart, never in the expenses or net, with a Finance Requests shortcut');
-    check(/<data class="ux-money" value="1750000\.00">1\.750\.000,00<\/data>/.test(shellContent(rt)), 'I. the amount keeps full Rupiah precision in <data value>, grouped for display only');
+    check(/<data class="ux-money" value="1750000\.00">Rp1\.750\.000<\/data>/.test(shellContent(rt)), 'I. the amount keeps full Rupiah precision in <data value>, grouped for display only');
     firewall(rt, 'I');
   }
   {
     const rt = await boot(ME_CEO, { [REP_APRIL]: [ok(REPORT(ANP_ZERO))] }, '#/home');
-    check(/id="swhApprovedNotPaid"><dt>Approved, not paid \(Rp\)<\/dt><dd>0\.00<\/dd><dt>Requests waiting for payment<\/dt><dd>0<\/dd>/.test(card(rt)) && /No approved request is waiting for payment this month/.test(card(rt)),
+    check(/id="swhApprovedNotPaid"><dt>Approved, awaiting payment<\/dt><dd><data class="ux-money" value="0\.00">Rp0<\/data><\/dd><dt>Requests waiting for payment<\/dt><dd>0<\/dd>/.test(shellContent(rt)) && /No approved request is waiting for payment this month/.test(card(rt)),
       'I. zero Approved-not-paid shows 0.00 and 0 with a plain message');
   }
   {

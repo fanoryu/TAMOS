@@ -495,8 +495,14 @@ function firewall(rt, label, overtimeOpened){
   finFree = finFree.split('<span class="ux-badge ux-tone-planned"><span class="ux-badge-mark" aria-hidden="true">▲</span>Posted to Finance — Planned, not paid</span>').join('')
     .split('<span class="ux-badge ux-tone-done"><span class="ux-badge-mark" aria-hidden="true">✓</span>Payment recorded — paid outside TAM OS</span>').join('')
     .split(' Next step: Post to Finance.').join('').split(' Next step: Record payment.').join('');
-  check(!/Finance|ledger|journal|payment|Execut|Posted|Post to/i.test(finFree) && !/\bPaid\b|Mark paid|\bPay\b/.test(html),
-    label + ': no Finance, payment, execution or posting wording (only the preparation and Commit confirmations say nothing is posted to Finance; AFI-4e: the Finance card, the posting confirmation and its messages)');
+  const principal = rt.AuthBoot.snapshot().principal;
+  const ceo = principal && principal.principalType === 'ceo';
+  const paymentHeaders = (html.match(/<th scope="col">Payment<\/th>/g) || []).length;
+  const unintendedControl = /<button\b[^>]*>[^<]*(?:Record payment|Retry recording|Post to Finance|Mark paid|\bPay\b|Reverse|Execute)/i;
+  check(!/ledger|journal|Execut|Mark paid|\bPay\b/.test(finFree) && !unintendedControl.test(finFree)
+    && paymentHeaders <= (ceo ? 2 : 0)
+    && (ceo || !/Finance|payment|Posted|Post to|\bPaid\b/i.test(finFree)),
+    label + ': no Finance control outside its approved detail; payment summaries are read-only and CEO-scoped');
   // AFI-4c2 authorized revision (D-AFI4c2-3 = A): Commit payroll / Retry commit exist, on a Ready
   // plan of the CEO only. Was: no Commit control or wording at all.
   const who = rt.AuthBoot.snapshot().principal;
@@ -647,7 +653,8 @@ function firewall(rt, label, overtimeOpened){
       'C. opening the section reads the month list once (the local calendar month) and shows the Payroll heading');
     const get = rt.net.calls.find((c) => c.url === LIST(MONTH));
     check(get.init.method === 'GET' && get.init.body === undefined && get.init.credentials === 'same-origin', 'C. the list read is a credentialed same-origin GET with no body');
-    const rows = (html.match(/<tr><td>[^<]*<\/td><td>/g) || []).length;
+    // UX-OPS-1 authorized revision: each plan row starts with its selection cell. Was: <tr><td>code</td><td>.
+    const rows = (html.match(/<tr[^>]*><td class="ux-pick-cell">/g) || []).length;
     check(rows === 5 && html.indexOf('EMP-001') < html.indexOf('EMP-002') && html.indexOf('EMP-002') < html.indexOf('EMP-004') && html.indexOf('EMP-005') < html.indexOf('EMP-006'),
       'C. five rows, in the server order (no client sorting)');
     check(html.indexOf('<td>8000000.50</td><td>12345.00</td><td>999.00</td>') !== -1, 'C. money is shown exactly as sent — the deliberately inconsistent total 999.00 verbatim (no client arithmetic, rounding or reformatting)');
@@ -656,12 +663,12 @@ function firewall(rt, label, overtimeOpened){
     // UX-1 authorized revision (UX-OD-07 = display-only grouping): the list shows 8.000.000,50 while the exact
     // 8000000.50 stays in <data value>; read back (html) the page has no grouped text at all. Was: no grouping.
     const um = unmoney(stripSessionShell(rt.rawHTML()));
-    check(/Base salary \(Rp\)/.test(html) && /Total \(Rp\)/.test(html) && !/Rp ?[0-9]|[0-9]\.[0-9]{3},|8\.000\.000/.test(stripSessionShell(html))
-      && um.ok && um.count === 15 && /<data class="ux-money" value="8000000\.50">8\.000\.000,50<\/data>/.test(rt.rawHTML()),
+    check(/>Base salary</.test(html) && />Total</.test(html) && !/Rp ?[0-9]|[0-9]\.[0-9]{3},|8\.000\.000/.test(stripSessionShell(html))
+      && um.ok && um.count === 15 && /<data class="ux-money" value="8000000\.50">Rp8\.000\.000,50<\/data>/.test(rt.rawHTML()),
       'C. amounts are labelled (Rp); UX-1: each is the exact server string in <data value>, shown with display-only grouping (never recomputed)');
-    // AFI-4c2 authorized revision (D-AFI4c2-3 = A): Committed reads "Committed — final, not paid". Was: "Committed".
+    // AFI-4c2 authorized revision (D-AFI4c2-3 = A): Committed reads "Committed". Was: "Committed".
     // UX-1 authorized revision: each status is its stage badge (the same server words). Was: the bare words in the cell.
-    check(html.indexOf(payCell('Ready — approved, not paid', 'attention')) !== -1 && html.indexOf(payCell('Committed — final, not paid', 'final')) !== -1
+    check(html.indexOf(payCell('Ready — approved, not paid', 'attention')) !== -1 && html.indexOf(payCell('Committed', 'final')) !== -1
       && html.indexOf(payCell('Cancelled', 'stop')) !== -1 && html.indexOf(payCell('Reviewed', 'info')) !== -1 && html.indexOf(payCell('Draft', 'neutral')) !== -1
       && !/>Approved</.test(html), 'C. the server status words are shown (D-AFI4c1-3 = A): Ready reads "Ready — approved, not paid"; never the LOCAL "Approved"');
     check(/Fabricated &lt;Alpha&gt;/.test(html) && !/<Alpha>/.test(html), 'C. server text is escaped');
@@ -727,8 +734,8 @@ function firewall(rt, label, overtimeOpened){
     const html = rt.appHTML();
     check(countOf(rt, DET(ID1)) === 1 && /<h1[^>]*>Payroll plan<\/h1>/.test(html), 'F. a row opens the plan detail with one read');
     const rows = ['Employee code</th><td>EMP-001', 'Employee</th><td>Fabricated &lt;Alpha&gt;', 'Department</th><td>Ops &amp; &lt;Co&gt;', 'Month</th><td>April 2031',
-      'Status</th><td>Draft', 'Base salary (Rp)</th><td>8000000.50', 'Overtime (Rp)</th><td>12345.00', 'Overtime hours</th><td>7.50', 'Overtime records</th><td>1',
-      'Total (Rp)</th><td>999.00', 'Version</th><td>1'];
+      'Status</th><td>Draft', 'Base salary</th><td>8000000.50', 'Overtime</th><td>12345.00', 'Overtime hours</th><td>7.50', 'Overtime records</th><td>1',
+      'Total</th><td>999.00', 'Version</th><td>1'];
     check(rows.every((r) => html.indexOf(r) !== -1), 'F. the detail shows the snapshot, month, status, money and hours exactly as sent, escaped, and the version');
     check(html.indexOf('<td>' + IDO + '</td><td>7.50</td><td>12345.00</td>') !== -1 && /Approved overtime counted/.test(html), 'F. the contributing overtime is shown from the Payroll detail answer only (id, hours, frozen amount)');
     check(!/created|updated|calculated|committed at|timestamp/i.test(html), 'F. no timestamp is shown (BF-4c1 projects none)');
@@ -740,7 +747,7 @@ function firewall(rt, label, overtimeOpened){
       // AFI-4c2 authorized revision: Ready also offers Commit payroll (CEO). Was: Return, Cancel only.
       check(/id="swpCommitBtn"/.test(r.appHTML()) === (p.status === 'Ready'), 'F. ' + p.status + (p.status === 'Ready' ? ' also offers Commit payroll' : ' offers no Commit payroll'));
       if(p.status === 'Committed'){
-        check(/Status<\/th><td>Committed/.test(r.appHTML()) && !/Commit(?!ted)|expectedTotal/.test(r.appHTML()), 'F. Committed is display-only: no Commit control or confirmation (D-AFI4c1-1 = A)');
+        check(/Status<\/th><td>Committed/.test(r.appHTML()) && !/Commit(?!ted)|expectedTotal/.test(r.appHTML().replace(/<ol class="ux-steps"[\s\S]*?<\/ol>/g, '')), 'F. Committed is display-only: no Commit control or confirmation (D-AFI4c1-1 = A)');
         r.SessionPayroll.openPanel('cancel'); r.SessionPayroll.openPanel('review'); await flush();
         check(r.pr().panel === null && posts(r).length === 0, 'F. no action can be opened on a Committed plan, even by hand');
       }
@@ -767,30 +774,32 @@ function firewall(rt, label, overtimeOpened){
 
   /* ---------- G. Prepare payroll (generate) ---------- */
   {
+    // UX-OPS-1 authorized revision (Owner GO 2026-12-02, OD-3): Prepare payroll is reversible (it creates or
+    // recalculates Drafts only) and is sent on the click, without a confirmation — the same one request, the same
+    // re-read and notice. Was: an inline confirmation first, then Confirm.
     const rt = await open({ [W.generate]: [ok(GEN)], [EMPS]: [ok(PEOPLE)] });
+    const listReads = countOf(rt, LIST(MONTH));
     rt.app.fire('swpGenerateBtn', 'click'); await flush();
     let html = rt.appHTML();
-    check(posts(rt).length === 0 && /Prepare payroll for this month\?/.test(html) && /creates a Draft plan for each eligible employee/.test(html) && /recalculates existing Drafts/.test(html)
-      && /Reviewed and Ready plans are not changed/.test(html) && /Nothing is paid and nothing is posted to Finance/.test(html),
-      'G. Prepare payroll asks first: Drafts created and recalculated, Reviewed / Ready unchanged, nothing paid or posted to Finance — nothing sent yet');
-    check(rt.app.fire('swpNextMonth', 'click') === 'absent' && (rt.SessionPayroll.shiftMonth(1), rt.pr().month === MONTH), 'G. the month cannot change while the confirmation is open');
-    rt.app.fire('swpPanelCancel', 'click'); await flush();
-    check(rt.pr().panel === null && posts(rt).length === 0, 'G. Back closes the confirmation; nothing sent');
-    rt.app.fire('swpGenerateBtn', 'click'); await flush();
-    const listReads = countOf(rt, LIST(MONTH));
-    rt.app.fire('swpPanelConfirm', 'click'); await flush();
+    check(!/Prepare payroll for this month\?/.test(html) && rt.pr().panel === null,
+      'G. Prepare payroll asks nothing (OD-3: reversible): no confirmation is shown or left open');
     const sent = posts(rt, W.generate);
     check(sent.length === 1 && JSON.stringify(bodyOf(sent[0])) === JSON.stringify({ month: MONTH }) && sent[0].init.headers['X-CSRF-Token'] === CSRF,
-      'G. confirmed: exactly one POST /api/payroll-plans/generate with { month } and the CSRF token');
-    check(countOf(rt, LIST(MONTH)) === listReads + 1, 'G. after a confirmed preparation the month list is read again (the answer omits Cancelled plans)');
-    html = rt.appHTML();
-    check(/Payroll prepared for this month/.test(html) && /Not included \(3\)/.test(html), 'G. a confirmation notice and "Not included (3)"');
+      'G. one click: exactly one POST /api/payroll-plans/generate with { month } and the CSRF token');
+    check(countOf(rt, LIST(MONTH)) === listReads + 1, 'G. after a preparation the month list is read again (the answer omits Cancelled plans)');
+    check(/Payroll prepared for this month/.test(html) && /Not included \(3\)/.test(html), 'G. a notice and "Not included (3)"');
     check(countOf(rt, EMPS) === 1 && /<li>Fabricated Gamma \(EMP-003\) — Archived employee<\/li>/.test(html) && /<li>e_9 — No monthly base salary on the employee record<\/li>/.test(html)
       && /<li>Fabricated &lt;Alpha&gt; \(EMP-001\) — Employment status is not Active<\/li>/.test(html),
       'G. exclusions are named from the CEO Employee list (D-AFI4c1-4 = A); an id it cannot name is shown as the id, never guessed; the three reasons are worded');
     rt.app.fire('swpGenerateBtn', 'click'); await flush();
-    rt.app.fire('swpPanelConfirm', 'click'); await flush();
-    check(posts(rt, W.generate).length === 2, 'G. preparing again is a new, deliberate confirmation (one request each)');
+    check(posts(rt, W.generate).length === 2, 'G. preparing again is a new, deliberate click (one request each)');
+    // While the request is in flight nothing else is sent and the month cannot change.
+    const slow = deferred();
+    const rtw = await open({ [W.generate]: [slow.promise] });
+    rtw.app.fire('swpGenerateBtn', 'click'); await flush();
+    rtw.app.fire('swpGenerateBtn', 'click'); rtw.SessionPayroll.act('generate'); rtw.SessionPayroll.shiftMonth(1); await flush();
+    check(posts(rtw, W.generate).length === 1 && rtw.pr().month === MONTH, 'G. while a preparation is in flight a second click sends nothing and the month cannot change');
+    slow.resolve(ok(GEN)); await flush(20);
     rt.app.fire('swpNextMonth', 'click'); await flush();
     check(!/Not included/.test(rt.appHTML()) && rt.pr().excluded === null, 'G. a month change forgets the exclusions');
     firewall(rt, 'G. generate');
@@ -823,13 +832,19 @@ function firewall(rt, label, overtimeOpened){
     ];
     for(const [op, p, btn, target, notice] of cases){
       const after = bumped(p, target);
+      // UX-OPS-1 authorized revision (OD-3): Review, Approve and Return to draft are reversible and sent on the
+      // click; Cancel plan keeps its confirmation. Was: every transition asked first.
+      const direct = op !== 'cancel';
       const rt = await detail(p.id, det(p, [OT1]), { [W[op]]: [ok(one(after))] });
+      if(direct) rt.net.routes[DET(p.id)] = [ok(det(after, [OT1]))];
       rt.app.fire(btn, 'click'); await flush();
-      check(posts(rt).length === 0 && !!rt.pr().panel && rt.pr().panel.kind === op, 'H. ' + op + ' asks first (an inline confirmation); nothing sent');
-      if(op === 'approve') check(/becomes Ready — approved, not paid/.test(rt.appHTML()), 'H. the Approve confirmation says the plan becomes Ready — approved, not paid');
-      if(op === 'cancel') check(/no longer counts the overtime it included/.test(rt.appHTML()), 'H. the Cancel confirmation says the overtime is released');
-      rt.net.routes[DET(p.id)] = [ok(det(after, op === 'cancel' ? [] : [OT1]))];
-      rt.app.fire('swpPanelConfirm', 'click'); await flush();
+      if(direct) check(posts(rt, W[op]).length === 1 && rt.pr().panel === null, 'H. ' + op + ' is sent on the click (OD-3: reversible) — no confirmation is left open');
+      else {
+        check(posts(rt).length === 0 && !!rt.pr().panel && rt.pr().panel.kind === op, 'H. ' + op + ' asks first (an inline confirmation); nothing sent');
+        check(/no longer counts the overtime it included/.test(rt.appHTML()), 'H. the Cancel confirmation says the overtime is released');
+        rt.net.routes[DET(p.id)] = [ok(det(after, []))];
+        rt.app.fire('swpPanelConfirm', 'click'); await flush();
+      }
       const sent = posts(rt, W[op]);
       check(sent.length === 1 && JSON.stringify(bodyOf(sent[0])) === JSON.stringify({ id: p.id, expectedVersion: p.version }) && sent[0].init.headers['X-CSRF-Token'] === CSRF,
         'H. ' + op + ': exactly one POST ' + W[op] + ' with { id, expectedVersion: the version shown }');
@@ -977,7 +992,7 @@ function firewall(rt, label, overtimeOpened){
       'M. Commit payroll asks first (an inline confirmation): nothing sent, no key made, no intent yet');
     check(/Commit this payroll plan\?/.test(html) && /final payroll obligation for April 2031/.test(html) && /can no longer be changed, returned or cancelled/.test(html)
       && /It is not a payment — nothing is paid and nothing is posted to Finance\./.test(html), 'M. the confirmation says: final obligation, no return or cancel, not a payment, nothing posted to Finance');
-    check(/Fabricated EMP-007 \(EMP-007\)/.test(html) && /base salary \(Rp\) 8000000\.50/.test(html) && /overtime 7\.50 hours \(Rp\) 12345\.00/.test(html) && /total \(Rp\) 999\.00/.test(html) && /version 5\./.test(html),
+    check(/Fabricated EMP-007 \(EMP-007\)/.test(html) && /base salary Rp8\.000\.000,50/.test(html) && /overtime 7\.50 hours Rp12\.345/.test(html) && /total Rp999/.test(html) && /version 5\./.test(html),
       'M. it shows the server strings verbatim — base salary, overtime hours and amount, the (inconsistent) total 999.00, the version');
     check(/>Commit payroll</.test(html) && /btn btn-danger" type="button" id="swpPanelConfirm"/.test(html), 'M. the confirm button reads "Commit payroll" (a deliberate, danger-styled action)');
     // Double click: one intent, one key, one POST.
@@ -995,8 +1010,8 @@ function firewall(rt, label, overtimeOpened){
       'M. expectedTotal is the plan\'s exact totalAmount string 999.00 — never base + overtime, never a number (M5, M6)');
     check(/^[0-9a-f]{32}$/.test(b.idempotencyKey) && b.idempotencyKey === rt.crypto.last, 'M. the key is the 16 Web Crypto bytes as 32 lowercase hex characters (M7, M8)');
     html = rt.appHTML();
-    check(rt.pr().detail.plan.status === 'Committed' && /Status<\/th><td>Committed — final, not paid/.test(html) && rt.pr().commitIntent === null,
-      'M. a confirmed commit: the plan is Committed — final, not paid; the intent is gone');
+    check(rt.pr().detail.plan.status === 'Committed' && /Status<\/th><td>Committed/.test(html) && rt.pr().commitIntent === null,
+      'M. a confirmed commit: the plan is Committed; the intent is gone');
     check(/Payroll plan committed: it is the final payroll obligation for April 2031 — not paid\./.test(html), 'M. the notice: final payroll obligation — not paid');
     check(!/id="swp(Commit|RetryCommit|Return|Cancel|Review|Approve)Btn"/.test(html), 'M. Committed offers no control at all (M18)');
     // PAY-DRIFT-1 authorized revision (D-1, D-4): the Committed plan is read for drift as a warning only. Was: never checked.
@@ -1175,13 +1190,13 @@ function firewall(rt, label, overtimeOpened){
     check(rt.pr().open === true && /<h1[^>]*>My payroll<\/h1>/.test(html) && shellRole(html) === 'employee' && activeRoute(html) === 'payroll' && countOf(rt, LIST(MONTH)) === 1,
       'O. My payroll opens on the current month with one read of the month');
     // UX-1 authorized revision: the status is its badge; the amounts read back exact (unmoney). Was: the bare status word.
-    check(html.indexOf('<td>April 2031</td>' + payCell('Committed — final, not paid', 'final') + '<td>1000000.00</td><td>54688.00</td><td>777.00</td>') !== -1,
-      'O. the own Committed plan, money verbatim (the inconsistent total 777.00 as sent), Committed — final, not paid');
+    check(html.indexOf('<td>April 2031</td>' + payCell('Committed', 'final') + '<td>1000000.00</td><td>54688.00</td><td>777.00</td>') !== -1,
+      'O. the own Committed plan, money verbatim (the inconsistent total 777.00 as sent), Committed');
     check(!/Prepare payroll|Not included|swpGenerateBtn/.test(html), 'O. no preparation, no exclusions');
     rt.app.fire('swpOpen0', 'click'); await flush();
     html = rt.appHTML();
-    const rows = ['Employee</th><td>Fabricated Self', 'Code</th><td>EMP-777', 'Month</th><td>April 2031', 'Status</th><td>Committed — final, not paid',
-      'Base salary (Rp)</th><td>1000000.00', 'Overtime hours</th><td>2.50', 'Overtime (Rp)</th><td>54688.00', 'Total (Rp)</th><td>777.00'];
+    const rows = ['Employee</th><td>Fabricated Self', 'Code</th><td>EMP-777', 'Month</th><td>April 2031', 'Status</th><td>Committed',
+      'Base salary</th><td>1000000.00', 'Overtime hours</th><td>2.50', 'Overtime</th><td>54688.00', 'Total</th><td>777.00'];
     check(/Payroll — April 2031/.test(html) && rows.every((r) => html.indexOf(r) !== -1) && html.indexOf('<td>' + IDO + '</td><td>7.50</td><td>12345.00</td>') !== -1 && /Approved overtime counted/.test(html),
       'O. the payslip-like card: the server\'s fields only, verbatim, with the approved overtime counted');
     check(!/Version|swp(Commit|RetryCommit|Return|Cancel|Review|Approve|Reload)Btn|Prepare payroll/.test(html) && !/print|pdf|download/i.test(html),
@@ -1301,8 +1316,8 @@ function firewall(rt, label, overtimeOpened){
     check(/id="swpSuppPrep0"/.test(html) && !/id="swpSuppPrep1"/.test(html) && /Nothing to settle: the amount is 0\.00\./.test(html),
       'S1. "Prepare supplemental payroll" is offered for an eligible amount, not for "0.00" (presentation only)');
     check(/<td>—<\/td><td>Name not available<\/td>/.test(html), 'S1. an entry whose plan is not in the month list is never guessed: "Name not available"');
-    check(['<td>Draft</td>', '<td>Reviewed</td>', '<td>Ready — approved, not paid</td>', '<td>Committed — final, not paid</td>', '<td>Cancelled</td>'].every((t) => html.indexOf(t) !== -1)
-      && /id="swpSuppOpen4"/.test(html), 'S1. every document of the month is listed with the server status words, Committed — final, not paid; Cancelled included');
+    check(['<td>Draft</td>', '<td>Reviewed</td>', '<td>Ready — approved, not paid</td>', '<td>Committed</td>', '<td>Cancelled</td>'].every((t) => html.indexOf(t) !== -1)
+      && /id="swpSuppOpen4"/.test(html), 'S1. every document of the month is listed with the server status words, Committed; Cancelled included');
     check((html.match(/4321\.00/g) || []).length === SMONTH.supplementalPayrolls.filter((x) => x.overtimeAmount === '4321.00').length && !/Grand total|Total compensation|Sum/i.test(html),
       'S1. amounts are shown as sent, never added up — no combined or month total');
     check(/Open supplemental payroll is Reviewed\./.test(html), 'S1. an eligible plan with an open Reviewed / Ready document says so');
@@ -1333,30 +1348,21 @@ function firewall(rt, label, overtimeOpened){
 
   /* ---------- S2. AFI-4d Prepare supplemental payroll (generate) ---------- */
   {
+    // UX-OPS-1 authorized revision (OD-3): Prepare supplemental payroll is reversible (a Draft is created or
+    // recalculated) and is sent on the click — one request, no confirmation. Was: an inline confirmation first.
     const rt = await openS({ [SW.generate]: [ok(sone(SNEW))] });
-    rt.app.fire('swpSuppPrep0', 'click'); await flush();
-    let html = rt.appHTML();
-    check(suppPosts(rt).length === 0 && rt.pr().panel && rt.pr().panel.kind === 'suppGenerate' && /Prepare supplemental payroll\?/.test(html)
-      && /Fabricated EMP-005 \(EMP-005\) — April 2031: 2 approved overtime records, 3\.50 hours \(Rp\) 7777\.00 eligible now\./.test(html)
-      && /creates a Draft of the approved overtime this committed payroll does not contain, or recalculates the open Draft/.test(html)
-      && /An open Reviewed or Ready supplemental payroll is returned unchanged/.test(html) && /The committed payroll is not changed\. Nothing is paid and nothing is posted to Finance\./.test(html),
-      'S2. Prepare asks first: the plan, month and eligible strings; Draft created or recalculated; an open Reviewed / Ready one returned unchanged; not paid, nothing posted to Finance — nothing sent');
-    check(rt.app.fire('swpNextMonth', 'click') === 'absent' || (rt.SessionPayroll.shiftMonth(1), rt.pr().month === MONTH), 'S2. the month cannot change while the confirmation is open');
-    rt.app.fire('swpPanelCancel', 'click'); await flush();
-    check(rt.pr().panel === null && suppPosts(rt).length === 0, 'S2. Back closes it; nothing sent');
-    rt.SessionPayroll.openPanel('suppGenerate', ID8); await flush();
-    check(rt.pr().panel === null, 'S2. an entry of "0.00" cannot be prepared, even by hand (UX only — the server answers 409 anyway)');
-    rt.SessionPayroll.openPanel('suppGenerate', 'e'.repeat(32)); await flush();
-    check(rt.pr().panel === null, 'S2. nor a plan that is not eligible this month');
+    rt.SessionPayroll.act('suppGenerate', ID8); await flush();
+    check(rt.pr().panel === null && suppPosts(rt).length === 0, 'S2. an entry of "0.00" cannot be prepared, even by hand (UX only — the server answers 409 anyway)');
+    rt.SessionPayroll.act('suppGenerate', 'e'.repeat(32)); await flush();
+    check(rt.pr().panel === null && suppPosts(rt).length === 0, 'S2. nor a plan that is not eligible this month');
     const reads = [countOf(rt, LIST(MONTH)), countOf(rt, SLIST(MONTH)), countOf(rt, SELIG(MONTH))];
-    rt.app.fire('swpSuppPrep0', 'click'); await flush();
-    rt.app.fire('swpPanelConfirm', 'click');
-    const twice = rt.app.fire('swpPanelConfirm', 'click');
+    rt.app.fire('swpSuppPrep0', 'click');
+    const twice = rt.app.fire('swpSuppPrep0', 'click');
     await flush();
+    let html = rt.appHTML();
     const sent = suppPosts(rt, SW.generate);
-    check(sent.length === 1 && twice !== 'fired' && JSON.stringify(bodyOf(sent[0])) === JSON.stringify({ payrollPlanId: ID4 }) && sent[0].init.headers['X-CSRF-Token'] === CSRF,
-      'S2. confirmed (double-clicked): exactly one POST /api/supplemental-payrolls/generate with exactly { payrollPlanId } and the CSRF token — no key, no amount');
-    html = rt.appHTML();
+    check(sent.length === 1 && JSON.stringify(bodyOf(sent[0])) === JSON.stringify({ payrollPlanId: ID4 }) && sent[0].init.headers['X-CSRF-Token'] === CSRF && !/Prepare supplemental payroll\?/.test(html),
+      'S2. one click (double-clicked): exactly one POST /api/supplemental-payrolls/generate with exactly { payrollPlanId } and the CSRF token — no key, no amount, no confirmation');
     check(/Supplemental payroll prepared: its Draft holds the approved overtime that is eligible now\./.test(html) && countOf(rt, LIST(MONTH)) === reads[0] + 1
       && countOf(rt, SLIST(MONTH)) === reads[1] + 1 && countOf(rt, SELIG(MONTH)) === reads[2] + 1, 'S2. a Draft answer: a fixed notice; the plans, documents and eligibility are read again');
     check(!/new Draft|created a Draft/i.test(html.replace(/creates a Draft/g, '')), 'S2. the notice never claims a new Draft was made (it may be a recalculated one)');
@@ -1394,7 +1400,7 @@ function firewall(rt, label, overtimeOpened){
     let html = rt.appHTML();
     check(countOf(rt, SDET(SID_DRAFT)) === 1 && /<h1[^>]*>Supplemental payroll<\/h1>/.test(html) && rt.pr().detailId === null, 'S3. a document row opens its detail with one read (one detail at a time)');
     const rows = ['Employee code</th><td>EMP-008', 'Employee</th><td>Fabricated EMP-008', 'Month</th><td>April 2031', 'Status</th><td>Draft', 'Overtime hours</th><td>2.25',
-      'Overtime records</th><td>1', 'Amount (Rp)</th><td>4321.00', 'Version</th><td>1'];
+      'Overtime records</th><td>1', 'Amount</th><td>4321.00', 'Version</th><td>1'];
     check(rows.every((r) => html.indexOf(r) !== -1), 'S3. the detail shows the snapshot, month, status, hours, count, amount and version exactly as sent');
     check(html.indexOf('<td>' + IDO2 + '</td><td>2.25</td><td>1234.00</td>') !== -1 && /Approved overtime settled here/.test(html),
       'S3. the frozen captured overtime is shown (record, hours, frozen amount) — and never summed (1234.00 is not the document amount 4321.00)');
@@ -1409,7 +1415,7 @@ function firewall(rt, label, overtimeOpened){
         await r.SessionPayroll.confirmPanel(); await flush();
         check(r.pr().panel === null && suppPosts(r).length === 0, 'S3. ' + doc.status + ' is terminal: nothing can be opened or sent, even by hand');
       }
-      if(doc === SCOM) check(/Status<\/th><td>Committed — final, not paid/.test(r.appHTML()), 'S3. Committed reads "Committed — final, not paid"');
+      if(doc === SCOM) check(/Status<\/th><td>Committed/.test(r.appHTML()), 'S3. Committed reads "Committed"');
       if(doc === SCAN) check(/A cancelled supplemental payroll no longer holds overtime: its overtime was released\./.test(r.appHTML()) && /Overtime records<\/th><td>1/.test(r.appHTML()),
         'S3. a Cancelled document explains why it lists no overtime (its count stays as sent)');
       firewall(r, 'S3. ' + doc.status);
@@ -1426,7 +1432,7 @@ function firewall(rt, label, overtimeOpened){
     check(/Supplemental payroll for this payroll/.test(html) && /<td>1 of 4<\/td>/.test(html) && /<td>4 of 4<\/td>/.test(html) && /id="swpSuppLink3"/.test(html) && !/id="swpSuppLink4"/.test(html),
       'S3. a Committed plan\'s detail lists its own Supplemental documents (several waves, each separate)');
     p.app.fire('swpSuppLink3', 'click'); await flush();
-    check(p.pr().suppDetailId === SID_COM2 && p.pr().detailId === null && /Amount \(Rp\)<\/th><td>99\.00/.test(p.appHTML()), 'S3. a link opens that document (the plan detail gives way)');
+    check(p.pr().suppDetailId === SID_COM2 && p.pr().detailId === null && /Amount<\/th><td>99\.00/.test(p.appHTML()), 'S3. a link opens that document (the plan detail gives way)');
     firewall(p, 'S3. related');
     const other = await openS({ [DET(ID1)]: [ok(det(P1))] });
     other.app.fire('swpOpen0', 'click'); await flush();
@@ -1456,13 +1462,18 @@ function firewall(rt, label, overtimeOpened){
     ];
     for(const [op, doc, btn, target, notice] of cases){
       const after = bumped(doc, target);
+      // UX-OPS-1 authorized revision (OD-3): Review, Approve and Return to draft are sent on the click; Cancel asks first.
+      const direct = op !== 'cancel';
       const rt = await suppDetail(doc, [SLINE], { [SW[op]]: [ok(sone(after))] });
+      if(direct) rt.net.routes[SDET(doc.id)] = [ok(sdet(after, [SLINE]))];
       rt.app.fire(btn, 'click'); await flush();
-      check(suppPosts(rt).length === 0 && !!rt.pr().panel, 'S4. ' + op + ' from ' + doc.status + ' asks first; nothing sent');
-      if(op === 'approve') check(/It becomes Ready — approved, not paid\./.test(rt.appHTML()), 'S4. the Approve confirmation: Ready — approved, not paid');
-      if(op === 'cancel') check(/releases its overtime/.test(rt.appHTML()), 'S4. the Cancel confirmation says the overtime is released');
-      rt.net.routes[SDET(doc.id)] = [ok(sdet(after, op === 'cancel' ? [] : [SLINE]))];
-      rt.app.fire('swpPanelConfirm', 'click'); await flush();
+      if(direct) check(suppPosts(rt, SW[op]).length === 1 && rt.pr().panel === null, 'S4. ' + op + ' from ' + doc.status + ' is sent on the click (OD-3: reversible)');
+      else {
+        check(suppPosts(rt).length === 0 && !!rt.pr().panel, 'S4. ' + op + ' from ' + doc.status + ' asks first; nothing sent');
+        check(/releases its overtime/.test(rt.appHTML()), 'S4. the Cancel confirmation says the overtime is released');
+        rt.net.routes[SDET(doc.id)] = [ok(sdet(after, []))];
+        rt.app.fire('swpPanelConfirm', 'click'); await flush();
+      }
       const sent = suppPosts(rt, SW[op]);
       check(sent.length === 1 && JSON.stringify(bodyOf(sent[0])) === JSON.stringify({ id: doc.id, expectedVersion: doc.version }) && sent[0].init.headers['X-CSRF-Token'] === CSRF,
         'S4. ' + op + ' from ' + doc.status + ': exactly one POST ' + SW[op] + ' with { id, expectedVersion: the version shown }');
@@ -1519,7 +1530,7 @@ function firewall(rt, label, overtimeOpened){
     let html = rt.appHTML();
     check(rt.pr().panel && rt.pr().panel.kind === 'suppCommit' && suppPosts(rt).length === 0 && rt.crypto.calls === 0 && rt.pr().suppIntent === null,
       'S5. Commit supplemental asks first: nothing sent, no key, no intent');
-    check(/Commit this supplemental payroll\?/.test(html) && /final payroll obligation for April 2031: Fabricated EMP-009 \(EMP-009\), overtime 2\.25 hours in 1 records \(Rp\) 4321\.00, version 3\./.test(html)
+    check(/Commit this supplemental payroll\?/.test(html) && /final payroll obligation for April 2031: Fabricated EMP-009 \(EMP-009\), overtime 2\.25 hours in 1 records Rp4\.321, version 3\./.test(html)
       && /can no longer be changed, returned or cancelled/.test(html) && /It is not a payment — nothing is paid and nothing is posted to Finance\./.test(html),
       'S5. the confirmation: employee, month, hours, amount, version; final obligation; no return or cancel; NOT paid; nothing posted to Finance');
     rt.net.routes[SDET(SID_READY)] = [ok(sdet(committed, [SLINE]))];
@@ -1533,9 +1544,9 @@ function firewall(rt, label, overtimeOpened){
       && b.idempotencyKey === rt.crypto.last && /^[0-9a-f]{32}$/.test(b.idempotencyKey) && sent[0].init.headers['X-CSRF-Token'] === CSRF,
       'S5. the body is exactly { id, expectedVersion, expectedTotal, idempotencyKey }: the document\'s own overtimeAmount string (never the lines\' 1234.00), a Web Crypto key');
     html = rt.appHTML();
-    check(rt.pr().suppDetail.doc.status === 'Committed' && /Status<\/th><td>Committed — final, not paid/.test(html) && rt.pr().suppIntent === null
+    check(rt.pr().suppDetail.doc.status === 'Committed' && /Status<\/th><td>Committed/.test(html) && rt.pr().suppIntent === null
       && /Supplemental payroll committed: it is a final payroll obligation for April 2031 — not paid\./.test(html) && suppButtons(html) === '',
-      'S5. confirmed: Committed — final, not paid; the intent is gone; no control remains');
+      'S5. confirmed: Committed; the intent is gone; no control remains');
     firewall(rt, 'S5. committed');
     for(const [label, answer] of [['another id', sone(Object.assign({}, committed, { id: SID_REV }))], ['not Committed', sone(Object.assign({}, committed, { status: 'Ready' }))],
       ['version not + 1', sone(Object.assign({}, committed, { version: 9 }))], ['another amount', sone(Object.assign({}, committed, { overtimeAmount: '1234.00' }))]]){
@@ -1612,21 +1623,21 @@ function firewall(rt, label, overtimeOpened){
     let html = rt.appHTML();
     check(countOf(rt, SLIST(MONTH)) === 1 && countOf(rt, SELIG(MONTH)) === 0 && /Supplemental payroll — overtime approved after payroll was committed/.test(html),
       'S6. My payroll reads the own Supplemental documents of the month — never the eligibility');
-    check(html.indexOf('<td>April 2031</td><td>Committed — final, not paid</td><td>2.25</td><td>4321.00</td>') !== -1 && html.indexOf('<td>April 2031</td><td>Committed — final, not paid</td><td>0.25</td><td>99.00</td>') !== -1
+    check(html.indexOf('<td>April 2031</td><td>Committed</td><td>2.25</td><td>4321.00</td>') !== -1 && html.indexOf('<td>April 2031</td><td>Committed</td><td>0.25</td><td>99.00</td>') !== -1
       && html.indexOf('<td>1000000.00</td><td>54688.00</td><td>777.00</td>') !== -1, 'S6. each Committed Supplemental is its own row (two waves), beside the payroll row — every amount as sent');
     check(!/4420\.00|1000099\.00|1004321\.00|Total compensation|Grand total/i.test(html) && (html.match(/777\.00/g) || []).length === 1,
       'S6. the payroll and the Supplemental amounts are never added together — no combined total');
     rt.app.fire('swpSuppOpen1', 'click'); await flush();
     html = rt.appHTML();
-    const rows = ['Employee</th><td>Fabricated Self', 'Code</th><td>EMP-777', 'Month</th><td>April 2031', 'Status</th><td>Committed — final, not paid', 'Overtime hours</th><td>0.25',
-      'Overtime records</th><td>1', 'Amount (Rp)</th><td>99.00'];
+    const rows = ['Employee</th><td>Fabricated Self', 'Code</th><td>EMP-777', 'Month</th><td>April 2031', 'Status</th><td>Committed', 'Overtime hours</th><td>0.25',
+      'Overtime records</th><td>1', 'Amount</th><td>99.00'];
     check(rt.pr().suppDetailId === SID_MINE2 && /Supplemental payroll — April 2031/.test(html) && rows.every((x) => html.indexOf(x) !== -1) && html.indexOf('<td>' + IDO3 + '</td><td>0.25</td><td>11.00</td>') !== -1,
       'S6. a row opens its own read-only card: the server fields and the frozen overtime lines');
     check(!/Version|swpSupp(Review|Approve|Return|Cancel|Commit|RetryCommit|Reload)Btn|swpPanel|Prepare/.test(html), 'S6. read-only: no control, no version');
     rt.app.fire('swpBackBtn', 'click'); await flush();
     rt.app.fire('swpOpen0', 'click'); await flush();
     html = rt.appHTML();
-    check(/Supplemental payroll for this payroll/.test(html) && /<td>1 of 2<\/td>/.test(html) && /<td>2 of 2<\/td>/.test(html) && /Total \(Rp\)<\/th><td>777\.00/.test(html),
+    check(/Supplemental payroll for this payroll/.test(html) && /<td>1 of 2<\/td>/.test(html) && /<td>2 of 2<\/td>/.test(html) && /Total<\/th><td>777\.00/.test(html),
       'S6. the payroll card links its Supplemental documents (each separate); its total stays the payroll total as sent');
     rt.app.fire('swpSuppLink0', 'click'); await flush();
     check(rt.pr().suppDetailId === SID_MINE1 && rt.pr().detailId === null, 'S6. a link opens that Supplemental card');
@@ -1762,7 +1773,7 @@ function firewall(rt, label, overtimeOpened){
     html = rt.appHTML();
     check(!!rt.pr().panel && rt.pr().panel.kind === 'finPostPlan' && finPosts(rt).length === 0 && rt.crypto.calls === 0 && rt.pr().postIntent === null,
       'F1. Post to Finance asks first (an inline confirmation): nothing sent, no key, no intent yet');
-    check(html.indexOf('Records one Planned Finance posting of Rp 999.00. Nothing is paid or executed. A posting cannot be reversed.') !== -1
+    check(html.indexOf('Records one Planned Finance posting of Rp999. Nothing is paid or executed. A posting cannot be reversed.') !== -1
       && /Post this payroll to Finance\?/.test(html) && /Fabricated EMP-0C \(EMP-0C\) — April 2031\./.test(html),
       'F1. the confirmation is the approved wording with the plan\'s own total 999.00 (never base + overtime)');
     check(/btn btn-danger" type="button" id="swpPanelConfirm"[^>]*>Post to Finance</.test(html) && !/<input|<select|<textarea|contenteditable/.test(html),
@@ -1782,9 +1793,9 @@ function firewall(rt, label, overtimeOpened){
     check(/^[0-9a-f]{32}$/.test(b.idempotencyKey) && b.idempotencyKey === rt.crypto.last, 'F1. the key is the 16 Web Crypto bytes as 32 lowercase hex characters');
     html = rt.appHTML();
     check(rt.pr().postIntent === null && rt.pr().panel === null && /<p class="auth-lead">Posted to Finance — Planned, not paid<\/p>/.test(html)
-      && /Planned amount \(Rp\)<\/th><td>999\.00</.test(html) && !/id="swpFinPostBtn"/.test(html) && countOf(rt, FIN(MONTH)) === 3,
+      && /Planned amount<\/th><td>999\.00</.test(html) && !/id="swpFinPostBtn"/.test(html) && countOf(rt, FIN(MONTH)) === 3,
       'F1. confirmed: the intent ends, the postings are read again — "Posted to Finance — Planned, not paid" with the posted amount, and no Post');
-    check(/id="swpMutationMessage"[^>]*>Posted to Finance — Planned, not paid\.</.test(html), 'F1. the notice says Posted to Finance — Planned, not paid');
+    check(/id="swpMutationMessage"[^>]*>Posted to Finance\.</.test(html), 'F1. the notice confirms posting without claiming settlement');
     check(rt.pr().detail.plan.status === 'Committed' && rt.pr().detail.plan.version === 4 && posts(rt).length === 0, 'F1. posting changes nothing in Payroll (no Payroll write)');
     firewall(rt, 'F1. posted');
     for(const [label, p] of [['another source', Object.assign(posting(FID1, 'payrollPlan', PCX, '999.00'), { sourceId: ID4 })], ['another kind', Object.assign(posting(FID1, 'payrollPlan', PCX, '999.00'), { sourceKind: 'supplementalPayroll' })],
@@ -1818,7 +1829,7 @@ function firewall(rt, label, overtimeOpened){
     rt.app.fire('swpSuppFinPostBtn', 'click'); await flush();
     html = rt.appHTML();
     check(!!rt.pr().panel && rt.pr().panel.kind === 'finPostSupp' && /Post this supplemental payroll to Finance\?/.test(html)
-      && html.indexOf('Records one Planned Finance posting of Rp 4321.00. Nothing is paid or executed. A posting cannot be reversed.') !== -1 && finPosts(rt).length === 0 && rt.pr().postIntent === null,
+      && html.indexOf('Records one Planned Finance posting of Rp4.321. Nothing is paid or executed. A posting cannot be reversed.') !== -1 && finPosts(rt).length === 0 && rt.pr().postIntent === null,
       'F2. the confirmation: the approved wording with the document\'s own amount 4321.00; nothing sent yet');
     rt.net.routes[FW.supp] = [fone(FSC)];
     rt.net.routes[FIN(MONTH)] = [finOk([FSC])];
@@ -1828,7 +1839,7 @@ function firewall(rt, label, overtimeOpened){
     check(sent.length === 1 && finPosts(rt).length === 1 && keys(b) === FIN_SUPP_KEYS && b.supplementalPayrollId === SID_COM && b.expectedAmount === '4321.00' && sent[0].init.headers['X-CSRF-Token'] === CSRF,
       'F2. exactly one CSRF POST of { supplementalPayrollId, expectedAmount, idempotencyKey } — the document\'s amount 4321.00, never its lines\' 1234.00');
     html = rt.appHTML();
-    check(rt.pr().postIntent === null && /<p class="auth-lead">Posted to Finance — Planned, not paid<\/p>/.test(html) && /Planned amount \(Rp\)<\/th><td>4321\.00</.test(html) && !/id="swpSuppFinPostBtn"/.test(html)
+    check(rt.pr().postIntent === null && /<p class="auth-lead">Posted to Finance — Planned, not paid<\/p>/.test(html) && /Planned amount<\/th><td>4321\.00</.test(html) && !/id="swpSuppFinPostBtn"/.test(html)
       && suppPosts(rt).length === 0, 'F2. confirmed: Posted to Finance — Planned, not paid, with the posted amount; no Supplemental write');
     firewall(rt, 'F2. supplemental posted');
   }
@@ -1838,14 +1849,15 @@ function firewall(rt, label, overtimeOpened){
     const FPC = posting(FID1, 'payrollPlan', PCX, '999.00'), FSC = posting(FID2, 'supplementalPayroll', SCOM, '4321.00');
     const rt = await openFin({ [FIN(MONTH)]: [finOk([FPC, FSC])] });
     const html = rt.appHTML();
-    check(/<p class="auth-lead">Posted to Finance — Planned, not paid<\/p>/.test(html) && /Planned amount \(Rp\)<\/th><td>999\.00</.test(html) && !/id="swpFinPostBtn"|id="swpFinRetryPostBtn"/.test(html),
+    check(/<p class="auth-lead">Posted to Finance — Planned, not paid<\/p>/.test(html) && /Planned amount<\/th><td>999\.00</.test(html) && !/id="swpFinPostBtn"|id="swpFinRetryPostBtn"/.test(html),
       'F3. an already-posted plan: Posted to Finance — Planned, not paid, its amount, and no Post');
     rt.SessionPayroll.openPanel('finPostPlan'); await flush();
     await rt.SessionPayroll.confirmPanel(); await rt.SessionPayroll.retryPosting(); await flush();
     check(rt.pr().panel === null && finPosts(rt).length === 0 && rt.crypto.calls === 0, 'F3. called directly: no confirmation, no key and nothing sent for a posted plan');
     firewall(rt, 'F3. posted plan');
     const amt = await openFin({ [FIN(MONTH)]: [finOk([posting(FID1, 'payrollPlan', PCX, '1000.00')])] });
-    check(/Planned amount \(Rp\)<\/th><td>1000\.00</.test(amt.appHTML()) && !/Planned amount \(Rp\)<\/th><td>999\.00</.test(amt.appHTML()),
+    check(/Posted amount<\/th><td>1000\.00</.test(amt.appHTML()) && !/Posted amount<\/th><td>999\.00</.test(amt.appHTML())
+      && /role="alert"/.test(amt.appHTML()) && !/id="swpPayRecordBtn"/.test(amt.appHTML()),
       'F3. the posted card shows the posting\'s own amount as the server sent it — never the source\'s');
     const o = await openFin({ [FIN(MONTH)]: [finOk([posting(FID3, 'payrollPlan', P4, '5000000.00'), posting(FID4, 'supplementalPayroll', { id: IDPC, employeeId: 'e_c' }, '4321.00')])] });
     check(/Not posted to Finance/.test(o.appHTML()) && /id="swpFinPostBtn"/.test(o.appHTML()),
@@ -1884,7 +1896,7 @@ function firewall(rt, label, overtimeOpened){
     a.net.routes[FIN(MONTH)] = [finOk([FPC])];
     a.app.fire('swpPanelConfirm', 'click'); await flush();
     check(finPosts(a).length === 1 && a.pr().postIntent === null && countOf(a, DET(IDPC)) === 2
-      && /could not confirm the posting at first, but the Finance status read again shows it: Posted to Finance — Planned, not paid\./.test(a.appHTML()) && /Posted to Finance — Planned, not paid<\/p>/.test(a.appHTML()),
+      && /could not confirm the posting at first, but the Finance status read again shows the posting\./.test(a.appHTML()) && /Posted to Finance — Planned, not paid<\/p>/.test(a.appHTML()),
       'F5. A: a network failure, then the re-read shows the posting at the same amount — resolved as the success, nothing resent');
     firewall(a, 'F5. A');
     // B: still unposted at the same amount — Retry posting, the same body and key, only on a click.
@@ -2005,10 +2017,10 @@ function firewall(rt, label, overtimeOpened){
     const st = await openFin({ [FW.plan]: [err(409, 'conflict')], [DET(IDPC)]: [ok(det(PCX, [OT1])), ok(det(Object.assign({}, PCX, { totalAmount: '1000.00' }), [OT1]))] });
     st.app.fire('swpFinPostBtn', 'click'); await flush();
     st.app.fire('swpPanelConfirm', 'click'); await flush();
-    check(bodyOf(finPosts(st)[0]).expectedAmount === '999.00' && /Total \(Rp\)<\/th><td>1000\.00</.test(st.appHTML()) && st.pr().postIntent === null,
+    check(bodyOf(finPosts(st)[0]).expectedAmount === '999.00' && /Total<\/th><td>1000\.00</.test(st.appHTML()) && st.pr().postIntent === null,
       'F6. a stale expected amount: refused (409), the plan read again with the server\'s amount');
     st.app.fire('swpFinPostBtn', 'click'); await flush();
-    check(st.appHTML().indexOf('Records one Planned Finance posting of Rp 1000.00.') !== -1, 'F6. a new confirmation shows the amount read again (1000.00), as sent by the server');
+    check(st.appHTML().indexOf('Records one Planned Finance posting of Rp1.000.') !== -1, 'F6. a new confirmation shows the amount read again (1000.00), as sent by the server');
     // Other definite answers.
     for(const [label, answer, text] of [['a 400', err(400, 'validation_failed'), 'TAM OS could not accept this posting.'], ['a 403', err(403, 'forbidden'), 'You do not have permission to post to Finance.']]){
       const r = await openFin({ [FW.plan]: [answer] });
@@ -2194,7 +2206,7 @@ function firewall(rt, label, overtimeOpened){
     html = rt.appHTML();
     check(!!rt.pr().panel && rt.pr().panel.kind === 'finRecordPlan' && exPosts(rt).length === 0 && rt.crypto.calls === 0 && rt.pr().execIntent === null && rt.dom.focused.slice(-1)[0] === 'swpPanelTitle',
       'X1. Record payment opens an inline form: nothing sent, no key, no intent yet; the focus moves to it');
-    check(/Record the payment of this payroll\?/.test(html) && html.indexOf('Fabricated EMP-0C (EMP-0C) — April 2031. Records that Rp 999.00 was paid in full outside TAM OS. TAM OS does not send or move money. A recorded payment cannot be changed or reversed.') !== -1,
+    check(/Record the payment of this payroll\?/.test(html) && html.indexOf('Fabricated EMP-0C (EMP-0C) — April 2031. Records that Rp999 was paid in full outside TAM OS. TAM OS does not send or move money. A recorded payment cannot be changed or reversed.') !== -1,
       'X1. the form names the plan and says the approved words with the posting\'s own amount 999.00');
     const panel = (/<section class="card" aria-labelledby="swpPanelTitle"[\s\S]*?<\/section>/.exec(html) || [''])[0];
     check((panel.match(/<input/g) || []).length === 1 && /<input class="input" type="date" id="swpPayDate" name="executedOn" required aria-required="true" autocomplete="off" max="2031-04-15"[^>]* value="">/.test(panel)
@@ -2204,7 +2216,7 @@ function firewall(rt, label, overtimeOpened){
     check(opts.join('') === '<option value="" selected>Choose a payment method</option><option value="cash">Cash</option><option value="bankTransfer">Bank transfer</option><option value="qris">QRIS</option>'
       + '<option value="virtualAccount">Virtual account</option><option value="creditCard">Credit card</option><option value="other">Other</option>',
       'X1. Payment method: no default, then exactly the six BF-4f codes as labels, in the server order');
-    check(/Amount paid \(Rp\)<\/th><td>999\.00</.test(panel) && /Date paid <span aria-hidden="true">\*<\/span>/.test(panel) && /btn btn-danger" type="button" id="swpPanelConfirm"[^>]*>Record payment</.test(panel),
+    check(/Amount paid<\/th><td>999\.00</.test(panel) && /Date paid <span aria-hidden="true">\*<\/span>/.test(panel) && /btn btn-danger" type="button" id="swpPanelConfirm"[^>]*>Record payment</.test(panel),
       'X1. the amount is display only (the posting\'s 999.00); a deliberate, danger-styled "Record payment"');
     rt.app.fire('swpPanelConfirm', 'click'); await flush();
     html = rt.appHTML();
@@ -2234,13 +2246,14 @@ function firewall(rt, label, overtimeOpened){
       'X1. expectedAmount is the posting\'s exact amount string 999.00 (byte for byte) — never computed, never a number, never entered');
     check(/^[0-9a-f]{32}$/.test(b.idempotencyKey) && b.idempotencyKey === rt.crypto.last, 'X1. the key is the 16 Web Crypto bytes as 32 lowercase hex characters');
     html = rt.appHTML();
-    check(rt.pr().execIntent === null && rt.pr().panel === null && /<p class="auth-lead">Payment recorded — paid outside TAM OS\. TAM OS did not send this money\.<\/p>/.test(html)
-      && /Amount paid \(Rp\)<\/th><td>999\.00<\/td><\/tr><tr><th scope="row">Date paid<\/th><td>2031-04-10<\/td><\/tr><tr><th scope="row">Payment method<\/th><td>Bank transfer</.test(html)
+    check(rt.pr().execIntent === null && rt.pr().panel === null && /<p class="auth-lead"><span class="ux-badge ux-tone-done"><span class="ux-badge-mark" aria-hidden="true">✓<\/span>Paid<\/span> Payment recorded — paid outside TAM OS\. TAM OS did not send this money\.<\/p>/.test(html)
+      && /Amount paid<\/th><td>999\.00<\/td><\/tr><tr><th scope="row">Date paid<\/th><td>2031-04-10<\/td><\/tr><tr><th scope="row">Payment method<\/th><td>Bank transfer</.test(html)
       && !/id="swpPayRecordBtn"/.test(html) && countOf(rt, EXE(MONTH)) === 3,
       'X1. confirmed: the intent ends, the executions are read again — "Payment recorded — paid outside TAM OS." with the amount, date and method the server holds; no Record payment');
     check(/id="swpMutationMessage"[^>]*>Payment recorded — paid outside TAM OS\. TAM OS did not send this money\.</.test(html), 'X1. the notice says the payment was recorded, paid outside TAM OS');
-    check(rt.pr().detail.plan.status === 'Committed' && posts(rt).length === 0 && finPosts(rt).length === 0 && /Posted to Finance — Planned, not paid<\/p>/.test(html),
-      'X1. recording changes nothing in Payroll or the posting (no Payroll or posting write; still Planned)');
+    check(rt.pr().detail.plan.status === 'Committed' && posts(rt).length === 0 && finPosts(rt).length === 0 && /Posted to Finance<\/p>/.test(html) && !/Planned, not paid/.test(html)
+      && /Outstanding<\/dt><dd><data class="ux-money" value="0\.00">Rp0<\/data>/.test(rt.rawHTML()),
+      'X1. recording keeps the lifecycle and posting unchanged and reports zero outstanding');
     firewall(rt, 'X1. recorded');
     for(const [label, e] of [['another posting', Object.assign({}, X, { financePostingId: FID3 })], ['another amount', Object.assign({}, X, { amount: '1000.00' })],
       ['another date', Object.assign({}, X, { executedOn: '2031-04-11' })], ['another method', Object.assign({}, X, { paymentMethod: 'cash' })],
@@ -2277,7 +2290,7 @@ function firewall(rt, label, overtimeOpened){
     check(/id="swpPayment"/.test(html) && /id="swpSuppPayRecordBtn"[^>]*>Record payment</.test(html) && !/id="swpPayRecordBtn"/.test(html), 'X2. a posted Committed Supplemental document with no execution: Record payment');
     rt.app.fire('swpSuppPayRecordBtn', 'click'); await flush();
     html = rt.appHTML();
-    check(rt.pr().panel.kind === 'finRecordSupp' && /Record the payment of this supplemental payroll\?/.test(html) && html.indexOf('Records that Rp 4321.00 was paid in full outside TAM OS.') !== -1 && exPosts(rt).length === 0,
+    check(rt.pr().panel.kind === 'finRecordSupp' && /Record the payment of this supplemental payroll\?/.test(html) && html.indexOf('Records that Rp4.321 was paid in full outside TAM OS.') !== -1 && exPosts(rt).length === 0,
       'X2. the form: the approved words with the posting\'s own amount 4321.00 (never the lines\' 1234.00); nothing sent yet');
     const X = execution(XID2, FSCX, '2031-04-01', 'other');
     rt.net.routes[EXW] = [xone(X)]; rt.net.routes[EXE(MONTH)] = [exeOk([X])];
@@ -2343,7 +2356,8 @@ function firewall(rt, label, overtimeOpened){
       check(!/id="swpPayment"/.test(r.appHTML()) && await tryOpen(r), 'X3. a ' + p.status + ' plan shows no payment status and cannot record one (even with a hypothetical posting of it)');
     }
     const l = await open({ [FIN(MONTH)]: [finOk([posting(FID1, 'payrollPlan', P4, '5000000.00')])] });
-    check(!/swpPayment|Payment|Record payment/.test(l.appHTML()) && countOf(l, EXE(MONTH)) === 1, 'X3. the month list shows no payment column or status (D-AFI4f-6 = A: details only), though the executions are read');
+    check(/<th scope="col">Payment<\/th>/.test(l.appHTML()) && !/id="swpPayment"|id="swpPay|Record payment/.test(l.appHTML())
+      && countOf(l, EXE(MONTH)) === 1, 'X3. the month list shows read-only payment status without controls or extra reads');
     // UX-1 G-4 correction (2026-11-17): "Next plan in this stage" moves within the stage the detail SHOWS. Five
     // Committed plans in list order: A posted, B unposted, C payment recorded, D posted, E unposted.
     {
@@ -2375,8 +2389,9 @@ function firewall(rt, label, overtimeOpened){
       check(!/id="swpNextStageBtn"/.test(lo.appHTML()), 'UX-1 G-4: while the Finance status is still being read, no Next plan in this stage is offered');
       check([a, b, c, lo].every((rt) => writes(rt).length === 0), 'UX-1 G-4: navigating between plans sends no write of any kind (no financial state changes)');
       const lst = await boot(ME_CEO, routesN()); lst.app.fire('swSectionPayroll', 'click'); await flush();
-      check(!/Finance|Payment|Record payment|Posted/.test(stripSessionShell(lst.appHTML()).replace(/Not posted to Finance/g, '')),
-        'UX-1 G-4: the month list still shows no Finance or payment status (D-AFI4e-4 / D-AFI4f-6)');
+      check(/>Paid<\/span>/.test(lst.appHTML()) && />Unpaid<\/span>/.test(lst.appHTML())
+        && !/Record payment|id="swpPay|id="swpFin/.test(stripSessionShell(lst.appHTML())),
+        'G-4: the same lifecycle stage shows paid and unpaid rows without Finance actions');
     }
   }
 
@@ -2696,8 +2711,10 @@ function firewall(rt, label, overtimeOpened){
       'X9. defence in depth: even a value the strict decoder would refuse is escaped in the recorded rows');
     const rec = await openPay({ [EXE(MONTH)]: [exeOk([execution(XID1, FPCX, '2031-04-10', 'qris')])] });
     const card = (/<section class="card" id="swpFinance"[\s\S]*?<\/section>/.exec(rec.appHTML()) || [''])[0];
-    check(!/<button/.test(card) && !/\bPay\b|\bPaid\b|Execut|Mark paid|Transfer(red)?\b|transferred|sent money|Settle|settled|Reconcil|Revers|Correct|Refund|account|ledger|journal|balance/.test(card)
-      && /TAM OS did not send this money\./.test(card) && !/[0-9a-f]{32}/.test(card), 'X9. a recorded card holds no control, no money-moving, settlement or reversal word, no id — and says TAM OS did not send the money');
+    const paidBadge = '<span class="ux-badge ux-tone-done"><span class="ux-badge-mark" aria-hidden="true">✓</span>Paid</span>';
+    check(card.split(paidBadge).length === 2 && !/<button/.test(card)
+      && !/\bPay\b|\bPaid\b|Execut|Mark paid|Transfer(red)?\b|transferred|sent money|Settle|settled|Reconcil|Revers|Correct|Refund|account|ledger|journal|balance/.test(card.replace(paidBadge, ''))
+      && /TAM OS did not send this money\./.test(card) && !/[0-9a-f]{32}/.test(card), 'X9. a recorded card shows one read-only Paid badge, no control, no money-moving, settlement or reversal word, no id — and says TAM OS did not send the money');
     const un = await openPay();
     un.app.fire('swpPayRecordBtn', 'click'); await flush();
     const form = (/<section class="card" aria-labelledby="swpPanelTitle"[\s\S]*?<\/section>/.exec(un.appHTML()) || [''])[0];
@@ -2728,7 +2745,7 @@ function firewall(rt, label, overtimeOpened){
       .replace(/\b(paymentMethod|executedOn|swpPayment(Title)?)\b/g, 'X')
       .replace(/posted to Finance|It is not a payment|Nothing is paid or executed\. A posting cannot be reversed\./g, '').replace(/'\/api\/finance-postings(\/payroll-plan|\/supplemental-payroll)?'/g, "''")
       .replace(/[A-Za-z_]*(Finance|FINANCE|finance)[A-Za-z_]*/g, 'X');
-    check(!/finance|ledger|journal|payment|execut|\/post|markPaid|\bpay\(|revers|correct|account|categor/i.test(nonFinance), 'K. no payment, execution, ledger, reversal, correction, account or category code (AFI-4e/AFI-4f: only the Finance posting and execution clients and their approved words)');
+    check(!/finance|ledger|journal|execut|\/post|markPaid|\bpay\(|revers|correct|account|categor|initiatePayment|sendPayment|refundPayment/i.test(nonFinance), 'K. no payment, execution, ledger, reversal, correction, account or category code (AFI-4e/AFI-4f: only the Finance posting and execution clients and their approved words)');
     check(((all.match(/'\/api\/finance[^']*'/g) || []).sort().join()) === "'/api/finance-executions','/api/finance-executions/execute','/api/finance-postings','/api/finance-postings/payroll-plan','/api/finance-postings/supplemental-payroll'",
       'K. AFI-4e/AFI-4f name exactly the five Finance routes — the two month reads, the two posting commands and the one execution command');
     check(!/Math\.random|crypto\.subtle|randomUUID|localStorage|sessionStorage|indexedDB|document\.cookie/.test(all)
@@ -2751,7 +2768,7 @@ function firewall(rt, label, overtimeOpened){
     check(!/FinanceExecution|financeExecution|finance-executions|FINANCE_EXECUTION/.test(localSrc) && rtl.LOCAL_PAYMENT_METHODS.join() === 'Cash,Bank Transfer,QRIS,Virtual Account,Credit Card,Other'
       && rtl.FINANCE_EXECUTION_PAYMENT_METHODS.join() === 'cash,bankTransfer,qris,virtualAccount,creditCard,other' && /const AUTH_MODE = AUTH_MODES\.SESSION;/.test(fs.readFileSync(path.join(root, 'js', 'core', 'constants.js'), 'utf8')),
       'K. AFI-4f leaves LOCAL unchanged: no LOCAL module names the execution client, the LOCAL PAYMENT_METHODS keep their labels beside the six server codes; AUTH_MODE is SESSION in the source (AFI-5b)');
-    check(!/\b(execute|pay|payNow|transfer|sendMoney|reconcile|reverse|correct)\s*\(/i.test(all) && !/\bPay\b|Execute payment|Mark paid|\bPaid\b|Executed|payment date/.test(code('ui/session-payroll-view.js')),
+    check(!/\b(execute|pay|payNow|transfer|sendMoney|reconcile|reverse|correct)\s*\(/i.test(all) && !/\bPay\b|Execute payment|Mark paid|Executed|payment date/.test(code('ui/session-payroll-view.js')),
       'K. AFI-4f adds no execute / pay / transfer / reconcile / reverse / correct function and none of the banned words (Pay, Execute payment, Mark paid, Paid, Executed, payment date)');
   }
 

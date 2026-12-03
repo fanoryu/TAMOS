@@ -17,6 +17,9 @@ Release, so v2.11.0 above remains the latest published release. Its artifact is 
 `tam-os-v3.0.0-package.zip` (no single-file artifact), running in `AUTH_MODE` SESSION against the same-origin backend
 under `server/`; it holds the Core SESSION areas only (the LOCAL modules stay in source for Phased Full Parity and are
 not reachable in the shipped SESSION shell). `SCHEMA_VERSION` 6, `ACTIONS` 21. Not deployed (Gate D, Gate R HOLD).
+*(Current figures, final candidate 2026-12-03: `ACTIONS` 24, 67 routes, database schema head 42; the installation
+archive `TAM-OS-NEXT-v3.0.0.zip` wraps the package with the private backend — see [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
+and [`docs/STATUS.md`](docs/STATUS.md).)*
 
 **Prior release — v2.10.0 (Governed Workspace):** published and intact, now the prior release (no longer
 Latest). It was **originally published** (2026-08-11) from the predecessor repository `fanoryu/TAM-OS` —
@@ -98,6 +101,18 @@ the post is optional, under the pinned `ApiClient` exception noted under D-AFI4b
 frontend module `js/core/session-csv.js` (after `js/core/session-home.js`): the one browser-side CSV writer of the
 CEO's Transactions, Financial dashboard and Audit month exports; it reads, sends and stores nothing. No route, ACTION,
 migration or schema change; payroll and the consolidated total are never exported.)*
+*(UX-OPS-1 and F-01..F-04, v3.0.0 final candidate, 2026-12-03 — release integration branch, not merged, not deployed.
+Five new frontend modules load after every store and client they call and before `js/core/auth-boot.js` (which clears
+them at sign-out): `js/core/session-batch.js` (one sequential per-record runner for bulk payroll, the overtime
+worksheet and payments; at most one batch, a fresh read before every write, an unknown outcome stops the batch; F-01
+reserves the runner synchronously before the worksheet's first request), `js/core/session-overtime-batch.js` (Monthly
+Overtime Worksheet), `js/core/session-payments.js` (Payment Execution Center over the existing posting, execution and
+request-payment calls), `js/ui/session-batch-view.js` and `js/ui/session-payments-view.js`. Order lives in
+`tools/module-order.js` and `index.html`; frontend package 49 files. Backend: F-04 adds
+`OvertimeStore::hasApprovedEquivalent` (`APPROVED_EQUIVALENT_SQL`, `LOCK IN SHARE MODE`), called by
+`OvertimeService::approve` under the employee lock; a match answers 409 (`possible_duplicate` in the log). No route,
+ACTION, migration or schema change (head 0042). Preferences: `js/boot/theme-boot.js` stores only theme and sidebar
+state under `tam_ui_prefs_v1`, exposed as `window.TamUiPrefs`. Installation staging: `tools/deployment/stage-rc.js`.)*
 **Presentation architecture (UX-002A / UX-002B):** the application shell is mounted once by
 `renderShell()` and persists; ordinary navigation replaces only the content inside `#main`
 (`renderView()`) and reapplies the nav's derived state in place (`syncShellState()`), with `render()`

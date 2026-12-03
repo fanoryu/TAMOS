@@ -718,8 +718,12 @@ function firewall(rt, label){
   };
   for(const [m, who] of [[ME_CEO, 'CEO'], [ME_EMP, 'Employee']]){
     const rt = await acct(m);
-    check(/id="authAccountBtn"[^>]*aria-expanded="false"[^>]*>Account security<\/button><button class="btn" id="authSignOutBtn"/.test(rt.appHTML()) && /<div class="head-controls"><button class="btn" id="authAccountBtn"/.test(rt.appHTML()),
-      'WP-1 ' + who + ': "Account security" sits beside Sign out in a wrapping .head-controls row; the panel is closed');
+    // Owner GO 2026-12-01 (4.3) authorized revision: Account security, the theme and Sign out are in the sidebar
+    // profile menu, in that order, once each, and not in the page head. Was: beside Sign out in .head-controls.
+    check(/<div class="sidebar-profile-menu" id="swProfileMenu" role="group" aria-label="Account" hidden><p class="sidebar-profile-who">Signed in as <strong>[^<]*<\/strong>\.<\/p><button class="btn" id="authAccountBtn"[^>]*aria-expanded="false"[^>]*>Account security<\/button><div class="sidebar-theme"[\s\S]*?<\/div><button class="btn" id="authSignOutBtn"/.test(rt.appHTML())
+      && (rt.appHTML().match(/id="authAccountBtn"/g) || []).length === 1 && (rt.appHTML().match(/id="authSignOutBtn"/g) || []).length === 1
+      && !/class="head-controls"><button class="btn" id="authAccountBtn"/.test(rt.appHTML()),
+      'WP-1 ' + who + ': "Account security" sits before the theme and Sign out in the sidebar profile menu (once each, not in the page head); the panel is closed');
     const before = rt.net.calls.length;   // UX-1 authorized revision: the landing Home reads come first. Was: exactly 2 calls.
     rt.AuthBoot.openAccount('menu');
     check(acc(rt).panel === 'menu' && /id="authAcctPanel"/.test(rt.appHTML()) && /id="authAcctPwBtn"/.test(rt.appHTML()) && /id="authAcctAllBtn"/.test(rt.appHTML())

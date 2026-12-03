@@ -4,8 +4,42 @@
 
 Not deployed and not released: entries here are merged into `main` (or proposed for merge) but are not part of any
 published release, and none is on a production host. Hostinger stays NO-GO; Gate D, Gate R and v3.0.0 stay on HOLD.
+Status words in older entries such as "not merged" or "proposed for merge" are kept as recorded; AWP-05, ARCH-OT-1,
+PAY-DRIFT-1 and CR-01 are merged into `main` (PRs #100–#103).
 
 ### Added
+- **v3.0.0 final candidate — UX-OPS-1 operational simplification and release-blocker corrections (release
+  integration branch; not merged, not deployed, not released).** Developed under Owner GOs of 1–2 December 2026 on
+  top of `1a597ea` (PR #112), independently reviewed, and frozen (feature freeze 2 December 2026).
+  - *Batch operations (CEO).* Monthly Overtime Worksheet (`js/core/session-overtime-batch.js`): one grid per month
+    to enter, submit, review and approve overtime for many employees. Bulk payroll (`js/core/session-batch.js`,
+    `js/ui/session-batch-view.js`): select plans and run one payroll step over all of them; each action decides its
+    own eligible rows and reports eligible, skipped and the reason. Payment Execution Center
+    (`js/core/session-payments.js`, `js/ui/session-payments-view.js`): one queue of posted payroll and Approved finance
+    requests; the CEO confirms that payment was made outside TAM OS, and each row is still one server write. Batches
+    run one record at a time over the existing single-record API (per record, never all-or-nothing); an unknown
+    outcome stops the batch. No route, ACTION or migration was added.
+  - *Employees and export.* Searchable, filterable employee list; CSV export keeps the existing neutralisation rules.
+  - *Presentation.* Compact SESSION layout, Rupiah display form (`Rp5.000.000`), display-only step trackers,
+    sidebar navigation icons (own SVG drawings), motion and interaction polish, persisted light/dark theme and
+    sidebar state (one whitelisted key `tam_ui_prefs_v1`) and a profile menu. Sign-out also clears batch,
+    worksheet, payment-queue and employee-list memory.
+  - *F-01.* A worksheet submission reserves its rows synchronously before the first request, so a double click or a
+    repeated action cannot submit the same rows twice.
+  - *F-03.* Batch overtime approval passes each record's current status, so eligible rows are no longer skipped.
+  - *F-04 (server).* `OvertimeService::approve` refuses (409, logged `possible_duplicate`) while another record of
+    the same employee, month, day and hours is already Approved; the check runs under the employee lock, so two
+    concurrent approvals cannot both pass. The UI leaves possible duplicates out of bulk proposals and marks them.
+    Policy (Owner, 2 December 2026): overtime for the same employee and date is consolidated into one record before
+    approval. Limitations are listed in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
+  - *Installation (F-02/F-02R, HIGH-01/HIGH-02).* `tools/deployment/PANDUAN-INSTALASI.md` (Owner installation guide,
+    Bahasa Indonesia) with the exact-tree update, maintenance gate and recovery procedure;
+    `tools/deployment/stage-rc.js` stages the installation candidate deterministically;
+    `tools/deployment/sql/05-bootstrap-recovery-grants.sql` holds the column-level CEO break-glass recovery grants.
+  - *Tests.* New `tools/verify-ux-ops1-runtime.js` (in CI), `tools/test-enterprise-session.js`,
+    `tools/authz-action-oracle.js` and `server/tests/Db/OvertimeDuplicateTest.php`; affected harnesses re-pinned
+    (rationale in `tools/stage1-regression-notes.md`). Database schema stays 42 (no migration 0043);
+    `SCHEMA_VERSION` (6) and `APP_VERSION` (3.0.0) are unchanged.
 - **AWP-05 — CEO CSV export (not merged, not deployed, not released).** OD-13 = A (Owner GO 2026-11-21): the SESSION
   CEO can export the Transactions list, the Financial dashboard and the Audit month shown as a UTF-8 CSV (BOM, CRLF,
   RFC 4180), built in the browser from the read already made (new module `js/core/session-csv.js`). Formula-leading

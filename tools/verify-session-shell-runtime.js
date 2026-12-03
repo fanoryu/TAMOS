@@ -233,7 +233,8 @@ const EXPECT = {
   // item after Payroll. Was: no Home; the CEO's Overtime under More, before Payroll; the Employee's My overtime first.
   // I4 authorized revision (Owner GO 2026-11-18, ADR-016): the last Finance item — CEO Finance Requests, Employee My
   // reimbursements. Was: transactions:Transactions last for the CEO; overtime:My overtime last for the Employee.
-  ceo: [['dashboard', ['home:Home']], ['people', ['main:Employees']], ['finance', ['finance:Overview', 'payroll:Payroll', 'overtime:Overtime', 'transactions:Transactions', 'requests:Finance Requests']], ['system', ['audit:Activity Log']]],
+  // UX-OPS-1 authorized revision (Owner GO 2026-12-02): the CEO's Payments after Finance Requests. Was: Finance Requests last.
+  ceo: [['dashboard', ['home:Home']], ['people', ['main:Employees']], ['finance', ['finance:Overview', 'payroll:Payroll', 'overtime:Overtime', 'transactions:Transactions', 'requests:Finance Requests', 'payments:Payments']], ['system', ['audit:Activity Log']]],
   employee: [['dashboard', ['home:Home']], ['people', ['main:My profile']], ['finance', ['payroll:My payroll', 'overtime:My overtime', 'requests:My reimbursements']]]
 };
 const modelShape = (m) => m ? m.groups.map((g) => [g.id, g.items.map((i) => i.id + ':' + i.label)]) : null;
@@ -260,8 +261,10 @@ async function suite(mutate){
     // UX-1 authorized revision: the Dashboard group reads Home for both roles. Was: no Home group.
     t(labels === (role === 'ceo' ? 'Home,People,Finance,System' : 'Home,People,My work') && (role === 'ceo' || !/>Finance</.test(rt.appHTML())),
       'R-1 ' + role + ': group labels are ' + (role === 'ceo' ? 'Home, People, Finance, System' : 'Home, People, My work (no "Finance" heading for an Employee)'));
-    t(new RegExp('Signed in as <strong>' + (role === 'ceo' ? 'CEO' : 'Employee') + '</strong>').test(shell ? shell.content : '') && /id="authSignOutBtn"/.test(shell ? shell.content : ''),
-      'R-6 ' + role + ': the card names the /me role beside Sign out');
+    // Owner GO 2026-12-01 (4.3) authorized revision: the account moved from the card head to the sidebar profile menu
+    // (parsed exactly by session-shell-chrome.js). Was: 'Signed in as' and Sign out in shell.content.
+    t(!!shell && shell.profile.name === (role === 'ceo' ? 'CEO' : 'Employee') && /id="authSignOutBtn"/.test(shell.profile.signOut) && !/authSignOutBtn|Signed in as/.test(shell.content),
+      'R-6 ' + role + ': the sidebar profile menu names the /me account beside Sign out; the card no longer repeats them');
     // UX-1 authorized revision: both roles land on Home; My profile is an Employee nav item only. Was: the landing h1.
     t(/<h1[^>]*>Home<\/h1>/.test(rt.appHTML()) && (role === 'employee' ? /My profile/.test(rt.appHTML()) : !/My profile/.test(rt.appHTML())),
       'R-7 ' + role + ': "My profile" appears only for an Employee (U-1A guard)');
@@ -379,11 +382,11 @@ async function suite(mutate){
   {
     const rt = await boot(ME_CEO, mutate);
     const el = (id) => rt.app.querySelector('#' + id) || { attrs: {}, focus: () => {} };
-    const out = el('authSignOutBtn'); out.focus();
+    const out = el('authTitle'); out.focus();
     const from = rt.dom.log.length;
     rt.resize(true);
     t(el('sidebar').attrs.inert === '' && rt.dom.doc.activeElement === out && !rt.dom.log.slice(from).some((x) => /^focus:/.test(x)),
-      'A11y resize 2: focus outside the sidebar (Sign out) -> mobile width leaves focus where it is; the sidebar turns inert');
+      'A11y resize 2: focus outside the sidebar (the page heading; was Sign out, which 4.3 moved into the sidebar) -> mobile width leaves focus where it is; the sidebar turns inert');
     rt.resize(false);
     t(!('inert' in el('sidebar').attrs) && !('aria-hidden' in el('sidebar').attrs) && el('navHamburger').attrs['aria-expanded'] === 'false'
       && rt.dom.doc.activeElement === out && !rt.dom.log.slice(from).some((x) => /^focus:/.test(x)),
@@ -431,9 +434,9 @@ async function suite(mutate){
     t(!('inert' in el('sidebar').attrs) && rt.SessionShellDrawer.held === true,
       'A11y rescue F3: focus moving within the sidebar keeps it focusable (still held)');
     rt.dom.noFocus.clear();
-    el('authSignOutBtn').focus();
-    rt.app.fire('sidebar', 'focusout', { relatedTarget: el('authSignOutBtn') });
-    t(el('sidebar').attrs.inert === '' && el('sidebar').attrs['aria-hidden'] === 'true' && rt.SessionShellDrawer.held === false && rt.dom.doc.activeElement === el('authSignOutBtn'),
+    el('authTitle').focus();
+    rt.app.fire('sidebar', 'focusout', { relatedTarget: el('authTitle') });
+    t(el('sidebar').attrs.inert === '' && el('sidebar').attrs['aria-hidden'] === 'true' && rt.SessionShellDrawer.held === false && rt.dom.doc.activeElement === el('authTitle'),
       'A11y rescue F3: once focus leaves the held sidebar it becomes inert and aria-hidden (recovered); focus untouched');
     rt.dom.noFocus.add('navHamburger'); rt.dom.noFocus.add('main');
     rt.resize(false); el('swSectionMain').focus(); rt.resize(true); // held again: every attempt fails
@@ -523,10 +526,10 @@ async function suite(mutate){
       'WR R5: both targets refuse -> focus left as it is, exactly two attempts, no throw, no loop >> ' + focusLog(rt, from).join(','));
   }
   for(const me of [ME_CEO, ME_EMP]){
-    // R6 — focus elsewhere (Sign out, #main) never moves, in every order; nor body reached from elsewhere.
+    // R6 — focus elsewhere (the page heading, #main; was Sign out until 4.3 moved it into the sidebar) never moves, in every order; nor body reached from elsewhere.
     for(const mode of ['A', 'B', 'S']){
       const { rt, el } = await atMobile(me);
-      const out = el('authSignOutBtn'); out.focus();
+      const out = el('authTitle'); out.focus();
       const from = rt.dom.log.length;
       rt.toDesktop(mode); await frame();
       const { rt: rt2, el: el2 } = await atMobile(me);
@@ -534,10 +537,10 @@ async function suite(mutate){
       const from2 = rt2.dom.log.length;
       rt2.toDesktop(mode); await frame();
       t(rt.dom.doc.activeElement === out && focusLog(rt, from).length === 0 && rt2.dom.doc.activeElement === main && focusLog(rt2, from2).length === 0,
-        'WR R6 ' + me.role + ' ' + mode + ': focus on Sign out or #main is never moved by the desktop change');
+        'WR R6 ' + me.role + ' ' + mode + ': focus on the page heading or #main is never moved by the desktop change');
     }
     const { rt, el } = await atMobile(me);
-    el('navHamburger').focus(); el('authSignOutBtn').focus();       // Tab away: focusin elsewhere clears hamLast
+    el('navHamburger').focus(); el('authTitle').focus();       // Tab away: focusin elsewhere clears hamLast
     rt.dom.doc.activeElement = rt.dom.doc.body;                       // later lost for another reason
     const from = rt.dom.log.length;
     rt.toDesktop('S'); await frame();
@@ -622,8 +625,8 @@ async function suite(mutate){
     const a = m({ principalType: 'ceo' }), b = m({ principalType: 'ceo' });
     t(a !== b && Object.isFrozen(a) && Object.isFrozen(a.groups) && a.groups.every((g) => Object.isFrozen(g) && Object.isFrozen(g.items) && g.items.every(Object.isFrozen)) && a.home === 'home',
       'the model is a new deeply frozen value each call, home "home" (UX-1; was "main")');
-    t(Object.isFrozen(rt.SESSION_ROUTES) && rt.SESSION_ROUTES.length === 8 && rt.SESSION_ROUTES.every((r) => Object.isFrozen(r) && Object.isFrozen(r.labels)),
-      'SESSION_ROUTES is frozen: exactly the eight SESSION routes (I4 added Finance Requests; was seven: UX-1 added Home; UI-INT-1 split Finance into Overview and Transactions; was six)');
+    t(Object.isFrozen(rt.SESSION_ROUTES) && rt.SESSION_ROUTES.length === 9 && rt.SESSION_ROUTES.every((r) => Object.isFrozen(r) && Object.isFrozen(r.labels)),
+      'SESSION_ROUTES is frozen: exactly the nine SESSION routes (UX-OPS-1 added Payments; was eight: I4 added Finance Requests; was seven: UX-1 added Home; UI-INT-1 split Finance into Overview and Transactions; was six)');
   }
   return out;
 }
