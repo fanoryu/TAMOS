@@ -847,51 +847,61 @@ require('./verify-doc-status.js').verify(root, meta, check);
 check(!/version-3\.0\.0/.test(readmeSrc),
   'README.md carries no v3.0.0 version badge (the version badge tracks the published release)');
 // REPO-1 — CANONICAL REPOSITORY SLUG.
-// The canonical repository is fanoryu/TAM-OS-Next. The predecessor fanoryu/TAM-OS is retained as a
-// read-only archive and is still referenced legitimately as provenance (PROVENANCE.md, release history,
-// the archived Release assets), so its mention is NOT forbidden — what matters is that the CURRENT-STATE
-// slug is unambiguously the canonical one.
+// The canonical repository is fanoryu/TAMOS (REPO-2: renamed from fanoryu/TAM-OS-Next on 2026-12-04;
+// same repository, history, tags and Releases). The predecessor fanoryu/TAM-OS is retained as
+// provenance and is still referenced legitimately (PROVENANCE.md, release history, the archived Release
+// assets), and so is the former name fanoryu/TAM-OS-Next in dated records — neither mention is
+// forbidden. What matters is that the CURRENT-STATE slug is unambiguously the canonical one.
 //
-// The previous guard tested /fanoryu\/TAM-OS/ against README, which a plain substring match also
-// satisfies for "fanoryu/TAM-OS-Next" — so it could not distinguish the two repositories at all and
-// would have passed either way. These checks pin the distinction explicitly, using a negative
-// lookahead so "fanoryu/TAM-OS" only counts when it is NOT followed by "-Next".
-const CANONICAL_SLUG = /fanoryu\/TAM-OS-Next/;
+// The predecessor pattern keeps its negative lookahead so "fanoryu/TAM-OS" only counts when it is NOT
+// followed by "-Next" (the former name of this repository, never the predecessor). The canonical slug
+// is anchored on a word boundary so neither former slug can satisfy it.
+const CANONICAL_SLUG = /fanoryu\/TAMOS\b/;
 const PREDECESSOR_SLUG = /fanoryu\/TAM-OS(?!-Next)/;
 check(!/fanoryu\/TAM-Intelligence-OS/.test(readmeSrc + securitySrc + issueCfg),
   'current-state docs (README/SECURITY/issue-template) carry no retired fanoryu/TAM-Intelligence-OS slug');
 check(CANONICAL_SLUG.test(readmeSrc),
-  'README.md names the canonical repository slug fanoryu/TAM-OS-Next');
-// The CI badge must report THIS repository's status, never the archived predecessor's.
-check(/!\[CI\]\(https:\/\/github\.com\/fanoryu\/TAM-OS-Next\/actions\/workflows\/ci\.yml\/badge\.svg/.test(readmeSrc)
-  && !/!\[CI\]\(https:\/\/github\.com\/fanoryu\/TAM-OS\/actions/.test(readmeSrc),
-  'README.md CI badge points at the canonical repository, not the predecessor');
+  'README.md names the canonical repository slug fanoryu/TAMOS');
+check(CANONICAL_SLUG.test(securitySrc) && !/canonical repository `fanoryu\/TAM-OS-Next`/.test(securitySrc),
+  'SECURITY.md scopes its policy to the canonical repository fanoryu/TAMOS, not the former name');
+// The CI badge must report THIS repository's status, never the archived predecessor's or the former name.
+check(/!\[CI\]\(https:\/\/github\.com\/fanoryu\/TAMOS\/actions\/workflows\/ci\.yml\/badge\.svg/.test(readmeSrc)
+  && !/!\[CI\]\(https:\/\/github\.com\/fanoryu\/TAM-OS(-Next)?\/actions/.test(readmeSrc),
+  'README.md CI badge points at the canonical repository, not the predecessor or the former name');
+// Current pointers (links, badges, issue-template contact link) use the canonical slug. GitHub redirects
+// the former name today, but a redirect is not a pointer the repository controls.
+check(!/github\.com\/fanoryu\/TAM-OS-Next/i.test(readmeSrc + securitySrc + issueCfg + relNotes),
+  'README/SECURITY/RELEASE_NOTES/issue-template link the canonical github.com/fanoryu/TAMOS, not the former name');
 // Any surviving predecessor reference in README must be explicitly framed as predecessor/archive
 // provenance — never presented as this repository's current identity.
 check(!PREDECESSOR_SLUG.test(readmeSrc) || /predecessor repository/i.test(readmeSrc),
   'README.md frames every predecessor fanoryu/TAM-OS reference as predecessor/archive provenance');
-// PUBLIC-1 — PUBLIC-VISIBILITY POSTURE GUARD.
-// Once fanoryu/TAM-OS-Next is publicly viewable, the current-state operator docs must not regress to
-// claiming the repository ITSELF is private. This is a narrow, SEMANTIC guard: it targets only the
-// "this repository is private" family of assertions. It deliberately does NOT reject legitimate uses
-// of "private" — the private PREDECESSOR repository, the private production/company data layer, or any
-// historical discussion of when this repository used to be private (those never phrase it as
-// "repository is private").
-const PRIVATE_REPO_CLAIMS = [
-  [/\brepository is\s+\*{0,2}private\b/i, '"repository is private"'],
-  [/\brepository\s+remains\s+\*{0,2}private\b/i, '"repository remains private"'],
-  [/Private source repository/i, '"Private source repository" heading'],
+// PRIVATE-1 — PRIVATE-VISIBILITY POSTURE GUARD (replaces PUBLIC-1/PUBLIC-4; it is replaced, not dropped).
+// On 2026-12-04 the Owner made fanoryu/TAMOS private. The former guard forbade any claim that the
+// repository is private; that claim is now the true current state, so the guard is inverted. The
+// current-state operator docs must not claim the repository IS publicly viewable or offers GitHub
+// Private Vulnerability Reporting (unavailable on a private repository) — and must state the private
+// posture positively, because absence of the stale claim is not presence of the correct one.
+// Historical, dated wording ("was publicly viewable", "was PUBLIC", "kept as written") stays legitimate.
+const PUBLIC_REPO_CLAIMS = [
+  [/\brepository is\s+\*{0,2}publicly viewable\b/i, '"repository is publicly viewable"'],
+  [/\brepository\s+(is|remains)\s+\*{0,2}public\b/i, '"repository is/remains public"'],
+  [/`fanoryu\/TAMOS` is \*{0,2}PUBLIC\b/, '"fanoryu/TAMOS is PUBLIC"'],
+  [/Private Vulnerability Reporting\*{0,2} is \*{0,2}enabled/i, '"Private Vulnerability Reporting is enabled"'],
+  [/Publicly viewable source/i, '"Publicly viewable source" banner'],
 ];
-// PUBLIC-4 extends the guarded set to AI_CONTEXT.md — now that it carries the canonical public
-// repository-posture statement, it must not regress to claiming the repository itself is private
-// either. (aiContextSrc is read just below for the RELEASE-0B block; read it here so the guard can
-// run first without reordering that block's own use.)
 const aiContextSrcForPosture = read(path.join(root, 'AI_CONTEXT.md'));
 for (const [docName, docSrc] of [['README.md', readmeSrc], ['SECURITY.md', securitySrc], ['AI_CONTEXT.md', aiContextSrcForPosture]]) {
-  const hit = PRIVATE_REPO_CLAIMS.find(([re]) => re.test(docSrc));
-  check(!hit, `${docName} current-state posture does not claim the repository itself is private`
+  const hit = PUBLIC_REPO_CLAIMS.find(([re]) => re.test(docSrc));
+  check(!hit, `${docName} current-state posture does not claim the repository itself is public`
     + (hit ? ` (found ${hit[1]})` : ''));
 }
+check(/private repository `fanoryu\/TAMOS`/i.test(readmeSrc),
+  'README.md states the private posture of fanoryu/TAMOS positively');
+check(/This repository is \*\*private\*\*/.test(securitySrc),
+  'SECURITY.md states the private posture positively');
+check(/`fanoryu\/TAMOS`\*\*[^.]{0,80}\*\*PRIVATE\*\*/.test(aiContextSrcForPosture),
+  'AI_CONTEXT.md records the rename to fanoryu/TAMOS and the PRIVATE visibility');
 // RELEASE-0B — CANONICAL RE-PUBLICATION OF v2.10.0.
 //
 // v2.10.0 was ORIGINALLY published from the predecessor fanoryu/TAM-OS and is CANONICALLY

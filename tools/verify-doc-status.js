@@ -80,7 +80,7 @@ function assertions(src, meta, mode) {
   const { values, valid, sections, wellFormed, outside } = parse(src);
   const lines = renderedLines(src);
   const expected = {
-    repository: 'fanoryu/TAM-OS-Next', 'source-version': meta.version,
+    repository: 'fanoryu/TAMOS', 'source-version': meta.version,
     'source-auth-mode': mode, 'published-version': '2.11.0',
     'published-state': 'PUBLISHED-LATEST', 'candidate-state': 'PUBLISHED-PRERELEASE',
     'session-readiness': 'NOT-PRODUCTION-READY', 'ENG-C1': 'BLOCKED',

@@ -31,7 +31,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 
-const REPOSITORY = 'fanoryu/TAM-OS-Next';
+const REPOSITORY = 'fanoryu/TAMOS';
 const WORKFLOW_FILE = '.github/workflows/release.yml';
 const API_URL = 'https://api.github.com';
 const UPLOAD_ORIGIN = 'https://uploads.github.com';
@@ -653,7 +653,7 @@ async function selftest() {
   for (const [name, env, re] of [
     ['S6e other workflow revision', { GITHUB_WORKFLOW_SHA: 'd'.repeat(40) }, /workflow file/],
     ['S6f workflow from a branch', { GITHUB_WORKFLOW_REF: REPOSITORY + '/' + WORKFLOW_FILE + '@refs/heads/main' }, /workflow revision/],
-    ['S6g fork repository', { GITHUB_REPOSITORY: 'someone/TAM-OS-Next' }, /repository/],
+    ['S6g fork repository', { GITHUB_REPOSITORY: 'someone/TAMOS' }, /repository/],
     ['S6h manual dispatch', { GITHUB_EVENT_NAME: 'workflow_dispatch' }, /tag push/],
     ['S6i branch ref', { GITHUB_REF_TYPE: 'branch', GITHUB_REF: 'refs/heads/v3.0.0' }, /not a tag/],
     ['S6j tag differs from APP_VERSION', { GITHUB_REF_NAME: 'v3.0.1', GITHUB_REF: 'refs/tags/v3.0.1', GITHUB_WORKFLOW_REF: REPOSITORY + '/' + WORKFLOW_FILE + '@refs/tags/v3.0.1' }, /APP_VERSION/],
@@ -781,12 +781,12 @@ async function selftest() {
     for (const bad of [U.replace('uploads.github.com', 'uploads.github.com.evil.test') + '?name=x', U.replace('uploads.github.com', 'uploadsXgithub.com') + '?name=x',
       'http://uploads.github.com' + U.slice(UPLOAD_ORIGIN.length) + '?name=x', U.replace('https://', 'https://u:p@') + '?name=x', U + '?name=x#f',
       U + '?name=x&clobber=1', U + '?name=', U, U + '/extra?name=x', U.replace('/releases/100/', '/releases/1a/') + '?name=x',
-      U.replace(REPOSITORY, 'someone/TAM-OS-Next') + '?name=x', 'not a url']) {
+      U.replace(REPOSITORY, 'someone/TAMOS') + '?name=x', 'not a url']) {
       ok(!isUpload(bad), 'matcher: rejects upload lookalike ' + JSON.stringify(bad));
     }
     ok(releaseIdTarget(A + '100') === 100, 'matcher: exact release-by-id URL parsed');
     for (const bad of [A.replace('api.github.com', 'api.github.com.evil.test') + '100', A.replace('api.github.com', 'apiXgithub.com') + '100',
-      A + '100?x=1', A + '100#f', A + '100/assets', A + 'tags', A + '', A.replace(REPOSITORY, 'someone/TAM-OS-Next') + '100']) {
+      A + '100?x=1', A + '100#f', A + '100/assets', A + 'tags', A + '', A.replace(REPOSITORY, 'someone/TAMOS') + '100']) {
       ok(releaseIdTarget(bad) === null, 'matcher: rejects release-by-id lookalike ' + JSON.stringify(bad));
     }
   }

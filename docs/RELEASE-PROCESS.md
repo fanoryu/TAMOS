@@ -189,10 +189,10 @@ escalates past the guard's signal handler) can stop the job before the final `Re
    `Created draft release id …`, `Uploaded <asset> to draft …`, `Draft assets verified …`,
    `Published release id …` or `Release … published and verified`.
 2. List every release for the tag, drafts included. Drafts are visible only with push access:
-   `gh api 'repos/fanoryu/TAM-OS-Next/releases?per_page=100' --jq '.[] | select(.tag_name=="vX.Y.Z") | {id, draft, published_at, immutable}'`.
+   `gh api 'repos/fanoryu/TAMOS/releases?per_page=100' --jq '.[] | select(.tag_name=="vX.Y.Z") | {id, draft, published_at, immutable}'`.
 3. For each release found, read its assets and their reported metadata, and compare them with
    `dist/package-manifest.json` at the tagged commit:
-   `gh api repos/fanoryu/TAM-OS-Next/releases/<id> --jq '.assets[] | {name, state, size, digest}'`.
+   `gh api repos/fanoryu/TAMOS/releases/<id> --jq '.assets[] | {name, state, size, digest}'`.
 4. Work out the last **confirmed** stage:
    - no release → `pre-draft` or `draft-uncertain`;
    - a draft with fewer than the two exact assets, any asset not `uploaded`, or a missing or mismatched digest → `draft-left`;

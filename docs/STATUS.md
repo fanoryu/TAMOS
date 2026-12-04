@@ -15,7 +15,7 @@ Values describe this reviewed baseline, not automatically discovered production 
 
 | Key | Value |
 |---|---|
-| repository | fanoryu/TAM-OS-Next |
+| repository | fanoryu/TAMOS |
 | source-version | 3.0.0 |
 | source-auth-mode | SESSION |
 | published-version | 2.11.0 |
@@ -48,11 +48,18 @@ these restrictions only. It does not authorize a release, tag, deployment, host 
 and it accepts no residual risk. D-2 is a new Owner confirmation, distinct from the historical Gate D/R
 records, and adds no technical evidence.
 
+## Repository identity (2026-12-04)
+
+On 4 December 2026 the Owner renamed the repository from `fanoryu/TAM-OS-Next` to `fanoryu/TAMOS` and made it
+private. `main`, tags, Releases and PR history carried over unchanged; records before that date use the former
+name. On the current GitHub plan the private repository enforces no branch or tag ruleset and runs no code
+scanning or secret scanning; see [SECURITY.md](../SECURITY.md). The rename changed no gate, release or package.
+
 ## v3.0.0 software pre-release (Owner GO, 2026-12-03)
 
 On 3 December 2026 the Owner authorized merging PR #114 (true merge commit
 `93487f438090390a91b65dea98e273cb8ad6fa16`), the annotated tag `v3.0.0` on that commit, and a GitHub
-[pre-release](https://github.com/fanoryu/TAM-OS-Next/releases/tag/v3.0.0) with no release assets (the repository is
+[pre-release](https://github.com/fanoryu/TAMOS/releases/tag/v3.0.0) with no release assets (the repository is
 public; the installation archive is held privately). The pre-release is not marked Latest; v2.11.0 remains the
 Latest stable release. The `Release` workflow stays disabled and did not run. This GO authorized the software
 pre-release only. It did not lift D-2: release-v3.0.0 (as the production release gate), Gate D and Gate R stay
