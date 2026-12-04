@@ -1,0 +1,5 @@
+{
+  "purpose": "Files the Semgrep CE security scan must cover. tools/security/semgrep-gate.js fails as INCOMPLETE if any tracked file matching these extensions (outside the exclusions) is not scanned. Exclusions match the CodeQL configuration: built/frozen distribution history, the frozen v2.5.2 single file and vendored third-party code (tracked in tools/security/vendored-inventory.json instead).",
+  "extensions": [".js", ".php", ".yml", ".yaml"],
+  "exclude": ["dist", "vendor", "tam-intelligence-os-v2.5.2.html", ".semgrep", "tools/browser-qa/package-lock.json"]
+}

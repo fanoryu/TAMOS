@@ -1,0 +1,2549 @@
+{
+ "format": "tamos-semgrep-reviewed/2",
+ "reviewed": "2026-12-04",
+ "note": "One record per fingerprint; occurrences = how many matches of that exact rule/path/matched text were reviewed (a further copy fails the gate). status=reviewed: examined individually or by an exact rule/path category; status=triaged: pattern-level only, NOT reviewed — while any remain the gate reports NOT CLEAN. A changed finding gets a new fingerprint and fails the gate until reviewed.",
+ "findings": [
+  {
+   "fingerprint": "32fb7eb0a078b66180ca73d594d0cb3fcdf57c4e4d7d660943d68ae7fb76a124",
+   "rule": "yaml.github-actions.security.github-actions-mutable-action-tag",
+   "path": ".github/workflows/codeql.yml",
+   "status": "reviewed",
+   "verdict": "accepted-owner-instruction",
+   "reason": "codeql.yml is kept unchanged by Owner instruction (2026-12-04); its job is skipped while the repository is private. Pin when CodeQL is next changed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3d6b4240942222464f6d247320a2299e8a5a7938116de28f6ab0d8352b6ab362",
+   "rule": "yaml.github-actions.security.github-actions-mutable-action-tag",
+   "path": ".github/workflows/codeql.yml",
+   "status": "reviewed",
+   "verdict": "accepted-owner-instruction",
+   "reason": "codeql.yml is kept unchanged by Owner instruction (2026-12-04); its job is skipped while the repository is private. Pin when CodeQL is next changed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c9d5297dc042b1153ac2e003843b66ef582953045bd4054e4b9ff178447e99b7",
+   "rule": "yaml.github-actions.security.github-actions-mutable-action-tag",
+   "path": ".github/workflows/codeql.yml",
+   "status": "reviewed",
+   "verdict": "accepted-owner-instruction",
+   "reason": "codeql.yml is kept unchanged by Owner instruction (2026-12-04); its job is skipped while the repository is private. Pin when CodeQL is next changed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "be12d49ce68cf9f0784bc391c1682605eb7a44d907e04e59f6fea0a4e7495756",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/compare.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "f6c78eeb7b132373194118425d5a09b80edd39f4ca5c64a0d43c2995b280aa97",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/compare.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "29ca5513917fa309c7d0438163008edfc1fff9868e112986225fa10454a3b2f7",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/compare.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a279c3500bf08fefa32b840faf77bdca91791af089e83d7a4bc58612f7c278d3",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/compare.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "53ce9abc6b65d04cae8406dfa8a4547222bf32cbc5bee857077abb96f19d3719",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/executive-dashboard.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c2ee02b9014fb0930fc0076cd41f8dd30c954cd356fc9e55bf29c522234f574a",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/executive-dashboard.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "66ab912a2ed70150906cd49550545fd56d48cfb75a2f12943c69d7ebaa446c3b",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/executive-dashboard.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "7631b4e64bf477ccb88adbd76c76100297990ae7acc77196f4748bd2796e0f50",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/executive-dashboard.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "241874823a13ddc5f7695213e327829015d7e2bfdcbde22bff278d9ccdecab36",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/executive-insights.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e27e106dbdfab574e9bc720f3517bfd2efe85117c0f0a1618a557481d627bf04",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/executive-insights.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3110f2c1678731f4c59b3809c5b93e66401c1a9a9263827a5e5468dc62f3892c",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/executive-insights.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "5a841e39fdffd376ef6f99c45e5d16ad5953aaf200879413935b0b624c911b4e",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/executive-insights.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b8df0514cdb814df86a3712514d7ee96588b830065a625d879ad980a2a529f52",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/plan-vs-actual.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d12a68e49e9f0e2da242457a4d69f67b9d85b71a68e4dfda1fe9fd90430bd724",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/plan-vs-actual.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "0178d2f10668f8b1f1c512c2f35e7810d536fb4ce297a2d4f23351029a68121b",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/plan-vs-actual.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c7633981e8b90d85cea9fc8a80fed9546f6d1083c07cf4a3ebc8beaa62522262",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/plan-vs-actual.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "0831d7a479ea02f7fd15b32c7caf9c70a05c541297bde3db7535c474899992a1",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "5cad5be188a8f32f9a3a172b83b46ed04d81a7276f4b9bc15fda7f60944bdf8a",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "8f1f2765d136d82bd5aa9b690bfe778bb588faf47f4edc7c582dc6d4fb29cf7f",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e6599cdcc5c2c00e0a8ee0c9dbf82d78f8396b5bc6a4ca510f3aa80b1ce73d03",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "f839ef0024c485609a4de8be52c0c36d01f6e18922b728db26b50f0f855a7ec3",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "450e927f4e4a142a81f6bdc944357836a06530577c31ac471c3c695ec3deadf5",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "45a3a714106c0da40a3a243856bd2914923848a3b4464a10199126fbf0ef49b0",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "68f3d7be04a6108deeb91185ee5e876371b014a506a7a0ab7e1a025ecc980e42",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c8a7ee9813324a76a59a78cc29a92d5b9b429ebf4026e24d8f5c5b13f7d481f0",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "ed8bfca9f88d4471b28301d32eddd1a7ccf2a4dec385bf5b4435f6406f3baf07",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/reports.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "09417f35a8dc72d1bb1f74a6c947ec1d3e38ffdbd8ec16fa5f6ce7295cc44024",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/trends.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "7abdc8c87c5a6dd6891690c2145473d977df5474c8d45fa368edcc0cda7113fa",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/trends.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "9a739dd28a69c024146a6d6afde54faaccc0bae69ccd2ec1a52376fee74ec30b",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/trends.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b9a2bb30d1d5b2b01a45d701c981a5f3ef391d5f75db5bfa6d2bdd41f1caad82",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/analytics/trends.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3f74dd5f4ebfe233449ba1e4b762f5941e2283c1f2d4aa57038bfb9d74a5034d",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/trends.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6638fa70adf93de5e207594e4eba585c161e4c7a7e0abedbd4b99fd204dc15e1",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/trends.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "86ca1edc991967212c31d3ef504d3e295d49a987df5ca40a2791edfb60777b6c",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/trends.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d552f39e937592cbd29d882e25d25e5690b48893c45c1a027014808a47affb9a",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/analytics/trends.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "936b2c9557e509730e953648b8e7c8fbbc772a5b15b9dbbc9b2655228215f06b",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "js/core/authz.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e3bf7709d1087a2429b7e7723425a00e2d5c71474f47c29368429e7e3d11ffd3",
+   "rule": "javascript.lang.security.audit.detect-redos",
+   "path": "js/core/employee-api.js",
+   "status": "reviewed",
+   "verdict": "accepted-low",
+   "reason": "Low (reviewed): EMAIL_PATTERN runs only after a 254-character printable-ASCII length check; client-side only.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "28d6b8d211422269364abde91329f418f6ff01c3d8af69bdadbe1acb2977c9de",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "js/core/session-employee.js",
+   "status": "reviewed",
+   "verdict": "accepted-low",
+   "reason": "Info (reviewed): lookup in an Object.freeze map keyed by an internal action kind; the server enforces authorization.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "869b7c6c79adee4d41ce76a714541dc1697409eccfcb22b91ea36a7ab3ea7710",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "js/core/session-overtime.js",
+   "status": "reviewed",
+   "verdict": "accepted-low",
+   "reason": "Info (reviewed): lookup in an Object.freeze map keyed by an internal action kind; the server enforces authorization.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "1b4afba8dd44dd540d6938d9e7aa878fe8813b23074a231045df08c659f4bbda",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "js/core/session-payroll.js",
+   "status": "reviewed",
+   "verdict": "accepted-low",
+   "reason": "Info (reviewed): lookup in an Object.freeze map keyed by an internal action kind; the server enforces authorization.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a4b2e027a7310a4c52d408bc5338f141399f62b7e6d6255555e0c57e381ffc85",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "js/core/session-payroll.js",
+   "status": "reviewed",
+   "verdict": "accepted-low",
+   "reason": "Info (reviewed): lookup in an Object.freeze map keyed by an internal action kind; the server enforces authorization.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "adb57ec5f769a3cd44b9d865eefccdb1dcf728beede472abffc5155820b4c247",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "js/domain/domain-layer.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3d8a320c3b76a93421d4bb1d343d75904297cdf6f6314f1001e2afdbb750cd7e",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/add-upload.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d2edf71436b7aca8e294b60977b6170ed07e9b9da19fc348f1af30c36960b395",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/add-upload.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "7fe2968ecf46aa021d2c386c6c2b3578239f9235afd7d9af2de42c3ff35346b8",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/add-upload.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "9f6c78ce90bf87e644f3c19cc4ec61650c291e7f1c5cebd29290cf18d1bbebb8",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/add-upload.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "4a4d25573d7e0af29d1a36a5e226db2509dced0d682ee2ff12f3325261f339cc",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/budget.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "f1e5d16345e08b73be7a052860732c58ed6b51cf462a8d0acd96c92d8e080788",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/budget.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "1d5e9e1ce0f49a005483886245be908dbac18c71cf92deac017e9c1049199d23",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/budget.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "90b8e301d553d0cad913f5284eff0390c4c3c4f02a9d356a295ed55767f3b10a",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/budget.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6166d10c2425cd7fea09f6e152cafcd4e47b756bb79363b4d9a069040c4eedf9",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/cashflow.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c34604cc0cb6975f2a34cc5a9c955f087525ec4897ef5fe9a3cfa5309fe68bdf",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/cashflow.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "89b503c2a3d65bd27fee6bb01bb83cfecb98e2841b0140524d254a216744be3f",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/cashflow.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "99eb09e2aaf2f9f29fc8c4f17aa54b75c412c466797597a5292bc04495a9231c",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/cashflow.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "37478e226c80f6dfef1f449154da8fe2d23c533171009a87018fd691d9343603",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/dashboard.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "ad0eeb5a4c404eb562beb0e0f20545e4cfa0e730636fcfa91f11d1445b2b3238",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/dashboard.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "17d1d234bfd382923ef4e4ceb0e1b3e5ce4bd22c5e142f4a01a84eeb12bcc824",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/dashboard.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d44c31a366573164211dd3ee09c594b77c8f7e5d6b1107f0320b940588be71f4",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/dashboard.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "26efb2b4733dbc27469fef25e1dc768b5b90f3f624e37060a1af0b9a461fbb33",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/execution-center.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6cb06e6d87579197d5a7f78709d79070ce6dd9d4d2535ea0c4dd7565e62d132d",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/execution-center.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "22892238a361089baf292ee34f1d4c1c78ba4c5612d06866ac1b728c412ed2c3",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/execution-center.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "60fc4e250876f1e6b2b3309aa6d829716ab7d7b64a3875a96fa8de34efce9f4a",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/execution-center.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "8e884db4380df1030996f8b0ae2878e827908ec691a53727b4c45f5c3b083927",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "js/finance/execution-center.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "395d6f7fba507f258e75c432d5210d410bc01dbf4ea0f8f3ff843fc9d0b0abad",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/transaction-modals.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "52e51ab3eb21fba1ac21dd4091721973bc257e8c294e3fc85cd817504c5a479b",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/transaction-modals.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c18c2e468836ccc5bd056ba9362169df8d8213db72a2c90683d64e7decc3ebb0",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/transaction-modals.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "0359bd3aed56d9ee12006069e3696fe92d187a3d3a9a936a25126c0cde532559",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/transaction-modals.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "72003483b5554159c2655738ce77f7cbf399e0d049e9795f3e4a67ad1ea84ec2",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/transaction-modals.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "949eff7d2edd60e069e1fd963c56c1d9691c41a2a4c4aa7ed9e365822353401d",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/transaction-modals.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "04c1a8778296c5f54324c8d2d9132ae58ede58f9154e9fb1dd7c42e12ac46e18",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/transactions.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "28186926011a5803b2751da1a89797c016b5e945194d9b3870a3f26c87039032",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/transactions.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c5e6d21188b79e5a3ed95945b051c2e647adb0d2ca2b2f0954a418c395f3cb23",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/finance/transactions.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3d72ace677e7fe1ac49e22086084216c5d564cf7e752f28ed83e712c1f5cb504",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/transactions.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "af5c1b90492a36ef02aac293fa059de23d55164cae9b1858389e8a9e237d868e",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/transactions.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e9f99940099eaa8488fa497e72145a62524b5cdeeaf575547fe1a0008a2e10ae",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/finance/transactions.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "5e3335f06542b695299222c43080e226f76ee083ea783998d5c675c4f7cb575b",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/import/import-preview.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "88f6f8eabc367206a6c0d5d0da2ee1f73c4283e6c61f8c10769b19432f915a5c",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/import/import-preview.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c168cac4c8d2c7cd806f8040cb988cf9b74143c634e1e5f0d6158e6f1226df04",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/import/import-preview.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "50e787529f65bdf5e53edc55e9f32ace4bbecffb0cc7c2fdd1e7d17f6ca9587b",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/import/import-preview.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "680e73ec8541fe78cc0308407fa8347382f15930ec6fa7dd2c31bb5e56221a83",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/import/import-preview.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e7c81d8c4c8deb2f5c9822ac32f5856a2dbc4248de8bc19b066a0a4a1643803a",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/import/import-preview.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "ab2a2fa54cd034838758ed4dc36a809ed0f35997ef835fb93039b0d34865c6ea",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/import/smart-import-ui.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c8e1ffba0d7b1a827be38fc5130ab0ca00efbaa7aefddee93f76a48daffa10c1",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/import/smart-import-ui.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3da6e7bdd552452a118dcd453c8ba13c6fdc2d08c6e3a99a8c7251b2164b4950",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/import/smart-import-ui.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "930cbce50f9b3b6bc9f530a74d23de2bf01c5e3fa1dc4e599c8951fa0ae90ccf",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/import/smart-import-ui.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "5ced920e306633701964dfaf8652a76020fd390bcb42b2b779a430ccd30ee677",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/contracts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "5dffba83b16f5dd40c532c1d706d3bad7dafb889f540ab9a7364e0a9df825f8c",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/contracts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "70714f7ec99c3108ddea4f83929487ab562fe715a36db69b2f713488b55ee28f",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/contracts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e0673a31bd4e8cbdbdb048ab3453e0af6f83e187c96be21258b1eb5e4682eefe",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/contracts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "66a5e3c8d67101b7bb211a3d875804e72cbb62de15e264de7084cfc5f614bab0",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/contracts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "ab04cbf5c92d21eca7e59f9d342570b740c1780135c7b3b3685245f5d19da593",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/contracts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b5d4dd03a2e00501fbbf4e650b9fbb8a51e6b824b2f618a314658a2e2e368d59",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/contracts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "fcdf913102a7033f45c6ea4f281e9cca11a334bcba97127ed6746721927b20e3",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/contracts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "0a9a20fe70a217073d514e425721104b8218f981aff762024787df3374de0141",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/employee-dedup.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6cc2df87dafb91e6ce8da560ec1b55a3416b4dc2d3bd8a94a33ea50aa746750a",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/employee-dedup.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6d99a4be33843c8e553ab3ee2a1eac8dcf5ac31f3a374c1e735059478f11598e",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/employees.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "9549b63d637acf3ad1d45b28c42f1a360fe184fb242383f5df9dd997a970b117",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/employees.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a6eb11e66b34bde8dc6a0875dc7af61f2d423ff2b6f0a1536722c5e8441a04cc",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/employees.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e82bb3b65e203068200e8f076df9efc880e79bfe76b190b5a7643d652abe5edb",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/employees.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "04f4ed3cd5b9641c9bcbb9456760f5d83c82108d37e3051ca723d1315caaf037",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/employees.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "7dccc3ac44d43dc9e6dea4ba9146c24f3005b57d68a23192b6fd1185f32b4389",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/employees.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "8494735cf82a67b49b7a5f0ca04b2d11e5293effb05ff0e07f414e3e67fb6c59",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/employees.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "cc01ab4348e9766a2b5e894ce5c645df143c1925b19c8e9bc78f884f8fbf8bc3",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/employees.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "8642c5887befd4c6ca9159831ebd5d435917b832352273faee169da01f8c4e88",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/legacy-mapping.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "1329240842629e69ae6cb000a91d307eaf597b50b2922063e57241c96c89ccf4",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/legacy-mapping.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "14fc3d20d0f21bd30c111f7e2d08b25a57d734098ac33560b020ee40f0a38325",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/monthly-plan.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e5add6222577c3fa34bb968b52cb0971e7ce2e85468ca08a3eff7ca76fe5b0c0",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/monthly-plan.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "5946c80a6b0f280d797c6388e932087189a0f7a0858c11cddab5f0504e409ce4",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/monthly-plan.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "fcb6aa485f7ff8ec467698fef491bfeef39196b52e8bbcf83d07e496bb1dca29",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/monthly-plan.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "53c27767ad6c96392c3f5c260cd9e9f432fbebc19d15b28c042a32a0405bb845",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a4de0a68066408f2f2007244928ba9e51411977342f5bdc3ebedc3331c35a133",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a5fb2c37c575c9e581cd544cd45127e7bfb3526ad4172195aad1223846eb5973",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b5fb005ba5fa8b5fc23d4fdfbccd879c8bb106bd35842043f6f703b5ca8b4dcd",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c971ff3404fc302a57966ad9b49f2c5c3326151e32249471fe0c361ad67935c2",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "da539527977ba986d8aef7e35ee61422c9ccde815bc792dd57609ea907c7c79f",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "dcfd9d3a87c0546a12be98bac6dd5a8a082fdba268dff634d2741072f5bb39f1",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "1417bfc33db5e7af6222299405c00d6808efbd9a48792cd7ed40e8a2ff9e17da",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "2499370a94556c642c356b01eb206dc2e77459206c03438136f8e1a756892f4d",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "78246d2cf228201fc51be20235fe34daa6fc51e961dbcceb3d7750d0dc75019b",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "86e02ba83e4fd70fff9d4104c68787bb263d8687a5247734f44a65a792e9105b",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "8f30025b674fb5286bc99d69a6b067035ffaed23bd9facc361139d052f9e45de",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e14734393a6ae70f1c2f181411363f13f86ab7af6d096862850d98fdb0635ba8",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "f809782680c5c59cd8e87a1fdaa442cb064184b24d7141dde58f1d3891aed36e",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/overtime.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3ba94ddf5d0ea22ee84617fb6a0b29cb3c79cef30dec533eadba51d16af6a340",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "4846c8aca31a9d0f4916da6755b9f8572f9a3810babdad004d103a1ae07b824f",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "4d6487e9e4a22ec2d75dd26d1311b223ae39889bc7a6c77201abf58f6241fa0a",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "7551aa322457612a2e73df6c35d5f0615d9540072a7f1cfbecca54bfc2bc96ef",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "7f41dc978ecafb21abef2174236b67ae4c8f7011fba445cb505af97a91872b2b",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "84cc8ea0670471940c123b3501d8f41c5d3b0131a8edb531d84165b8f8df42c5",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "8c049c774e8a557941662c9da6d86d715c52ba197ab52e31abc653466bb049ff",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b5eaa1b8042985409b6adfe7f1a4f7233c1eb159336039c55eb7b44da61eee62",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "129652376da193c6382c4f5f996e07c08aba2249c4daf7ca44847abe0accd36d",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "156c6bc04aa8d6baedc75cc79f5366631ec4f53aad3e5603012d06404f4e18ef",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "259c4f4bef6920f0ce485cfeb4559a5c448d4627e1e31bd7fb90d6ba883ef908",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "523d505141971c8324cdbe572f92fe9fe8f278e8d61b05eacdf11c1fde0b91a7",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a4e1f1caad3028cc54cfd28bb172803600640ca2566fdc52a83d55ee7b068ab1",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "ae8975b174220fd81b5bdb5add63aa4696bba37159d52ed441f1f575925ab6c7",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b12c4cff44856efecce4b8c09ad99c95b4ad88efd3f9064a4dd06f603821927b",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d80f41590c817aea28583f3345455e99e6fb308fb8027483a233395ef03897c1",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/payroll-workspace.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "aaebf172adcf45f3c384cf93a5bafff25c5c0040b8a0422a97fced78880d3db2",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/people-core.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e9c971a0cca530cf57a411aab535b99a1b8bd0211c95c063b8e29a78200be478",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/people-core.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "217d538bf2af2713f02c5cace3d5bec379ebb56b316132baab59c36809963a56",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/recurring-expenses.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "7c632438df0e71c69e0a2f872cb2fb35a24a09fb4c1ef8f671c7c861f5bdc0ca",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/recurring-expenses.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "315da26403cef0914cb4e2b8ddd1f5600beba0fc4aebdd74ffe1324c63d3137e",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/supplemental-engine.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "4a385b1ca24d04ba3816c2d613a538b4b6b81bf99cbab13521b65d1f411770ef",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/supplemental-engine.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "50d950823efc8f70972cbe59c6d1cdd85aec4f062a75b8693d6129f23849f498",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/supplemental-engine.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "66d1c6a93ce784384adb0d27741700b49b5d6ec5a4a4ba2391eabee3e5d1c88a",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/people/supplemental-engine.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3ff28d08a28cdd3d2f86fb8fc957b220f6d3d5a49404c956079b65abcac37150",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/supplemental-engine.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "42654437dd334dfc86ecec1718a511673b33d31c88b33ff62525bf6d2ee36813",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/supplemental-engine.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d16bea7cdaa094bc5fafbf1c0389232ac56f0f624d30a7ba91bba28ee12974ed",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/supplemental-engine.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "efb9b1d21500752521c94b7dc65a07537a0c0695e938d355071046d2a1c2cd4d",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/people/supplemental-engine.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "115b8aed9ebacdcc07b34ad3b27955b36e7540e3c409652b8feef0cafbf5e0bb",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/activity-log.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "56533b21bd0e653a8b5c242e911648ef89c8e794875a44350a394ffe052f47a9",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/activity-log.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b8da6e3e84c03b6c4911bd4246c18eed419ed94a8211dfd6556b38daf9ac131b",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/activity-log.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "2a96d08df27db0249cc9e85b24c1f31c670e7402dccdd08ed2b508626f0a21ee",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/activity-log.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "8f2dbebf934495d55dfe8ecde1d49f79d818e4e080a1ffb92925afbc3e672545",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/activity-log.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "fff7412735f8d00ac5e0ebc007e329571503db028b8f57be104eb0b0085a7d86",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/activity-log.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "04462f13e71f5932d129735dabf17e8e4b3055cd85f80bab5a366701ffec514a",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/auth-view.js",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): same sink as insecure-innerhtml; builder output is escaped at every data interpolation.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e819d6c6cb7fb6525e477df9a0e3f2c9ba23c492e4fd5ad00a933a46a736f1ff",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/auth-view.js",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): same sink as insecure-innerhtml; builder output is escaped at every data interpolation.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "28e223358783a5dbc04824cc9e1cd2757c826a79769d92bd380239c25d33dfde",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/auth-view.js",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): sink receives a template builder whose interpolated data values pass through escapeHtml or an escaping helper (option, sessionWorkspaceValue, statusBadgeHTML, *ErrorHTML).",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "552422d13ea856f79224fcd9736aa45fbfe6115898c37f75e9eeb7a1e0e7ce04",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/auth-view.js",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): sink receives a template builder whose interpolated data values pass through escapeHtml or an escaping helper (option, sessionWorkspaceValue, statusBadgeHTML, *ErrorHTML).",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "37192fe9b5ff30cc7d47846b03d2cd1e42e8dbec6885f2f445296684fc897608",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "4ac05e83955b661e55ce961c92dc5e22d23e92989ccee30175a6abe15591e870",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "84b8ba8e41870556fa36a0b7336a6bdddee3bf3c70405f78d72acbcda7286c45",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "911a569efd6a26f7cdc2891a49f453404ae52706cf6f8d67fad7ca4718347115",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "f19806f05831c65108fc7d71b9afb820c5d6efc6a828ce69c553f44837370fa5",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "0116683ac44e03c2df21274c7696749c570ff3be400205dd8b53c401074d2343",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3ec9f42bd6413e5979776ca8467fce4cb7acce3eec2264e0177a7e08025b8e7d",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6ac8b770cc33d615a066b3316a2bac662440bca06912aaf5ab03b497b1613a6a",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b5904c00898232ea2e83cc23803332d9ca682dc26e48c102c0dec9ef0913d14b",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "bf9364ea84b5a39634d20892425d4ac4bad9c102d1a4bb08bf1f623c06e1f4e1",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/charts.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a45c0e91494b1b42ff3c293aaf69f562ac5607cee626a60b5618247cdd3a886c",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/global-search-ui.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "683ba854ab521316a6e7b086c09542bd66bdcc19c65e6b6af93c555597218864",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/global-search-ui.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "06bd7d9d6afb4b271f0cddfede0034eaa94157bc0ee5d219c9e87b9d00e685f8",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/session-workspace-view.js",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): same sink as insecure-innerhtml; builder output is escaped at every data interpolation.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "5d21870f2a88b770fc0afb8e624c660dc526a4398850dcf9b5ffa48c1dc899ee",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/session-workspace-view.js",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): sink receives a template builder whose interpolated data values pass through escapeHtml or an escaping helper (option, sessionWorkspaceValue, statusBadgeHTML, *ErrorHTML).",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "08d33b46ac2f3c1501d26e75d2cd5dcda3b8875d70ecee640ed5a4b2aec00c16",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "0b08595888c0a62b75cb9aad32b8638050197a4efd70b680b0550af646731038",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "45ab81303062cf42d2eaf15bb756558775706f8dfb507ca21aab2e0585990114",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "47d76c368665238f2a334c0dea3bc8b3f3468ff419c37eab1ba6cc670d875012",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6639a4db192e71a38d8f7708c17b85e38913f2c98913116a80b8c96f00fccc07",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6920776d10053ef8c79a434f77aee85d5195844d341844fe055ae8b9d4ea0666",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a5bf771797087c3a3b39d436fdc386706d83add084ec722f45ffed6f89d45a80",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c36ae5179fa63bdb6ed8feed15551346ba66cac5eb96ca3916d4002e20677c8b",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d80a6aa902d30b4b196f15b1be80ed8c34b4c9a5efd2b32bbb12f95c3f54193b",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "db8a261b2956352e4b16695a10ffa29ce13a2169a34ee840cd09fd1b9c80276f",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "125d8fb4a4a744478e3486907424131029a5bcf302469c12d05ec96193ba5d8a",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "2ca08b04134d3dd0da50ec4823d56116d3b1da9185840bc50da635c32c16a6a3",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "54c2bd74cdb665fda057676ff0662d89c42b4634a61a591dcab48a73aff9b910",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "7292ef9a78bbb1b1d3460df7e3d7506f4df1eed96c16800722dff489e3dfd660",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "85b0baa71dd20d7ca35014a605b9da9ab56a53530e543f1da558e0864703a68b",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "8dc3aff2b2e0276c5ab1a4c9657f93ee626fb8496cb6ad79a5bbb68c7846ab5a",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "9799ac8f00df616c134b69198a74e8ec03cb465dbc36f437a8e1b1273b2313bb",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e11db20be32135f65557cb9014c4badf16c5db96bed3d32b40d93051adda1d36",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "e1c3bddd898c9b3f3cb969dd927fc4da05330dd526b71ee1d7fa9da0aff7af4c",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "edbe1821300269748c3bbd3752bceb425c2b15310b97ac6c1d6b8eb13346af6f",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/settings-about.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "363d6b9c9e6c4fbbd1d4c0e0db8fb0417a6c116bec61cb367e691edd3908f376",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/shell-render.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d331295692573bc151de3dbfe519056399fe523489f4a9b65c3ea0dc2eebb987",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "js/ui/shell-render.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "14bfd076c6dcb244e0f76fe237d428037295f760e1773481584dca6fd8a247d3",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/shell-render.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "39bfaa5da85610a9ed8a24ea918ea9754589fe6f85fda7b32f871324699b8b1d",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "js/ui/shell-render.js",
+   "status": "triaged",
+   "verdict": "legacy-local-pending",
+   "reason": "LOCAL-only v2.x module (not in the v3.0.0 SESSION package; shipped in v2.11.0). Pattern-triaged 2026-12-04: imported/user strings go through escapeHtml; unescaped interpolations seen are numbers, counts, enums, class names and keys from numeric year/month. NOT individually reviewed.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "301bd13a990bf4300efeac7d4a5be0c497b87a244c03e88be5aab70279f7aeb5",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/src/Ops/BackupStore.php",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): unlink of files named from fixed backup patterns inside the configured backup directory; symlinks rejected; CLI operations only.",
+   "occurrences": 2
+  },
+  {
+   "fingerprint": "3bba129796ebdeec4108de53e58a4ef0a2d02ea08a64141ed535003fcda84f77",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/src/Ops/BackupStore.php",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): unlink of files named from fixed backup patterns inside the configured backup directory; symlinks rejected; CLI operations only.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6732548bac8d59778e624fed0edc19f3bd083c86186568c1ccf9674161407eb0",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/src/Ops/BackupStore.php",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): unlink of files named from fixed backup patterns inside the configured backup directory; symlinks rejected; CLI operations only.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6e7f7bd1e0812d945e315b3917bae582c42de0b43cf1011b12a2938d33fab10d",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/src/Ops/BackupStore.php",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): unlink of files named from fixed backup patterns inside the configured backup directory; symlinks rejected; CLI operations only.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a75c634287f5bb917da5038df296eb9206124c8140dd2beb8131ac4d226602ab",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/src/Ops/BackupStore.php",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): unlink of files named from fixed backup patterns inside the configured backup directory; symlinks rejected; CLI operations only.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a98e3d4716fa20a87baef03b86ed8988e9329a021f62151a5b026b9f9f8e1528",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/src/Ops/BackupStore.php",
+   "status": "reviewed",
+   "verdict": "false-positive",
+   "reason": "FP (reviewed): unlink of files named from fixed backup patterns inside the configured backup directory; symlinks rejected; CLI operations only.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6e1ae967be8e85a0359f14d1fd0f815a35857c09b4f7403f79efa716f91d99a0",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/AccountConcurrencyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "016b770fca3e994fc0f11e42e43a004652b82a692458ae8262e02c1e0be04843",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/BackupRestoreTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "9cbc1ffe69b8ae6a7a09b8a34a76345b20afb6e9afa6a1c19afc0a7f5de5df7d",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/EmployeeArchivePendingOvertimeTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "01c86af63ef6035debfb38ed5601789343f5925e01fe8a9481730028e43f0857",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/FinanceExecutionConcurrencyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "af6bf07ea12e5b727dfc3d97e4f520a29ef67d6f4c59f8ee8856a3217985d8da",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/FinancePostingConcurrencyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "4c1a42f103c3137e93bcfa120afd9ad134ab18d6387cd1b6cd2ab8c54d9f45f3",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/OvertimeConcurrencyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d22ababb9496281d53d6ce8f368c4b810b7f23d34c88731417f92793847a4d62",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/OvertimeDuplicateTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "4ef1eda21f531917f563cea5ddb0cc451c157c91583ae8ec31d1ca01c99fa8bf",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/PayrollConcurrencyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "de2548dcf28806dfe7b504ab8c8fd6ecf74ba2ae81695faa2ffe9363be458106",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/RecoveryConcurrencyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a1493ae02ae6aa804bca4fd30b7bed5a9d6f2698518fab35a027f906f769a1a0",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/RequestConcurrencyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "9e581e79c7f4ee3f9405ce86373549961552ed5ee79d18137c5f294413247ba5",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Db/SupplementalConcurrencyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "ae2ef7c44247494a68a6e6e064d25a38b75aa88a2cdbad34b3e5a7bf1fdef611",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Http/ReadyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "202a42417bdd2dd81d06017f71569719499c4378ae1b459325da2edab3037775",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Http/SapiTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a01058aaaeebf66929e675e6ecdff4000a1e0ec8c183a6004225621f730df97f",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/lib.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "0a51ee49e5b5403c1912faa3fc37cd426a6eb4c97f766a82597814169f5e4d5f",
+   "rule": "php.lang.security.exec-use",
+   "path": "server/tests/Support/CommitFaultProxy.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6f0f4283221d49a375e4dc6b915cc9ca8d002a5def16a3dbd780435c8c045905",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/tests/Support/CommitFaultProxy.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "10a5924040478b1306dae94e79dcff83445c8c33ff89c00a1cc7113891aac7f2",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/tests/Unit/BackupFileTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "0eb300a61237de9e00667e496d9c5f956a439984c7597156690b804766627932",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/tests/Unit/CommitFaultProxyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "22e9d6d7b1b18b73f7f84747ac43d0a4e0356aa2cf2066b83f82f1bea28807fc",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/tests/Unit/CommitFaultProxyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "2da91e5eef5ba12b54c197e6708c16b951e45aafc4b8c138c16f7685629f1b73",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/tests/Unit/CommitFaultProxyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d457d2443286688f0bbe692c72ea663b35a4be872133aba12dfb359ca84bce22",
+   "rule": "php.lang.security.unlink-use",
+   "path": "server/tests/Unit/CommitFaultProxyTest.php",
+   "status": "reviewed",
+   "verdict": "test-only",
+   "reason": "Test-only code (not deployed): spawns PHP worker processes or removes temporary test files with fixed arguments.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3fc6dae03a6f31457009b426c4885425a388bc24ffc916f11618f0cb975b5605",
+   "rule": "javascript.lang.security.detect-child-process",
+   "path": "tools/release-publish.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "18226249da45d1c58e36164b09862f6df90d3493dcb3679f137a75ad68717fda",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/release-publish.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b2494790e7465517fec7ba7f5e73d6f044a7f9782c3b104967ffd4262fa5b785",
+   "rule": "javascript.lang.security.detect-child-process",
+   "path": "tools/security/verify-hooks-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a126e95fe2d2a2974c0281dd7b68e86653d3e5a52ef5fdb30d446631779a1626",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "tools/verify-auth-boot-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "c29be53e0fe492c04d760a252d17cf351513afe9fb9799d3be6fab27dc7a52af",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "tools/verify-auth-boot-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "13337029e2cb7aba1ce76e3a030ebd26612c08ae263235d6059e5eb69034a80f",
+   "rule": "javascript.lang.security.audit.detect-redos",
+   "path": "tools/verify-backend-boundary.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "3343da037eed2740c30d8a76fb5844a6da3a42d5367d7bb5b75653137eb4fbeb",
+   "rule": "javascript.lang.security.audit.detect-redos",
+   "path": "tools/verify-backend-boundary.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "5ad030aa84622a4b71c0621d01ae68a61a5546cb13423d3eea3ddd02aa879c0c",
+   "rule": "javascript.lang.security.audit.detect-redos",
+   "path": "tools/verify-backend-boundary.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "92257832d029e133eb21da2ec42fdb2a527aa6a168caf1c45ffc5e3223b70e1a",
+   "rule": "javascript.lang.security.audit.detect-redos",
+   "path": "tools/verify-backend-boundary.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "313f1937c1b029a5a36f18f20f71fdc39f972a2e451904606318fef09ba58912",
+   "rule": "javascript.lang.security.audit.detect-redos",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "8fca41bd0964bc0179421daa75491dd12cfe937f085de0f5811597612dc79aa5",
+   "rule": "javascript.lang.security.audit.detect-redos",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Reviewed 2026-12-04: verifier regex over the repository's own backend.yml; the repeated group starts with [ \t]+# and the following token with [ \t]+if, so matching is deterministic (no nested ambiguity). Never deployed; input is repository-controlled.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "cccec1f229138c73ff57e17460482b1ca6757c007c99e76c73f128bdcb9df744",
+   "rule": "javascript.lang.security.audit.detect-redos",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "1ea385c08c127416270d9da6db9e39b04d3f0eb014d7b42d90b9e9b10a0893d0",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "21e6a571bda20fd8d7e997e99b87e940fc02f7413d3291133fd1390687f5b7ac",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 3
+  },
+  {
+   "fingerprint": "3096a0e2b06513b652eef9ab6a2f7e4b9c71fc37bbaed39bd0b377018b62018e",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "45ddb486e72179df896aa0206a68500ce04f0f5dc25189c077bad64d8ae6a01a",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 8
+  },
+  {
+   "fingerprint": "69d62e023b64d2655d422cf8772d8573db0e3b98e583734ea0492e7196da8ffb",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "734c696d5e9a82b33a231e50739df33dbc792216a0b5b8c976d5cb3e68f15d00",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 5
+  },
+  {
+   "fingerprint": "7a72e3baab4534e4292bf666649b448893d1ac0986a67285d1dfd840122050c8",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 2
+  },
+  {
+   "fingerprint": "8891589fd36f97e926911a4aa7ac3bfd9f2a4bca77c9934df4c203e7cfe845d0",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 2
+  },
+  {
+   "fingerprint": "99dd57fa508fdb741961577abbdaf3756fdf0e471c15e07c827f1091c9ecc8a9",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a2ad08594cbb99472a0f5a409c323d205162d6e7c752e5ac3be057739dc193b1",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "acf3d09b340e74cd0931edff55229f9420b566bbf86e3452b67bf5b1e02a28c6",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 6
+  },
+  {
+   "fingerprint": "c3d277c527a1cee563e8539df57b8d11d8028b81427edf25f74dbda585fee5e0",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 6
+  },
+  {
+   "fingerprint": "ca4b555ffe503da98b3ab01da3fcf8ac346ef09381007bb898674bd5945e3629",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 2
+  },
+  {
+   "fingerprint": "cc903995c9c2068729500fe14e3479d0c10f02b1a1a03f8c411deaa8d6fd24f9",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 2
+  },
+  {
+   "fingerprint": "cef5e834f5debb9c93844e2df1709315270ae193b68bce082b8010b29a35e79c",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "f7e364287b696f50604ff506dadc8b9307a74726b252bdb50c39393dc6ba553c",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-build.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d82014ac89f5695b3ef3b5d775d15e45c2a00d82af1ca207d53ce93c1a21e04d",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-dev-local-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "9b61b7d6125c4e5b078cd5e7340ce8662d78ba0dd67f69e8aa9f9e538cd2d0f4",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "tools/verify-session-employee-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b88850eb7527c22c60273b99824e0de5b9bbe9d11774af98f11bef0c5503db48",
+   "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
+   "path": "tools/verify-session-employee-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 4
+  },
+  {
+   "fingerprint": "b1389d34a7a8597545041129c3b3202b43803f22c8f37d94a758727b2ec41fe0",
+   "rule": "javascript.browser.security.raw-html-join",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "d2f70281033e08de84dc890e272ce3e1c5807506fd54c9d621cf5412f9a89463",
+   "rule": "javascript.browser.security.raw-html-join",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "054b4bc13faabeba1749f9cf135e7b391fd9f3992410472e92aa7d0cd94ea219",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "156707c9d125906dc03f17d4029f0ac5bcca47b5309344fa975ff90998c954eb",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "290dfb38c4ad8a8b1a00f624457d8db643871ec33c5a6c5def01b1767b507f5d",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "397868a504cc7f4fe653e342937c0f8a24b972741c8c1385b24adc3859d37ebd",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "472230d6e1860d9ad1b9272ac94801241ba36e964c04588fb1ac20118326bc4b",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "5273607778cf0b0784f6d0e361148b2453bb73fcc2a646f755c861248491a113",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "6f80c687a3dfef28cb9d5ce901d4fbe221e9007fd152f1e3e966625326db8261",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "94462e9000c2a4db8d2d594c080004ea18decb85d57818f539f2b883a025f05a",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "a7e5fa27abbea6d545e14980c68c25c13f50bbc455ff9533ed4dc9a09c8096fa",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "b0616dd293ed85019b0aebd6bc1f8989daf2831f097b6fa7ce87f388c13f0592",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "ba9997dd3332335f652c2db783dc509ca9342fd0d54d5849b23cd28e24ff4893",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "fe43f83bfde2c68f05e8b15cb16ea09203ba65e85d076164b767b251ffa12fba",
+   "rule": "javascript.lang.security.insecure-object-assign",
+   "path": "tools/verify-session-ledger-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "77c15dfb79bbaddcbdb5cd931cee391e0f4f7e10cc73e627071b52946ba40351",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-session-package-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 2
+  },
+  {
+   "fingerprint": "90c11742530a69f78dcdab3d41252b7c90fcde92041d0d8737dd8ae3a7670b9e",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-session-payroll-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 4
+  },
+  {
+   "fingerprint": "f52ec5ea6915d047ad73a8da7807b0189b5fd27757e0898cdba458a7e03dc9de",
+   "rule": "javascript.lang.security.audit.unknown-value-with-script-tag",
+   "path": "tools/verify-session-payroll-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "f1139e204071dd518627e438ead96955ab31c8ca1fac7433484bad9360d9f343",
+   "rule": "javascript.browser.security.insecure-document-method",
+   "path": "tools/verify-session-shell-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  },
+  {
+   "fingerprint": "9d23c7b947a98f83e00145bf83ebe8940ce82bddbc0f72f21b786eacbe496d3d",
+   "rule": "javascript.browser.security.insecure-innerhtml",
+   "path": "tools/verify-session-shell-runtime.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "Build, verification or test tooling; never deployed. Fixed argument arrays, repository-relative paths or fabricated test HTML.",
+   "occurrences": 1
+  }
+ ],
+ "knownPartialParses": [
+  {
+   "rule": "yaml.github-actions.security.curl-eval",
+   "path": ".github/workflows/attribution.yml",
+   "lines": [
+    73,
+    74
+   ],
+   "snippetSha256": "8b69985888f4e7e3e694371b88bfdce3a6b4a60af3b4f32c45d0ffd7025360b8",
+   "reason": "Reviewed: the rule cannot parse a `${{ }}` expression inside a run: script as Bash. The snippet passes two step outputs (commit SHAs computed by the workflow) as quoted --base/--head arguments to the attribution checker; no curl and no pipe to a shell. The rest of the file is analysed."
+  },
+  {
+   "rule": "yaml.github-actions.security.gha-curl-pipe-shell",
+   "path": ".github/workflows/attribution.yml",
+   "lines": [
+    73,
+    74
+   ],
+   "snippetSha256": "8b69985888f4e7e3e694371b88bfdce3a6b4a60af3b4f32c45d0ffd7025360b8",
+   "reason": "Reviewed: the rule cannot parse a `${{ }}` expression inside a run: script as Bash. The snippet passes two step outputs (commit SHAs computed by the workflow) as quoted --base/--head arguments to the attribution checker; no curl and no pipe to a shell. The rest of the file is analysed."
+  },
+  {
+   "rule": "yaml.github-actions.security.curl-eval",
+   "path": ".github/workflows/ci.yml",
+   "lines": [
+    116
+   ],
+   "snippetSha256": "beaf5c197ce9df7d3573842ee88ac4198db176b3dbd6fee35f6f620658613248",
+   "reason": "Reviewed: the rule cannot parse a `${{ }}` expression inside a run: script as Bash. The snippet loops over the package ZIP path (a step output built from the source version) to test that the file exists; no curl and no pipe to a shell. The rest of the file is analysed."
+  },
+  {
+   "rule": "yaml.github-actions.security.gha-curl-pipe-shell",
+   "path": ".github/workflows/ci.yml",
+   "lines": [
+    116
+   ],
+   "snippetSha256": "beaf5c197ce9df7d3573842ee88ac4198db176b3dbd6fee35f6f620658613248",
+   "reason": "Reviewed: the rule cannot parse a `${{ }}` expression inside a run: script as Bash. The snippet loops over the package ZIP path (a step output built from the source version) to test that the file exists; no curl and no pipe to a shell. The rest of the file is analysed."
+  }
+ ]
+}

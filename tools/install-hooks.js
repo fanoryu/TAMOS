@@ -27,7 +27,9 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const HOOKS_DIR = '.githooks';
-const REQUIRED_HOOKS = ['commit-msg'];
+// commit-msg: owner-only authorship. pre-commit: staged-secret scan (fails closed without the pinned
+// scanner). pre-push: no push to main, no force-push, no deletion, no tag move (tools/security/).
+const REQUIRED_HOOKS = ['commit-msg', 'pre-commit', 'pre-push'];
 
 function git(args, opts) {
   return execFileSync('git', args, { encoding: 'utf8', ...opts }).trim();
@@ -122,7 +124,15 @@ function main(argv) {
   console.log('  repository       : ' + root);
   console.log('  core.hooksPath   : ' + local.out + '  (repository-local)');
   console.log('  global hooksPath : ' + globalState);
+  // Prove the push guard refuses a direct push to main (no network, no ref is touched).
+  const pushProbe = require('child_process').spawnSync(process.execPath,
+    [path.join(root, 'tools', 'security', 'hook-pre-push.js'), 'origin'],
+    { input: 'refs/heads/main ' + 'a'.repeat(40) + ' refs/heads/main ' + 'b'.repeat(40) + '\n', stdio: ['pipe', 'pipe', 'pipe'] });
+  if (pushProbe.status !== 1) return fail('the push guard did not refuse a direct push to main — guard is NOT operational.');
+  const scanner = gitQuiet(['config', '--local', '--get', 'tamos.gitleaksPath']);
   console.log('  hooks active     : ' + REQUIRED_HOOKS.join(', '));
+  console.log('  push-guard proof : direct push to main correctly REFUSED');
+  console.log('  secret scanner   : ' + (scanner.ok && scanner.out ? scanner.out : 'NOT CONFIGURED — commits will be refused until: git config tamos.gitleaksPath <pinned gitleaks>'));
   console.log('  guard proof      : ' + proof);
   console.log('\nCommit messages carrying AI-attribution trailers will now be rejected locally.');
   return 0;
