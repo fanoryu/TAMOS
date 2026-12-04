@@ -64,6 +64,12 @@ Client-side hooks are a convenience guard, not an enforcement boundary:
 
 ## Updating a pin
 
+Dependabot watches `semgrep-requirements.txt` for **security updates only**. Version-update PRs are off
+(`open-pull-requests-limit: 0` in `.github/dependabot.yml`), and alerts stay on. Never merge a
+Dependabot PR for this file as it stands. A single-package bump can break Semgrep's own exact pins: Semgrep
+1.188.0 requires `mcp==1.29.0` and `wcmatch~=8.3`. Assess the alert first, then fix it by
+regenerating the whole file for a Semgrep release whose pins allow the patched version.
+
 Change a version or digest only after verifying the new release from its official source. Record the
 new SHA-256 in `tool-pins.json` or `vendored-inventory.json`, regenerate `semgrep-requirements.txt`
 with `--generate-hashes`, and run the verifier. Each pin update is a reviewed change, like any other.

@@ -963,6 +963,15 @@ check(/`fanoryu\/TAMOS`\*\*[^.]{0,80}\*\*PRIVATE\*\*/.test(aiContextSrcForPostur
     'SEC-1: the *secret* ignore rule stays; only the two vendored semgrep rule files are excepted, by exact path (no wildcard exception)');
   const secretUsers = fs.readdirSync(wfDir).filter((f) => /\.ya?ml$/.test(f) && /\bsecrets\.|secrets:\s*inherit/.test(wfText(f).replace(/^\s*#.*$/gm, '')));
   check(secretUsers.length === 0, 'SEC-1: no workflow references a repository secret (secrets.*) or uses secrets: inherit; workflows use only the job token' + (secretUsers.length ? ' >> ' + secretUsers.join(', ') : ''));
+  // (6d) Dependabot: the github-actions entry is kept; pip in /tools/security is security-updates only
+  // (version PRs off by open-pull-requests-limit: 0) and nothing is ignored (Owner GO 2026-12-04).
+  const dbot = read(path.join(root, '.github', 'dependabot.yml')).replace(/^\s*#.*$/gm, '');
+  const dbotEntries = dbot.split(/^  - package-ecosystem: /m).slice(1);
+  const pipEntry = dbotEntries.find((e) => /^"pip"\n\s+directory: "\/tools\/security"\n/.test(e)) || '';
+  const ghaEntry = dbotEntries.find((e) => /^"github-actions"\n\s+directory: "\/"\n/.test(e)) || '';
+  check(dbotEntries.length === 2 && /\n\s+open-pull-requests-limit: 0\n/.test(pipEntry) && /\n\s+open-pull-requests-limit: 5\n/.test(ghaEntry)
+    && /groups:\n\s+github-actions:/.test(ghaEntry) && !/^\s+(ignore|allow):/m.test(dbot),
+    'SEC-1: Dependabot keeps the github-actions updates and adds pip /tools/security with open-pull-requests-limit 0 (security updates and alerts only); no ignore or allow filter');
   // (7) Database-suite selection is deny-by-default, all-or-nothing for both MariaDB jobs, and cannot skip on a
   // failed selector; each database job records and asserts the tree it tested (the duplicate-run evidence).
   const be = wfText('backend.yml');
