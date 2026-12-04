@@ -11,6 +11,14 @@ name: Backend
 # MariaDB 11.8.9 (the production target, with the Hostinger defaults observed in H-1:
 # innodb_snapshot_isolation=ON, global isolation READ-COMMITTED; D-1 2026-11-30: wait_timeout=20),
 # each in its own throw-away container.
+#
+# Dependency-aware selection (SEC-HARDENING 2026-12-04): the `changes` job runs tools/ci-select.js, which is
+# deny-by-default — backend-db is skipped only when EVERY changed file is in a verified skip-safe class that the
+# backend neither reads nor runs (paths the backend names are found by scanning server/ on each run), or, on a
+# push to main, when the merge tree is identical to a PR head whose run passed both database jobs. The reason is
+# written to the job summary. If the selector fails or gives no answer, backend-db RUNS — always both MariaDB
+# jobs (the decision is per job, never per matrix entry). backend-verify always runs. workflow_dispatch always
+# runs everything. Each database job records the tree it tested in a step name ("Tested tree <sha>").
 on:
   push:
     branches: [main]
@@ -26,14 +34,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read   # read-only: look up the PR run whose tree a main push repeats
+    outputs:
+      run: ${{ steps.select.outputs.run }}
+      reason: ${{ steps.select.outputs.reason }}
+      tree: ${{ steps.tree.outputs.tree }}
+    steps:
+      - name: Checkout repository (history for the change set)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Record the tree this run tests (pull_request = the merge ref, not the PR head)
+        id: tree
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
+      - name: Select the database suite (deny by default)
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node tools/ci-select.js --selftest
+          case "$EVENT" in
+            pull_request) node tools/ci-select.js --base "$PR_BASE" --head "$PR_HEAD" ;;
+            push) node tools/ci-select.js --push --base "$PUSH_BEFORE" --head "$PUSH_AFTER" ;;
+            *) echo "run=true" >> "$GITHUB_OUTPUT"; echo "reason=$EVENT always runs the database suite" >> "$GITHUB_OUTPUT"
+               echo "### Database suite: RUN — $EVENT always runs it" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+
   backend-verify:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js (LTS)
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
 
@@ -66,6 +114,9 @@ jobs:
 
   backend-db:
     name: ${{ matrix.check }}
+    needs: changes
+    # Runs unless the selector answered exactly 'false'. A failed, cancelled or silent selector => RUN.
+    if: ${{ !cancelled() && needs.changes.outputs.run != 'false' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -118,7 +169,19 @@ jobs:
       TAMOS_TEST_DB_PASS: ci-only-not-a-secret
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The step NAME carries the tree this job tests; a later push to main may skip the suite only if both
+      # database jobs of a successful PR run show the pushed commit's exact tree here (tools/ci-select.js).
+      - name: Tested tree ${{ needs.changes.outputs.tree || 'unrecorded' }}
+        env:
+          RECORDED: ${{ needs.changes.outputs.tree }}
+        run: |
+          actual=$(git rev-parse 'HEAD^{tree}')
+          echo "testing tree $actual"
+          if [ -n "$RECORDED" ] && [ "$RECORDED" != "$actual" ]; then
+            echo "::error::checkout tree $actual differs from the recorded tree $RECORDED"; exit 1
+          fi
 
       - name: Require the runner's PHP to be 8.3.x with pdo_mysql
         run: |
@@ -235,7 +298,7 @@ jobs:
       # Fabricated fixtures only; the CI passwords above are disposable and not secrets.
       - name: Upload backend-db failure evidence
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-db-evidence-${{ matrix.version }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |

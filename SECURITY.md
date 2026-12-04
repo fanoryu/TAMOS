@@ -127,6 +127,17 @@ Consequently, "I selected a different principal in the UI and then saw that prin
 documented property of the current design, not a vulnerability. A defect that exposes or alters data
 **without** changing the selector — or that survives the intended authorization path — is.
 
+### Known issue: spreadsheet import in v2.11.0 (vendored SheetJS 0.18.5)
+
+v2.11.0 reads imported `.xlsx` files with the vendored SheetJS Community Edition 0.18.5, which has two published
+advisories: prototype pollution when reading a crafted file (GHSA-4r6h-8v6p-xvw6, CVE-2023-30533) and a regular
+expression denial of service (GHSA-5pgg-2g8v-p4x9, CVE-2024-22363). **Until a fixed build is released, import only
+spreadsheets you created yourself or received from a trusted colleague; never import a spreadsheet from an unknown
+or external sender.** The v3.0.0 SESSION package still carries the same file but has no import feature and no code
+path that calls it (checked by the build verifier). Removing it from the SESSION package and upgrading the LOCAL
+line to a patched official build are proposed and await Owner approval; published releases and their assets are not
+modified. The file, its digest and the advisories are tracked in `tools/security/vendored-inventory.json`.
+
 ## Supported versions
 
 Only the current codebase receives security fixes. Older builds are not maintained.

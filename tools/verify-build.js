@@ -902,6 +902,78 @@ check(/This repository is \*\*private\*\*/.test(securitySrc),
   'SECURITY.md states the private posture positively');
 check(/`fanoryu\/TAMOS`\*\*[^.]{0,80}\*\*PRIVATE\*\*/.test(aiContextSrcForPosture),
   'AI_CONTEXT.md records the rename to fanoryu/TAMOS and the PRIVATE visibility');
+// SEC-1 — ZERO-COST SECURITY HARDENING GUARDS (SEC-HARDENING 2026-12-04, Owner GO R-2..R-5).
+// GitHub Free gives a private repository no code scanning, secret scanning or rulesets, so the compensating
+// controls live in the repository; these checks keep them from being silently weakened.
+{
+  const wfDir = path.join(root, '.github', 'workflows');
+  const wfText = (n) => read(path.join(wfDir, n));
+  // (1) Vendored third-party files: every file inventoried with its SHA-256, licence and open advisories.
+  require('./security/check-vendored-inventory.js').verify(root, check);
+  // (2) Every third-party action is pinned to a full commit SHA, except codeql.yml (unchanged by Owner instruction).
+  const unpinned = [];
+  for (const n of fs.readdirSync(wfDir).filter((f) => /\.ya?ml$/.test(f) && f !== 'codeql.yml')) {
+    for (const m of wfText(n).matchAll(/^\s*(?:-\s*)?uses:\s*(\S+)(.*)$/gm)) {
+      if (!/^\.\//.test(m[1]) && !/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(m[1])) unpinned.push(n + ': ' + m[1]);
+      else if (!/^\.\//.test(m[1]) && !/#\s*v\d/.test(m[2])) unpinned.push(n + ': ' + m[1] + ' (no version comment)');
+    }
+  }
+  check(unpinned.length === 0, 'SEC-1: every workflow action except codeql.yml is pinned to a full 40-character commit SHA with a version comment' + (unpinned.length ? ' >> ' + unpinned.join('; ') : ''));
+  // (3) The security workflow is read-only, uploads nothing, and reports an incomplete scan as a failure.
+  const sec = wfText('security.yml');
+  const secCode = sec.replace(/^\s*#.*$/gm, '');
+  check(/^permissions:\n  contents: read\n\n/m.test(sec) && !/\bwrite\b/.test(secCode.replace(/--output|GITHUB_OUTPUT|GITHUB_STEP_SUMMARY/g, ''))
+    && !/upload-artifact|upload-sarif|codeql-action|semgrep login|--config[ =](?:p\/|auto|r\/)|SEMGREP_APP_TOKEN|continue-on-error/.test(secCode),
+    'SEC-1: security.yml has contents:read only, no write permission, no artifact/SARIF upload, no Semgrep login or registry rules, no continue-on-error');
+  check(/--metrics=off/.test(sec) && /--disable-version-check/.test(sec) && /--oss-only/.test(sec) && /--require-hashes --only-binary=:all:/.test(sec)
+    && (sec.match(/sha256sum -c -/g) || []).length >= 2 && /--redact=100/.test(sec) && /exit 3/.test(sec) && /semgrep-gate\.js/.test(sec) && /--config \.semgrep\/rules/.test(sec),
+    'SEC-1: security.yml verifies Gitleaks (archive + executable SHA-256) and installs Semgrep hash-locked; metrics and version checks off; local rules only; redacted output; an incomplete scan exits 3');
+  // (4) The SAST gate fails closed and never calls a triaged or partially covered result clean (its selftest runs).
+  const gate = read(path.join(root, 'tools', 'security', 'semgrep-gate.js'));
+  const gateSelf = require('child_process').spawnSync(process.execPath, [path.join(root, 'tools', 'security', 'semgrep-gate.js'), '--selftest'], { encoding: 'utf8' });
+  const reviewedDoc = JSON.parse(read(path.join(root, '.semgrep', 'reviewed-findings.json')));
+  check(gateSelf.status === 0 && /notScanned\.length > 0/.test(gate) && /triagedCount > 0 \|\| partials\.length > 0/.test(gate)
+    && reviewedDoc.format === 'tamos-semgrep-reviewed/2' && reviewedDoc.findings.every((f) => Number.isInteger(f.occurrences) && f.occurrences > 0)
+    && new Set(reviewedDoc.findings.map((f) => f.fingerprint)).size === reviewedDoc.findings.length,
+    'SEC-1: semgrep-gate.js selftest passes: incomplete scan => 3, new finding or extra occurrence => 1, CLEAN only when every finding is individually reviewed and no partial parse remains; each record carries its occurrence count');
+  // (5) Gitleaks exceptions are narrow: every allowlist needs condition AND + exact path + rule + value.
+  const gl = read(path.join(root, '.gitleaks.toml'));
+  const blocks = gl.split(/^\[\[allowlists\]\]\s*$/m).slice(1);
+  check(/^\[extend\]\s*\nuseDefault = true/m.test(gl) && blocks.length > 0 && !/^\[allowlist\]/m.test(gl) && !/disabledRules/.test(gl)
+    && blocks.every((b) => /condition = "AND"/.test(b) && /targetRules = \["[\w-]+"\]/.test(b) && /paths = \['''\^[^']+\$'''\]/.test(b) && /regexes = \[[\s\S]*'''\^[^']+\$'''/.test(b) && !/stopwords|commits =/.test(b)),
+    'SEC-1: .gitleaks.toml keeps the default rules; each of ' + blocks.length + ' allowlists needs one rule AND one exact path AND an exact anchored value');
+  // (6) Local hooks: commit-msg (attribution), pre-commit (fail-closed secret scan), pre-push (no main, no force, no tag move).
+  const hooks = ['commit-msg', 'pre-commit', 'pre-push'].map((h) => path.join(root, '.githooks', h));
+  const pushProbe = require('child_process').spawnSync(process.execPath, [path.join(root, 'tools', 'security', 'hook-pre-push.js'), 'origin'],
+    { input: 'refs/heads/main ' + 'a'.repeat(40) + ' refs/heads/main ' + 'b'.repeat(40) + '\n', stdio: ['pipe', 'pipe', 'pipe'] });
+  const preCommit = read(path.join(root, 'tools', 'security', 'hook-pre-commit.js'));
+  check(hooks.every((h) => fs.existsSync(h)) && /hook-pre-commit\.js/.test(read(hooks[1])) && /hook-pre-push\.js/.test(read(hooks[2]))
+    && /REQUIRED_HOOKS = \['commit-msg', 'pre-commit', 'pre-push'\]/.test(read(path.join(root, 'tools', 'install-hooks.js'))) && pushProbe.status === 1
+    && !/TAMOS_SKIP|SKIP_HOOK|--no-verify/.test(preCommit.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')),
+    'SEC-1: .githooks has commit-msg, pre-commit and pre-push; install-hooks requires all three; the push guard refuses a direct push to main; the pre-commit scan has no override');
+  // (6b) Interim control for the open SheetJS advisories: SECURITY.md warns v2.11.0 users (Owner R-1: no permanent acceptance).
+  check(/GHSA-4r6h-8v6p-xvw6/.test(securitySrc) && /GHSA-5pgg-2g8v-p4x9/.test(securitySrc) && /import only\s+spreadsheets you created yourself/.test(securitySrc),
+    'SEC-1: SECURITY.md carries the interim SheetJS warning (both advisories; import only trusted spreadsheets) while the advisories are open');
+  // (6c) No workflow names a repository secret or passes secrets on (also covered by the vendored semgrep rules
+  // gha-workflow-env-secret and secrets-inherit, tracked through exact .gitignore exceptions, D-GI-1).
+  const ignoreSrc = read(path.join(root, '.gitignore'));
+  const secretExceptions = ignoreSrc.split(/\r?\n/).filter((l) => /^!/.test(l) && /secret|\.semgrep/i.test(l));
+  check(/^\*secret\*$/m.test(ignoreSrc) && secretExceptions.join('\n') === ['!/.semgrep/rules/yaml/github-actions/security/gha-workflow-env-secret.yaml',
+    '!/.semgrep/rules/yaml/github-actions/security/secrets-inherit.yaml'].join('\n'),
+    'SEC-1: the *secret* ignore rule stays; only the two vendored semgrep rule files are excepted, by exact path (no wildcard exception)');
+  const secretUsers = fs.readdirSync(wfDir).filter((f) => /\.ya?ml$/.test(f) && /\bsecrets\.|secrets:\s*inherit/.test(wfText(f).replace(/^\s*#.*$/gm, '')));
+  check(secretUsers.length === 0, 'SEC-1: no workflow references a repository secret (secrets.*) or uses secrets: inherit; workflows use only the job token' + (secretUsers.length ? ' >> ' + secretUsers.join(', ') : ''));
+  // (7) Database-suite selection is deny-by-default, all-or-nothing for both MariaDB jobs, and cannot skip on a
+  // failed selector; each database job records and asserts the tree it tested (the duplicate-run evidence).
+  const be = wfText('backend.yml');
+  const sel = require('child_process').spawnSync(process.execPath, [path.join(root, 'tools', 'ci-select.js'), '--selftest'], { encoding: 'utf8' });
+  const beJobs = be.slice(be.indexOf('\n  backend-db:'));
+  check(sel.status === 0 && /needs: changes\n(?:[ \t]+#[^\n]*\n)*[ \t]+if: \$\{\{ !cancelled\(\) && needs\.changes\.outputs\.run != 'false' \}\}/.test(be)
+    && /permissions:\n\s+contents: read\n\s+actions: read/.test(be) && !/contents: write|actions: write|pull-requests: write/.test(be)
+    && (beJobs.match(/^\s+- check: backend-db/gm) || []).length === 2 && !/matrix\.[a-z_]+ ==|if: \$\{\{ matrix/.test(beJobs)
+    && /- name: Tested tree \$\{\{ needs\.changes\.outputs\.tree \|\| 'unrecorded' \}\}/.test(beJobs) && /tree: \$\{\{ steps\.tree\.outputs\.tree \}\}/.test(be),
+    'SEC-1: backend-db runs (both MariaDB jobs together) unless tools/ci-select.js answers exactly false; selftest passes; a failed selector runs the suite; each job records the tree it tested; the selector job is read-only');
+}
 // RELEASE-0B — CANONICAL RE-PUBLICATION OF v2.10.0.
 //
 // v2.10.0 was ORIGINALLY published from the predecessor fanoryu/TAM-OS and is CANONICALLY

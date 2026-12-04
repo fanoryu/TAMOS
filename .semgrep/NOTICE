@@ -1,0 +1,19 @@
+Vendored Semgrep rules — provenance and terms
+=============================================
+
+The YAML files under .semgrep/rules/ are copied UNMODIFIED from the official repository
+https://github.com/semgrep/semgrep-rules at commit a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2
+(also recorded in tools/security/tool-pins.json). Their files' original paths are preserved.
+
+They are licensed under the Semgrep Rules License v1.0 (see LICENSE in this folder and
+https://semgrep.dev/legal/rules-license). They are used here only internally, to scan this private
+repository's own code, and are not redistributed, sold or offered as a service. Keep this NOTICE and the
+LICENSE file with the rules. Do not edit a rule in place: a changed rule must come from a newer upstream
+commit, recorded in tool-pins.json and reviewed.
+
+The scanner itself (Semgrep CE 1.188.0, LGPL-2.1) is not vendored; CI installs it hash-locked from PyPI
+(tools/security/semgrep-requirements.txt).
+
+Two rule files, yaml/github-actions/security/gha-workflow-env-secret.yaml and secrets-inherit.yaml, have
+names that match the repository's `*secret*` ignore rule. By Owner decision D-GI-1 (2026-12-04) they are
+tracked through two exact-path `.gitignore` exceptions; the `*secret*` rule itself is unchanged.

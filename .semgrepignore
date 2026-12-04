@@ -1,0 +1,7 @@
+# TAMOS Semgrep ignore list. Explicit, so Semgrep's built-in defaults (which silently skip test/ and tests/
+# directories) do not apply: server/tests and tools/ are scanned. Keep in step with .semgrep/scope.json.
+dist/
+vendor/
+tam-intelligence-os-v2.5.2.html
+.semgrep/
+node_modules/
