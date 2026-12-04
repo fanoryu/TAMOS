@@ -1,6 +1,7 @@
 # PROVENANCE — where this repository came from
 
-`TAM-OS-Next` is a **clean-history migration** of the TAM Intelligence OS codebase. It is the same
+`TAM-OS-Next` — renamed **`fanoryu/TAMOS`** and made private on 4 December 2026 (same repository, history, tags
+and Releases; only the name and visibility changed) — is a **clean-history migration** of the TAM Intelligence OS codebase. It is the same
 application, carried over from a verified snapshot of the source repository, in a repository that
 starts its Git history fresh.
 

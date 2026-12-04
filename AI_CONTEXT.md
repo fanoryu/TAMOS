@@ -23,7 +23,7 @@ pending, target server unverified, E12 OPEN, Phase E NO-GO. Current figures and 
 
 **v3.0.0 software pre-release (2026-12-03):** under Owner GO, PR #114 was merged (true merge `93487f4`, parents
 `1293bb8` and `c39c21d`), annotated tag `v3.0.0` was created on it, and a GitHub pre-release was published draft
-first, not Latest and with no assets (the repository is public; the installation archive stays private). The
+first, not Latest and with no assets (the repository was public then; the installation archive stays private). The
 `Release` workflow stays disabled and did not run. v2.11.0 remains the Latest stable release. Installation package
 verified; target server UNVERIFIED; Owner installation and operational acceptance PENDING; E12 OPEN; Phase E NO-GO;
 release-v3.0.0 stays HOLD as the production release gate (status contract `candidate-state` PUBLISHED-PRERELEASE).
@@ -806,7 +806,14 @@ latest published release until a separately authorized tag and GitHub Release. N
 v2.10.0 remains
 published and intact as the **prior release** (no longer Latest), described next.
 
-**Repository posture (current).** `fanoryu/TAM-OS-Next` is **PUBLIC** — the source is publicly viewable,
+**Repository posture (current, 2026-12-04).** On 4 December 2026 the Owner renamed the repository from
+`fanoryu/TAM-OS-Next` to **`fanoryu/TAMOS`** and changed its visibility to **PRIVATE**. Tags, Releases (v2.10.0,
+v2.11.0 Latest, v3.0.0 pre-release), PR history and `main` carried over unchanged; older records keep the former
+name. On the current GitHub Free plan the private repository has **no branch protection or rulesets** (the
+`main` and tag rulesets are not enforced), **no code scanning** (the CodeQL workflow skips its job while the
+repository is private), **no secret scanning** and **no Private Vulnerability Reporting** (security email only);
+Actions minutes are metered. Source published while the repository was public stays disclosed.
+*Former posture (PUBLIC workstream, kept as written):* `fanoryu/TAM-OS-Next` was **PUBLIC** — the source was publicly viewable,
 but TAM OS remains **proprietary, all rights reserved**; public visibility is **not** an open-source
 grant and confers no additional right to use, copy, modify, redistribute, sublicense, or commercialize
 the software (see [`LICENSE`](LICENSE)). The **PUBLIC workstream is CLOSED**: public-readiness
@@ -1539,7 +1546,8 @@ summary: [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
   harnesses (CI-HARDEN-1; fifteen since Phase 1 added the SESSION Finance harness, 2026-11-13), and uploads the deployment package ZIP as a build artifact; permissions are
   read-only.
 - **CodeQL** (`codeql.yml`) runs code scanning on push/PR with two Analyze jobs
-  (`javascript-typescript` and `actions`).
+  (`javascript-typescript` and `actions`); the job is skipped while the repository is private (no code
+  scanning on the current plan).
 - **Release** (`release.yml`) is tag-triggered, re-derives the version, enforces the tag-equals-version
   guardrail, and publishes the GitHub Release draft-first through `tools/release-publish.js` (annotated tag on
   a main ancestor; refuses if any release or draft exists for the tag; never replaces, edits or deletes one;

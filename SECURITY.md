@@ -8,8 +8,8 @@ TAM Intelligence OS is proprietary internal software for **PT Total Asset Manaje
 finance, payroll, employee, and contract data locally in the browser. Please treat security issues
 with care.
 
-This policy covers the canonical repository `fanoryu/TAM-OS-Next` and the application builds produced
-from it.
+This policy covers the canonical repository `fanoryu/TAMOS` (renamed from `fanoryu/TAM-OS-Next` on
+4 December 2026, when it was also made private) and the application builds produced from it.
 
 ## Reporting a vulnerability (private)
 
@@ -25,16 +25,16 @@ Report suspected security vulnerabilities privately, by email, to the repository
 
 This is the canonical vulnerability-reporting route for the current state of the repository.
 
-GitHub **Private Vulnerability Reporting** is **enabled** on this repository — you may open a private
-report from the repository's **Security** tab (**Report a vulnerability**). The security email above
-remains an always-valid private alternative. Never report a suspected vulnerability through a public
-surface (Issues, pull requests, commits, or discussions).
+GitHub **Private Vulnerability Reporting** is **not available** while the repository is private (GitHub
+offers it only on public repositories), so the security email above is the only reporting route. Never
+report a suspected vulnerability through Issues, pull requests, commits, or discussions.
 
 ### Do not use these routes for a vulnerability
 
-- The GitHub issue tracker. This repository is **publicly viewable**, so its Issues are visible to
-  **anyone on the internet** — never disclose an unfixed vulnerability, credentials, infrastructure
-  secrets, confidential data, or other sensitive security information there.
+- The GitHub issue tracker. Its Issues are visible to every collaborator and would become visible to
+  **anyone on the internet** if the repository were made public again — never disclose an unfixed
+  vulnerability, credentials, infrastructure secrets, confidential data, or other sensitive security
+  information there.
 - Pull request titles, descriptions, or review comments.
 - Commit messages or branch names.
 - Any shared chat, group mailbox, or ticketing system not designated by the owner.
@@ -133,10 +133,10 @@ Only the current codebase receives security fixes. Older builds are not maintain
 
 | Version | Supported |
 |---|---|
-| Current `main` of `fanoryu/TAM-OS-Next` (v3.0.0 SESSION software pre-release; [status](docs/STATUS.md)) | ✅ |
+| Current `main` of `fanoryu/TAMOS` (v3.0.0 SESSION software pre-release; [status](docs/STATUS.md)) | ✅ |
 | Any earlier build or release | ❌ |
 
-> **Provenance.** `fanoryu/TAM-OS-Next` is the canonical repository going forward. v2.10.0 was
+> **Provenance.** `fanoryu/TAMOS` (named `fanoryu/TAM-OS-Next` until 4 December 2026) is the canonical repository. v2.10.0 was
 > **originally published** from the predecessor repository `fanoryu/TAM-OS`, which is retained as a
 > read-only archive, and the same byte-identical artifact is **canonically re-published** from this
 > repository under the tag `v2.10.0`. It is the same version, not a new one. The latest published
@@ -191,8 +191,9 @@ The published release of TAM Intelligence OS is client-only. Understanding its d
 - Real company data must never be committed to the repository or pasted into issues, PRs, logs, or
   screenshots. See [`docs/DATA-SAFETY.md`](docs/DATA-SAFETY.md) and
   [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- This repository is **publicly viewable** (source-available, not open source) and holds no company
-  data. Production data and configuration are maintained separately in a private layer (see
+- This repository is **private** (it was publicly viewable from the PUBLIC workstream until
+  4 December 2026; anything published in that period must be treated as already disclosed) and holds
+  no company data. Production data and configuration are maintained separately in a private layer (see
   [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)).
 
 ## Security Decision Records (SDR)

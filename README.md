@@ -8,9 +8,9 @@
 payroll, and operations workspace. The shipped application runs entirely in the browser; a
 same-origin backend for future multi-user use is being built as source only and is not deployed.
 
-[![CI](https://github.com/fanoryu/TAM-OS-Next/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fanoryu/TAM-OS-Next/actions/workflows/ci.yml)
-[![Attribution](https://github.com/fanoryu/TAM-OS-Next/actions/workflows/attribution.yml/badge.svg?branch=main)](https://github.com/fanoryu/TAM-OS-Next/actions/workflows/attribution.yml)
-[![Version](https://img.shields.io/badge/version-2.11.0-blue)](https://github.com/fanoryu/TAM-OS-Next/releases/tag/v2.11.0)
+[![CI](https://github.com/fanoryu/TAMOS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fanoryu/TAMOS/actions/workflows/ci.yml)
+[![Attribution](https://github.com/fanoryu/TAMOS/actions/workflows/attribution.yml/badge.svg?branch=main)](https://github.com/fanoryu/TAMOS/actions/workflows/attribution.yml)
+[![Version](https://img.shields.io/badge/version-2.11.0-blue)](https://github.com/fanoryu/TAMOS/releases/tag/v2.11.0)
 [![License](https://img.shields.io/badge/license-see%20LICENSE-red)](LICENSE)
 [![JavaScript](https://img.shields.io/badge/JavaScript-vanilla%20%C2%B7%20no%20framework-f7df1e)](ARCHITECTURE.md)
 [![HTML](https://img.shields.io/badge/HTML-static%20package-e34f26)](docs/DEPLOYMENT.md)
@@ -18,11 +18,13 @@ same-origin backend for future multi-user use is being built as source only and 
 
 </div>
 
-> **Publicly viewable source — company data is separate.** This is the source core of TAM OS: application source,
-> tooling, docs and an empty-data default. Production company data and configuration are maintained in a private
-> company layer ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)). TAM OS is **proprietary and all rights reserved** under
-> [`LICENSE`](LICENSE); public visibility grants no right to use, copy, modify or redistribute it, and this repository
-> is **not** open source. Never commit real company, employee, payroll or backup data.
+> **Private source core — company data is separate.** This is the source core of TAM OS: application source,
+> tooling, docs and an empty-data default, in the private repository `fanoryu/TAMOS` (renamed from
+> `fanoryu/TAM-OS-Next` and made private on 4 December 2026; earlier records keep the former name). Production
+> company data and configuration are maintained in a separate private company layer
+> ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)). TAM OS is **proprietary and all rights reserved** under
+> [`LICENSE`](LICENSE), and this repository is **not** open source. Never commit real company, employee, payroll or
+> backup data.
 
 ---
 
@@ -33,14 +35,14 @@ only; it authorizes nothing, and where it differs from that record, the record w
 
 | | |
 |---|---|
-| **Latest release** | **v2.11.0 — Identity Refresh**, **published** and **marked Latest** from annotated tag `v2.11.0` in `fanoryu/TAM-OS-Next`. A client-only single HTML file (`AUTH_MODE` LOCAL): data stays in the browser profile. Its "Acting as" selector is a local, trust-based context, **not authentication** and not a security boundary. |
-| **On `main` (v3.0.0 pre-release)** | **v3.0.0 — Core SESSION Foundation**, published 3 December 2026 as a software [**pre-release**](https://github.com/fanoryu/TAM-OS-Next/releases/tag/v3.0.0) (tag `v3.0.0`, not Latest, no assets): a signed-in application (`AUTH_MODE` SESSION) built as the Distribution-1 package against the same-origin PHP 8.3 + MariaDB backend under `server/` ([ADR-0004](docs/03b-repository-adr/ADR-0004-hostinger-same-origin-backend.md)), plus **Finance Phase 1** — general transactions by Financial Post and the SESSION financial report (PR #85) — and the v2.11.0-style SESSION shell (UI-INT-1, PR #88), Finance Phase 2 (payment requests and reimbursements) and the later corrections. The final candidate (UX-OPS-1 batch operations, F-01…F-04; installation archive `TAM-OS-NEXT-v3.0.0.zip` built and verified, Owner installation and operational acceptance pending, target server unverified) merged in PR #114. **Not deployed, not production-ready**, Core SESSION areas only; browser-stored v2.x data is not migrated. Scope: [`RELEASE_NOTES.md`](RELEASE_NOTES.md), [`CHANGELOG.md`](CHANGELOG.md). |
+| **Latest release** | **v2.11.0 — Identity Refresh**, **published** and **marked Latest** from annotated tag `v2.11.0` in this repository (then named `fanoryu/TAM-OS-Next`). A client-only single HTML file (`AUTH_MODE` LOCAL): data stays in the browser profile. Its "Acting as" selector is a local, trust-based context, **not authentication** and not a security boundary. |
+| **On `main` (v3.0.0 pre-release)** | **v3.0.0 — Core SESSION Foundation**, published 3 December 2026 as a software [**pre-release**](https://github.com/fanoryu/TAMOS/releases/tag/v3.0.0) (tag `v3.0.0`, not Latest, no assets): a signed-in application (`AUTH_MODE` SESSION) built as the Distribution-1 package against the same-origin PHP 8.3 + MariaDB backend under `server/` ([ADR-0004](docs/03b-repository-adr/ADR-0004-hostinger-same-origin-backend.md)), plus **Finance Phase 1** — general transactions by Financial Post and the SESSION financial report (PR #85) — and the v2.11.0-style SESSION shell (UI-INT-1, PR #88), Finance Phase 2 (payment requests and reimbursements) and the later corrections. The final candidate (UX-OPS-1 batch operations, F-01…F-04; installation archive `TAM-OS-NEXT-v3.0.0.zip` built and verified, Owner installation and operational acceptance pending, target server unverified) merged in PR #114. **Not deployed, not production-ready**, Core SESSION areas only; browser-stored v2.x data is not migrated. Scope: [`RELEASE_NOTES.md`](RELEASE_NOTES.md), [`CHANGELOG.md`](CHANGELOG.md). |
 | **Gates** | Every release, deployment and production gate is restrictive (ENG-C1 BLOCKED, v3.0.0 production release HOLD, Gate D and Gate R HOLD, Hostinger NO-GO, E12 OPEN, Phase E NO-GO); the v3.0.0 pre-release passes none of them. The controlled internal pilot (**PILOT-1**) is **ON HOLD** and no real company data has been entered. A release, tag or deployment needs separate, explicit Owner authorization ([`CLAUDE.md`](CLAUDE.md) §20). |
 
 **Previous release.** v2.10.0 (Governed Workspace) remains **published** and intact. It was
 **originally published** from the predecessor repository **`fanoryu/TAM-OS`** (private predecessor
-repository retained for historical provenance — not resolvable by public visitors) and
-**canonically re-published** unchanged from `fanoryu/TAM-OS-Next` under annotated tag `v2.10.0`. Its asset
+repository retained for historical provenance — not resolvable by outside visitors) and
+**canonically re-published** unchanged from this repository (then named `fanoryu/TAM-OS-Next`) under annotated tag `v2.10.0`. Its asset
 `tam-os-v2.10.0.html` (1,151,267 bytes, SHA-256
 `60382271a6dcea23431fabb91e0d16abb03196e5cf64c6dc4da1e1af2c7fa704`) is **byte-identical** across both
 Releases. Earlier releases and the migration record: [`RELEASE_NOTES.md`](RELEASE_NOTES.md),
@@ -80,7 +82,7 @@ Captured from the frozen UX-005 interface (dark theme) with clearly labelled fab
 **Run the published release (v2.11.0).**
 
 1. Get **`tam-os-v2.11.0.html`** — [`dist/tam-os-v2.11.0.html`](dist/tam-os-v2.11.0.html), or the identical asset of
-   the Latest [`v2.11.0` Release](https://github.com/fanoryu/TAM-OS-Next/releases/tag/v2.11.0).
+   the Latest [`v2.11.0` Release](https://github.com/fanoryu/TAMOS/releases/tag/v2.11.0).
 2. *(Recommended)* Verify it — `Get-FileHash tam-os-v2.11.0.html -Algorithm SHA256` (PowerShell) or
    `shasum -a 256 tam-os-v2.11.0.html`. Expect **1,676,709 bytes** / SHA-256
    `57d8b0c23c83509a70a766d903e2ee19aa57e5bcfc70950652d930e8f2358557`.
