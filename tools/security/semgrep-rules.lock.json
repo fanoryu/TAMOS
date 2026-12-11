@@ -1,0 +1,513 @@
+{
+ "format": "tamos-semgrep-rules-lock/1",
+ "purpose": "The exact Semgrep rule inventory the security scan uses. The rules are NOT stored in this repository (Semgrep Rules License v1.0: internal business use only, no distribution). tools/security/fetch-semgrep-rules.js downloads them at run time from this one commit, outside the working tree, and refuses to produce a rule set unless every listed file — and nothing else — matches its git blob id, size and SHA-256. Only paths, sizes and hashes are recorded here; no rule text.",
+ "repository": "https://github.com/semgrep/semgrep-rules.git",
+ "commit": "a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2",
+ "licence": "Semgrep Rules License v1.0 (https://semgrep.dev/legal/rules-license)",
+ "expect": {
+  "total": 83,
+  "php": 36,
+  "javascript": 35,
+  "yaml": 12
+ },
+ "files": [
+  {
+   "path": "javascript/browser/security/dom-based-xss.yaml",
+   "gitBlobSha1": "fb29566742b33ad2b64d138c97adea996dd1677c",
+   "sha256": "d34055a348ee0d5e6f5587825bd14c9546997550e624e3966e5ef8438f86381d",
+   "bytes": 1165
+  },
+  {
+   "path": "javascript/browser/security/eval-detected.yaml",
+   "gitBlobSha1": "94a76f5a82c3adb46e3229759b34f1bfa5c5572f",
+   "sha256": "356589363d16cda8bd2ca1d296ce2b6953105ee4c751ddbbc9bcde5849341811",
+   "bytes": 1115
+  },
+  {
+   "path": "javascript/browser/security/insecure-document-method.yaml",
+   "gitBlobSha1": "9a5764a91fb917db891d1138a20f9aaa32af9e29",
+   "sha256": "c2071baab4896cb66b3337ef2d901c9c772a6cbcfd4b2c942efb74ee0be3b7f3",
+   "bytes": 1039
+  },
+  {
+   "path": "javascript/browser/security/insecure-innerhtml.yaml",
+   "gitBlobSha1": "ed4216d6b054aa82ec7a72d8df083488092e6d77",
+   "sha256": "3f2854f92c3c8a1ba3a107a140a5b31789650851be57586fd21a409e129193e4",
+   "bytes": 795
+  },
+  {
+   "path": "javascript/browser/security/insufficient-postmessage-origin-validation.yaml",
+   "gitBlobSha1": "80bd9a011a346ab7e23b3f59051b5d3b6ade9219",
+   "sha256": "72e69717624b282e678e03aeab8416c883a9d0c286f0496af406a80fd4dcc2bf",
+   "bytes": 1506
+  },
+  {
+   "path": "javascript/browser/security/open-redirect-from-function.yaml",
+   "gitBlobSha1": "4c05aadcf39f02ea9f1a3098d93c19766844ef7c",
+   "sha256": "6afe3ff95252261c3f3502bda97921193e821a6931119f945fa30aae3c122b8d",
+   "bytes": 1960
+  },
+  {
+   "path": "javascript/browser/security/open-redirect.yaml",
+   "gitBlobSha1": "902280285b0e1198a84c5b4fa129b5c2c1bc08ee",
+   "sha256": "896332cf7d17f4ccea855006baebfddd83ccf90e07315958bb62bbc2916950f4",
+   "bytes": 3142
+  },
+  {
+   "path": "javascript/browser/security/raw-html-concat.yaml",
+   "gitBlobSha1": "b7bdb57467e34e6e294580084ba20bcfd19c1de6",
+   "sha256": "39c8c842711e452c1b4b0b03bc526652d69c887b6ac790215604ec4cde80a403",
+   "bytes": 4548
+  },
+  {
+   "path": "javascript/browser/security/raw-html-join.yaml",
+   "gitBlobSha1": "c0d2c71d563b9673d1cf5cda8e0cc5c7b2571206",
+   "sha256": "276ca2addaf9507ef1a792411ff8bc71f55f7c93ddbedee902b1a627c1fa271b",
+   "bytes": 1095
+  },
+  {
+   "path": "javascript/browser/security/wildcard-postmessage-configuration.yaml",
+   "gitBlobSha1": "d52236bc338cfa3930b45779b0553fee0ce88a10",
+   "sha256": "4bb9d0a44a38c433ebe1b3df30895576a056262c3e12da57cee9c6be9fc0d813",
+   "bytes": 795
+  },
+  {
+   "path": "javascript/lang/security/audit/code-string-concat.yaml",
+   "gitBlobSha1": "f89f567f893b036947f497df5885a9a86f81608d",
+   "sha256": "6a1d29327dd908382bdf9109e223f6ed4ca6167ae2be6617b59191c892e3c0cc",
+   "bytes": 2938
+  },
+  {
+   "path": "javascript/lang/security/audit/dangerous-spawn-shell.yaml",
+   "gitBlobSha1": "a938e104112ce10b932e65f5792e7b00843d7e07",
+   "sha256": "1a81f91e9ad9ea4c62a9b0bda4dcf3cf2fc1bb6f2d9e2580ea3effa6bfe9ba74",
+   "bytes": 1948
+  },
+  {
+   "path": "javascript/lang/security/audit/detect-non-literal-require.yaml",
+   "gitBlobSha1": "5e90fea2fae15f143772bb4b2909b8cac56a35b1",
+   "sha256": "f02a0340092111bfea7df82492e9f1ad12071403984b9c863c3f755bc815d8c5",
+   "bytes": 1057
+  },
+  {
+   "path": "javascript/lang/security/audit/detect-redos.yaml",
+   "gitBlobSha1": "3d107dd6f8ffc1139a4640d99f6261695d6c9d7d",
+   "sha256": "c649d508a43408dee1339e4f49415cbfb1cacfc7b1cafb7cb22ba81f335665bb",
+   "bytes": 1411
+  },
+  {
+   "path": "javascript/lang/security/audit/hardcoded-hmac-key.yaml",
+   "gitBlobSha1": "a4e16dbbed5119eefddbad6e64b70fad7950823a",
+   "sha256": "fdca07b8fc42fa0d1e24be2a372e719f21b09c060f09716ee7008a1df1dfd52a",
+   "bytes": 1094
+  },
+  {
+   "path": "javascript/lang/security/audit/incomplete-sanitization.yaml",
+   "gitBlobSha1": "58b2fd96c0ec9935a29d20ad3201bcaa0ad1624d",
+   "sha256": "54b042cc05900fd624852cac1bb4962c2d33a0674d468b4a61a6fae8d2a64250",
+   "bytes": 942
+  },
+  {
+   "path": "javascript/lang/security/audit/md5-used-as-password.yaml",
+   "gitBlobSha1": "ab99b77d9d6a5cfb448e5561cb77e56a039a579f",
+   "sha256": "95f8166a5066f012641c89fbc59e9ee98299f886cb70d2057b1e6cc741561b33",
+   "bytes": 1255
+  },
+  {
+   "path": "javascript/lang/security/audit/prototype-pollution/prototype-pollution-assignment.yaml",
+   "gitBlobSha1": "dd807bd0eb9dc0dd6e48d63b218eb4c021495e04",
+   "sha256": "c494050bfb86b17b96497f1acb6f2cffe68890c2658e3ccf36945c6fda61e67d",
+   "bytes": 2242
+  },
+  {
+   "path": "javascript/lang/security/audit/prototype-pollution/prototype-pollution-loop.yaml",
+   "gitBlobSha1": "a0a53db7b1d2d8a8db408058991aa9fa947b1804",
+   "sha256": "f781360a7d929bea0dacf339e30060e441f9e738aee0d1b6481219fea49126c5",
+   "bytes": 2194
+  },
+  {
+   "path": "javascript/lang/security/audit/spawn-shell-true.yaml",
+   "gitBlobSha1": "daf00f20dfe821eb1457abab86a3857a5faab98c",
+   "sha256": "452fb593301edca721a151ed3c051f428ca1df1fc1af613380d58b076601b5ba",
+   "bytes": 1358
+  },
+  {
+   "path": "javascript/lang/security/audit/sqli/node-knex-sqli.yaml",
+   "gitBlobSha1": "cdc54dcc6fecce2e2eab3ef3ded18d0a6dc252be",
+   "sha256": "074be35c73756917896e051a8d77a8a705c7ef54d4846d7a93c829e4d68aabd2",
+   "bytes": 2901
+  },
+  {
+   "path": "javascript/lang/security/audit/sqli/node-mssql-sqli.yaml",
+   "gitBlobSha1": "638b215c09fbe85db59f6035e1840a5526bad194",
+   "sha256": "a3c995249bdd6ffbf3d36ba42cdd1f1c04798bb0e41765bd396a218516e59ee9",
+   "bytes": 1461
+  },
+  {
+   "path": "javascript/lang/security/audit/sqli/node-mysql-sqli.yaml",
+   "gitBlobSha1": "d9e5dd1952f5a1d305b08f7d8368182c8639130f",
+   "sha256": "152d5848cbcb5bdd3555507eb4a55b5ee2cd7276effbd5975a7da97d82bba0d0",
+   "bytes": 2077
+  },
+  {
+   "path": "javascript/lang/security/audit/sqli/node-postgres-sqli.yaml",
+   "gitBlobSha1": "548fa4da25d65f9d0e83c9320c66140ade00f304",
+   "sha256": "23709e35b9ce213d8306c793a3174320dcf3141043e31297fcdec48735c1bbd8",
+   "bytes": 1809
+  },
+  {
+   "path": "javascript/lang/security/audit/unknown-value-with-script-tag.yaml",
+   "gitBlobSha1": "c013859714910e2e69d3fe0fd32aab16159a9a90",
+   "sha256": "c22e6be10888c9c457ddfb8d75dd70e812d0c9667e9b3bd910e3f3bc504d8892",
+   "bytes": 1144
+  },
+  {
+   "path": "javascript/lang/security/audit/unsafe-dynamic-method.yaml",
+   "gitBlobSha1": "52d90b6d8ed08785cf2871c0c14a46c5b662045f",
+   "sha256": "3608be77e1a11f4a4b756b9ccf8cd95e8e93c311f84a69e5483c5af560d5d790",
+   "bytes": 1295
+  },
+  {
+   "path": "javascript/lang/security/detect-buffer-noassert.yaml",
+   "gitBlobSha1": "131d20ad2eb13043b8f93648b5940c194d48eb19",
+   "sha256": "e6566d2c7138b038e1c3167f3e9ff98550cf81a2d70caa94a5362a55294077f6",
+   "bytes": 956
+  },
+  {
+   "path": "javascript/lang/security/detect-child-process.yaml",
+   "gitBlobSha1": "e35bcc1f2fa5d68e59a4b74dc1771fbf1931eba4",
+   "sha256": "baee696b05b3c38fa5a82435ae458026ec81ce9a6e6a73116d68dc963496296c",
+   "bytes": 2448
+  },
+  {
+   "path": "javascript/lang/security/detect-disable-mustache-escape.yaml",
+   "gitBlobSha1": "302d8011fb28b4d43651b40fa2e1450893265949",
+   "sha256": "8d6d81249121230be2d11fd7a2cce2ce23837520f8e0fc1df45868ec159edb09",
+   "bytes": 783
+  },
+  {
+   "path": "javascript/lang/security/detect-eval-with-expression.yaml",
+   "gitBlobSha1": "ac58700b3742287fc1bc514d7ab8de33e15b8c57",
+   "sha256": "3b8fe2524b094c72c34aaa6d21b0408ffdac2471a335125cf726993253777951",
+   "bytes": 3075
+  },
+  {
+   "path": "javascript/lang/security/detect-insecure-websocket.yaml",
+   "gitBlobSha1": "186e2a2236420af496eb61b6f1d472cc73e855df",
+   "sha256": "65935c49d62e264a6b85a496455989137d7e82d4698855d511d173ed08ad3099",
+   "bytes": 1017
+  },
+  {
+   "path": "javascript/lang/security/detect-no-csrf-before-method-override.yaml",
+   "gitBlobSha1": "27c6193f6ed43714274ffd2492584c2875cd5a7e",
+   "sha256": "d361537a89c773a4940f107a2e787c6309d121e965a88f471b55d0db15ccb859",
+   "bytes": 1047
+  },
+  {
+   "path": "javascript/lang/security/detect-pseudoRandomBytes.yaml",
+   "gitBlobSha1": "9c9e8ac97579e5daa4f212a93e2a232266f84c14",
+   "sha256": "d3c2b2168e6b1efdfc305a783387634e3ead8e0db6d4bdd3417381e177da4058",
+   "bytes": 1037
+  },
+  {
+   "path": "javascript/lang/security/insecure-object-assign.yaml",
+   "gitBlobSha1": "0265811c31012151953590413eb80beda4faa334",
+   "sha256": "bc5a5fdef1a8a4889f1d3efebdd3cb1f1e58f5261418928ae6c765eb7f1b2397",
+   "bytes": 953
+  },
+  {
+   "path": "javascript/lang/security/spawn-git-clone.yaml",
+   "gitBlobSha1": "62e6c755c824f08b0bb3ae35327755a9919f29fc",
+   "sha256": "d87fdf812e1a61f137bde701d75415525ea66c45c593374a6f9ec2081609539f",
+   "bytes": 1298
+  },
+  {
+   "path": "php/lang/security/assert-use.yaml",
+   "gitBlobSha1": "82f5672acdc05921bd22bbd99dd2d99fabf5ffeb",
+   "sha256": "63db5f99037e7e4de33bd4a1678858d9172ab7e40828c827626b468a09f77dc9",
+   "bytes": 1155
+  },
+  {
+   "path": "php/lang/security/audit/assert-use-audit.yaml",
+   "gitBlobSha1": "faa29e9a26b1c38580a95524c5a07a63aa1cd805",
+   "sha256": "c0034019fb0fb01ab2eaecfd65da12f3195b7dd558a98b657aa1f90034ff894a",
+   "bytes": 943
+  },
+  {
+   "path": "php/lang/security/audit/openssl-decrypt-validate.yaml",
+   "gitBlobSha1": "49a19e6ab64f3ce4adee40c121a7e61eb36a1569",
+   "sha256": "b85f3024775980714d11aa90299ca42ba45320f64b44024a83b1921ee2c8d6e3",
+   "bytes": 2195
+  },
+  {
+   "path": "php/lang/security/audit/sha224-hash.yaml",
+   "gitBlobSha1": "e7fefc742ddeaaf201e0185cbb6936774cdea69d",
+   "sha256": "6dedb773c8c594998a5639c0451114084ffd654b7788028502473e345096df42",
+   "bytes": 1116
+  },
+  {
+   "path": "php/lang/security/backticks-use.yaml",
+   "gitBlobSha1": "14980208134a20fcd9791b9e3eef9757c0e6a34a",
+   "sha256": "50e36447646b19bac7f18762c25c1150011b6abab745a1e6dc109b30d3fccddd",
+   "bytes": 696
+  },
+  {
+   "path": "php/lang/security/base-convert-loses-precision.yaml",
+   "gitBlobSha1": "3ede9b6f53a1faa987267583a942879e461563ab",
+   "sha256": "709734ca2083303d0b6ee76aa6a1e6f62a3169b8810cd00bb127e34dbb535fb2",
+   "bytes": 1459
+  },
+  {
+   "path": "php/lang/security/curl-ssl-verifypeer-off.yaml",
+   "gitBlobSha1": "9b3b3f8cb309d1ee4707902849d103b672380141",
+   "sha256": "20ceda53231cfda6e160fb12f2d861bda3d2e86665cd3a3b3bc891966e32eb7b",
+   "bytes": 949
+  },
+  {
+   "path": "php/lang/security/deserialization.yaml",
+   "gitBlobSha1": "28365b011f728e196643f823cc7c6e0ee35f0a86",
+   "sha256": "8eaab9cdd2729802607030de91e61a5989c1c1d0bd05edb22c64245c8276c0b4",
+   "bytes": 1006
+  },
+  {
+   "path": "php/lang/security/eval-use.yaml",
+   "gitBlobSha1": "4133e3d9b90a71c87477ce9b1b4db4ec1fb46ab6",
+   "sha256": "cd7bfa0e6c39db14f0a6ef86a74a7eb56bc14fd5216716e9ca204546c2e14d37",
+   "bytes": 809
+  },
+  {
+   "path": "php/lang/security/exec-use.yaml",
+   "gitBlobSha1": "83a9e6c27defe554c33d9dcdcdc6406371a8f2c8",
+   "sha256": "366442d56eeaccf28815a3bf38f279ec3d8699a4eafc6bbca503ead8ccefa944",
+   "bytes": 819
+  },
+  {
+   "path": "php/lang/security/file-inclusion.yaml",
+   "gitBlobSha1": "e75ebcc1ed25e3a3569bf9309c8013f4d463d604",
+   "sha256": "8713fe074acdcfa3d0e27e6c6f85ab7468d8bb8dc82670faf729699e422915fb",
+   "bytes": 1741
+  },
+  {
+   "path": "php/lang/security/ftp-use.yaml",
+   "gitBlobSha1": "980644cec5e17b7e447db04dfafa3aacc4887284",
+   "sha256": "a4a7b1a826c143710e21b65207242c65bfaa7faed8ff61c56fe7335e3b626f9d",
+   "bytes": 823
+  },
+  {
+   "path": "php/lang/security/injection/echoed-request.yaml",
+   "gitBlobSha1": "bcc3da5424905c91890bf1b07abec24cb1400b6b",
+   "sha256": "50179ab219afbc106ca8bdd095d74ddd7bb7f69827c3df90fefc1f5a1e041456",
+   "bytes": 1838
+  },
+  {
+   "path": "php/lang/security/injection/printed-request.yaml",
+   "gitBlobSha1": "e34b95e673e45b9c19f29b48f18988b8ed14d2a1",
+   "sha256": "f740dc032cefe07e58cf5d9218e35720149af5cf3c86288d7f4e527fa7373baa",
+   "bytes": 1843
+  },
+  {
+   "path": "php/lang/security/injection/tainted-callable.yaml",
+   "gitBlobSha1": "4a27a75da4aa9f70cef374e9645a6e600be3ecc5",
+   "sha256": "b3e2009224cc6ea85c65b5f67f18332241997cc36a3ea727fc21fd88e81f9e5a",
+   "bytes": 5951
+  },
+  {
+   "path": "php/lang/security/injection/tainted-exec.yaml",
+   "gitBlobSha1": "5c373a3685878bb5ed748076851fb579f09a9314",
+   "sha256": "ed3915ed588f001e620192419b7ad7d777d5937e7bfe086d7e79845557507e5a",
+   "bytes": 1309
+  },
+  {
+   "path": "php/lang/security/injection/tainted-filename.yaml",
+   "gitBlobSha1": "2f3c82301b6772cad134592a2355cd3448ca41a0",
+   "sha256": "51e1320166d8d3a735040961b6f9321ea619fb0b3b5f49ef489646eb29adad40",
+   "bytes": 8687
+  },
+  {
+   "path": "php/lang/security/injection/tainted-object-instantiation.yaml",
+   "gitBlobSha1": "90fda8cae06c918cec503afbc97ef4adf5d3c75d",
+   "sha256": "80c9674217bf54f5131a5f9f41aba98cdb99f995b229d94477ccce91615a5b53",
+   "bytes": 971
+  },
+  {
+   "path": "php/lang/security/injection/tainted-session.yaml",
+   "gitBlobSha1": "9cc5d51c620edf34be3a38578044a5ef94541b28",
+   "sha256": "9d821b2c98e6305e340e372dfc61a300573eb941026bd30437fbcf0c09a158dc",
+   "bytes": 2156
+  },
+  {
+   "path": "php/lang/security/injection/tainted-sql-string.yaml",
+   "gitBlobSha1": "06a0a03a75482558f6f0b1b4ffb677deb41b0c6b",
+   "sha256": "9b2f04984c4d39cd9d20793be13196db816609bfc052237973a2e378375c6e1d",
+   "bytes": 1995
+  },
+  {
+   "path": "php/lang/security/injection/tainted-url-host.yaml",
+   "gitBlobSha1": "30bd6b7c08e5f1f15260d84986dea78a8fd8f56c",
+   "sha256": "f76530bcff79730a741288d6ec84e9240db6f3f1bc1a75e0f0c35aad795bb548",
+   "bytes": 1828
+  },
+  {
+   "path": "php/lang/security/injection/trigger-error.yaml",
+   "gitBlobSha1": "151788da2acc215b72d1a12541ce353ce1e13e90",
+   "sha256": "2ed23abb4724bf13c7ea1f74514df5d0566bf577c693de918f382fd4c285f844",
+   "bytes": 2068
+  },
+  {
+   "path": "php/lang/security/ldap-bind-without-password.yaml",
+   "gitBlobSha1": "09fd50c18117f1990b12763729ec4de0fd0140ea",
+   "sha256": "08093d5c86aae39188821357fa889bda34b3feac9183c6c026999fb94236aee9",
+   "bytes": 924
+  },
+  {
+   "path": "php/lang/security/mb-ereg-replace-eval.yaml",
+   "gitBlobSha1": "cce7dcdbb8b918129322424a46d20ccf71c3b916",
+   "sha256": "f8ccd6fe724455cf9aa49c340156f80b95f6dd21ad2cfb7dbd8bfa5ea614586d",
+   "bytes": 869
+  },
+  {
+   "path": "php/lang/security/mcrypt-use.yaml",
+   "gitBlobSha1": "70618bafe88da7162191e019723cea34118aeac9",
+   "sha256": "e195f27213f475d8b99a2eb5ce8a057409b643be593372871f88bca1e29e0b60",
+   "bytes": 736
+  },
+  {
+   "path": "php/lang/security/md5-loose-equality.yaml",
+   "gitBlobSha1": "12ba5aa8580683740d54294b524e2ffc0bb3345d",
+   "sha256": "323570cf393ba4302e3af1c93cf1a3edba8954e64075a0b56f59577f73d15c07",
+   "bytes": 1304
+  },
+  {
+   "path": "php/lang/security/md5-used-as-password.yaml",
+   "gitBlobSha1": "5d45d279bfc579d9df41299019bb6e3f4a1543d0",
+   "sha256": "84babc0e7de95d1f687f9d4f6dbd5db4a9de36c2d325259c7c67c752cdc0dfb7",
+   "bytes": 1390
+  },
+  {
+   "path": "php/lang/security/openssl-cbc-static-iv.yaml",
+   "gitBlobSha1": "39dce0bf307ad523a3f1af3b8671117ef9a2f7b4",
+   "sha256": "63d94caeb5d145992edbee8c6bfb7650b370ef7f99aa8d0c28ca3f7d493bccbf",
+   "bytes": 848
+  },
+  {
+   "path": "php/lang/security/php-permissive-cors.yaml",
+   "gitBlobSha1": "a578b79c47f113bd414c3d645a32e1c629e1e059",
+   "sha256": "12a06597e1b5fc72f76d06551f93f8c38b0b24f4db0d93f4dc813070884faf09",
+   "bytes": 932
+  },
+  {
+   "path": "php/lang/security/php-ssrf.yaml",
+   "gitBlobSha1": "3f5f0fd1d77ed49717df17fa51322f659e637682",
+   "sha256": "2f0ac8be319d87e3faab92d18e465607bde5f226d07c9d7552a5a62a88d991c6",
+   "bytes": 1603
+  },
+  {
+   "path": "php/lang/security/phpinfo-use.yaml",
+   "gitBlobSha1": "061c5e8e064bd4453fdc3ad62cf766a3380fadc1",
+   "sha256": "30decd1ec3147d6d781bfa1b62877fb9d0b870a996f467c8cb13d85018e3b832",
+   "bytes": 734
+  },
+  {
+   "path": "php/lang/security/redirect-to-request-uri.yaml",
+   "gitBlobSha1": "65ce799bd862f1d881b5b7281096987704b811e5",
+   "sha256": "d3f9cc3a09b5321439c7a0245d8d3d0676d455141b25dd897fabc37fc39206df",
+   "bytes": 1163
+  },
+  {
+   "path": "php/lang/security/tainted-exec.yaml",
+   "gitBlobSha1": "450404a15db34a7bd1388da103cf9f3060bc9346",
+   "sha256": "3a908167a9f1ff41f09bcc67c4fbf4b6f6a55aafa5f04faf390dd3e54cb210b6",
+   "bytes": 1093
+  },
+  {
+   "path": "php/lang/security/unlink-use.yaml",
+   "gitBlobSha1": "71afce339a53de58612d1c54cafc580c9af237f3",
+   "sha256": "aaebc15fc48d07aa06fb48c6b04bd48332c7dc1f6e99e5395abade1b5219ad9c",
+   "bytes": 903
+  },
+  {
+   "path": "php/lang/security/unserialize-use.yaml",
+   "gitBlobSha1": "d15fbaeede2597048a2cc0e2a14f9ac6bce9a0c8",
+   "sha256": "d97789662a23c60958309a7fd4fe2c92ffd1a106134ff6ee541bf35389b58009",
+   "bytes": 929
+  },
+  {
+   "path": "php/lang/security/weak-crypto.yaml",
+   "gitBlobSha1": "710663efc4d17c1f76888c758da71e1a2230ef29",
+   "sha256": "08067d28c0bdb43c26988512808461eee1db80d2ce610052c0d6279158dc1229",
+   "bytes": 946
+  },
+  {
+   "path": "yaml/github-actions/security/allowed-unsecure-commands.yaml",
+   "gitBlobSha1": "3619fc1b2b2a6a808071c2fccbbdf62cb1eec0dc",
+   "sha256": "6baffe319c712fbb396db968b427757a1d72c8021c5a3616fb8ee8ece03e8948",
+   "bytes": 1515
+  },
+  {
+   "path": "yaml/github-actions/security/audit/unsafe-add-mask-workflow-command.yaml",
+   "gitBlobSha1": "4a8a208d28660de26f6ddfffb59614d0b8cced00",
+   "sha256": "dab888e69a53d2e7ebaa04412663c799dd974fd6a96348faa6797f2c253f43f3",
+   "bytes": 1819
+  },
+  {
+   "path": "yaml/github-actions/security/curl-eval.yaml",
+   "gitBlobSha1": "3560c4aaeef73f62792888221ef98552cd279aeb",
+   "sha256": "3c82a821fa5810033e0874dcae1f8b76e82190091e1ddf8585c468456183379b",
+   "bytes": 1332
+  },
+  {
+   "path": "yaml/github-actions/security/detect-shai-hulud-backdoor.yaml",
+   "gitBlobSha1": "f4ddde6ddd6be0a77d6474fa2b4a0b4ae819c3d9",
+   "sha256": "f116a65b1ea970a9044f6efff9a28bdf45aae7e1ca8f80df00423b9bd8a90113",
+   "bytes": 2712
+  },
+  {
+   "path": "yaml/github-actions/security/gha-curl-pipe-shell.yaml",
+   "gitBlobSha1": "228fd49c6c5594f54bd3c718464d9da8e55f2254",
+   "sha256": "c87c0c230ef605fb86fe26e8da00d51bbc0a57d12aedeca2bcde7a24a6539fa7",
+   "bytes": 1480
+  },
+  {
+   "path": "yaml/github-actions/security/gha-workflow-env-secret.yaml",
+   "gitBlobSha1": "e8b3af0b851e0739fa57d53d8fb7f1a2409af383",
+   "sha256": "13391cba15bfea0679d3bc173991106c6f891bdcb3218b8a4c202d5710f0339a",
+   "bytes": 1126
+  },
+  {
+   "path": "yaml/github-actions/security/github-actions-mutable-action-tag.yaml",
+   "gitBlobSha1": "8555be9e52d4a5aa2fc053f5da29af4b7fc9198e",
+   "sha256": "62388a265c3474244b68158523916164660719185c3c50129665ab2a548f0d33",
+   "bytes": 1458
+  },
+  {
+   "path": "yaml/github-actions/security/github-script-injection.yaml",
+   "gitBlobSha1": "b1ac1d74eaed2001a3932ca83423ed3d53806761",
+   "sha256": "16a0f04eed20dfcf0689328bd7c714640d6a0b0b946095aafc419950cd5bbe3b",
+   "bytes": 6436
+  },
+  {
+   "path": "yaml/github-actions/security/pull-request-target-code-checkout.yaml",
+   "gitBlobSha1": "2d763b653c83d72e125fb010ef54c3817eee2c33",
+   "sha256": "64c8c419726b8ed1854c75de04b7e8fb944e86d54990b65a98bca9c216b65ceb",
+   "bytes": 2647
+  },
+  {
+   "path": "yaml/github-actions/security/run-shell-injection.yaml",
+   "gitBlobSha1": "24ec98c1860eb5a085dae347d98c94c2db576bf7",
+   "sha256": "156d9ce4dad539528d9e54a2acc88fa1d7e68b70bd6f3e8db37c826fc3d4941c",
+   "bytes": 6247
+  },
+  {
+   "path": "yaml/github-actions/security/secrets-inherit.yaml",
+   "gitBlobSha1": "c4ab20e2c4250824107d942d4917442195f5ee52",
+   "sha256": "13a0d89aa8f525dd07282c7267eea9dd3bea0b1dc8c20de9dc585a67c7ba169b",
+   "bytes": 1423
+  },
+  {
+   "path": "yaml/github-actions/security/workflow-run-target-code-checkout.yaml",
+   "gitBlobSha1": "0f6e448f09ff054139e2d43fd3f27964173fcd93",
+   "sha256": "cc5f28c85f8b3ccc85bf0c60e64eea74116d0bb358275c0192a3c0da68e78aa1",
+   "bytes": 2302
+  }
+ ]
+}

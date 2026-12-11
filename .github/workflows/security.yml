@@ -106,14 +106,21 @@ jobs:
           WANT=$(node -p "require('./tools/security/tool-pins.json').semgrep.version")
           test "$("$RUNNER_TEMP/semgrep-venv/bin/semgrep" --version)" = "$WANT"
 
-      - name: SAST scan (Semgrep CE, vendored rules, complete-or-fail)
+      # The rules are licensed for internal use only and are not stored in this repository. The fetcher downloads
+      # the one pinned commit into the runner's temp directory (outside the workspace; never uploaded) and verifies
+      # every file against tools/security/semgrep-rules.lock.json; any failure exits 3 and the scan does not run.
+      - name: Fetch pinned Semgrep rules (verified, not redistributed)
+        if: steps.sast.outputs.run == 'true'
+        run: node tools/security/fetch-semgrep-rules.js --dest "$RUNNER_TEMP/semgrep/rules"
+
+      - name: SAST scan (Semgrep CE, pinned verified rules, complete-or-fail)
         if: steps.sast.outputs.run == 'true'
         run: |
           set -uo pipefail
           rc=0
           "$RUNNER_TEMP/semgrep-venv/bin/semgrep" scan --metrics=off --disable-version-check --oss-only \
             --timeout 0 --timeout-threshold 0 --max-target-bytes 0 \
-            --config .semgrep/rules --json --output "$RUNNER_TEMP/semgrep.json" --quiet . || rc=$?
+            --config "$RUNNER_TEMP/semgrep/rules" --json --output "$RUNNER_TEMP/semgrep.json" --quiet . || rc=$?
           if [ "$rc" -ne 0 ]; then echo "::error::Semgrep exited $rc — scan INCOMPLETE"; echo "### Semgrep: INCOMPLETE (exit $rc)" >> "$GITHUB_STEP_SUMMARY"; exit 3; fi
           node tools/security/semgrep-gate.js "$RUNNER_TEMP/semgrep.json"
 

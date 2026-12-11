@@ -22,9 +22,6 @@ id_rsa*
 *.credentials
 *credentials*
 *secret*
-# D-GI-1 (Owner 2026-12-04): two vendored Semgrep rule FILES whose names contain "secret"; exact paths only.
-!/.semgrep/rules/yaml/github-actions/security/gha-workflow-env-secret.yaml
-!/.semgrep/rules/yaml/github-actions/security/secrets-inherit.yaml
 *token*.txt
 .npmrc
 

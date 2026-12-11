@@ -8,7 +8,9 @@ findings to a third party.
 
 | File | Purpose |
 |---|---|
-| [`tool-pins.json`](tool-pins.json) | The pinned scanner versions with the SHA-256 of each Gitleaks release archive and executable (Linux, Windows, macOS arm64), plus the Semgrep version and the semgrep-rules commit the vendored rules come from |
+| [`tool-pins.json`](tool-pins.json) | The pinned scanner versions with the SHA-256 of each Gitleaks release archive and executable (Linux, Windows, macOS arm64), plus the Semgrep version and a pointer to the rules lock |
+| [`semgrep-rules.lock.json`](semgrep-rules.lock.json) | The Semgrep rules the scan uses: one upstream commit and the exact 83-file inventory (path, git blob id, size, SHA-256). Hashes only — the rules themselves are licensed for internal use and are not stored here |
+| [`fetch-semgrep-rules.js`](fetch-semgrep-rules.js) | Downloads the locked commit at run time into a directory outside the working tree (bare fetch, isolated Git config, no checkout, bounded timeouts) and verifies every file. Any mismatch, missing or extra file, symlink, unsafe path or failed download exits **3** and leaves no rule directory. `--selftest` runs its offline regression tests |
 | [`semgrep-requirements.txt`](semgrep-requirements.txt) | Hash-locked Semgrep CE install for the CI runner (Python 3.12, manylinux). CI installs it with `pip --require-hashes --only-binary=:all:` |
 | [`semgrep-gate.js`](semgrep-gate.js) | Turns a Semgrep JSON result into a redacted verdict. **3** means INCOMPLETE: a scanner error, a timeout, a parse error, an unscanned in-scope file or unusable input; it is never reported as clean. **1** means a new finding, or another copy of an already-recorded pattern (each record carries its occurrence count). **0** with **CLEAN** only when every finding was individually reviewed and no partial parse remains; **0** with **NO NEW FINDINGS — NOT CLEAN** (a warning) while pattern-triaged findings or reviewed partial parses remain. `--selftest` runs its regression tests |
 | [`check-vendored-inventory.js`](check-vendored-inventory.js) | Checks every file under `vendor/` and `assets/fonts/` against [`vendored-inventory.json`](vendored-inventory.json), which records its SHA-256, licence, upstream and open advisories. It also proves that no SESSION-package code can reach the vendored spreadsheet parser. Also run by `verify-build.js` |
@@ -19,7 +21,7 @@ findings to a third party.
 
 Configuration outside this folder:
 - [`.gitleaks.toml`](../../.gitleaks.toml): the default rules plus five narrow exceptions, each needing an exact rule, path and value.
-- [`.semgrep/`](../../.semgrep/): vendored rules, unmodified; scope; reviewed findings; licence and notice.
+- [`.semgrep/`](../../.semgrep/): scope; reviewed findings; licence and notice (the rules are fetched, not stored).
 - [`.semgrepignore`](../../.semgrepignore): explicit, so `server/tests/` and `tools/` are scanned.
 - [`.github/workflows/security.yml`](../../.github/workflows/security.yml): the CI scan.
 
@@ -32,7 +34,7 @@ Configuration outside this folder:
   - Output is redacted.
   - An exit code other than 0 or 1 is INCOMPLETE and fails the job.
 - **Semgrep CE:**
-  - Uses only the local rules in `.semgrep/rules`.
+  - Uses only the rules `fetch-semgrep-rules.js` downloaded and verified into the runner's temp directory; if that step fails, no scan runs.
   - Runs with `--metrics=off`, no version check, no login, no registry, and no timeouts or size limits.
   - It is skipped on a PR that changes no `.js`, `.php` or `.yml` file and no scan configuration. The reason is written to the job summary, and the weekly full scan still covers every file.
 - **Inventory and watchlist:** the inventory check runs every time. The advisory watchlist runs on full scans.
@@ -69,6 +71,9 @@ Dependabot watches `semgrep-requirements.txt` for **security updates only**. Ver
 Dependabot PR for this file as it stands. A single-package bump can break Semgrep's own exact pins: Semgrep
 1.188.0 requires `mcp==1.29.0` and `wcmatch~=8.3`. Assess the alert first, then fix it by
 regenerating the whole file for a Semgrep release whose pins allow the patched version.
+
+To scan locally: `node tools/security/fetch-semgrep-rules.js --dest <absolute path outside the clone ending in /rules>`, then
+`semgrep scan --config <that path> …` with the flags from `security.yml`, then `node tools/security/semgrep-gate.js <result.json>`.
 
 Change a version or digest only after verifying the new release from its official source. Record the
 new SHA-256 in `tool-pins.json` or `vendored-inventory.json`, regenerate `semgrep-requirements.txt`
