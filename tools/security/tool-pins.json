@@ -21,9 +21,8 @@
     "licence": "LGPL-2.1-or-later (engine); rules under the Semgrep Rules License v1.0",
     "requirements": "tools/security/semgrep-requirements.txt (hash-locked; pip install --require-hashes)",
     "rules": {
-      "repository": "https://github.com/semgrep/semgrep-rules",
-      "commit": "a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2",
-      "vendoredAt": ".semgrep/rules"
+      "lock": "tools/security/semgrep-rules.lock.json",
+      "acquiredBy": "tools/security/fetch-semgrep-rules.js — downloaded at run time from the locked commit, verified per file, kept outside the working tree; not stored in or redistributed from this repository"
     }
   }
 }

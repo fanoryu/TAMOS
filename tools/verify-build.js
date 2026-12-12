@@ -926,8 +926,11 @@ check(/`fanoryu\/TAMOS`\*\*[^.]{0,80}\*\*PRIVATE\*\*/.test(aiContextSrcForPostur
     && !/upload-artifact|upload-sarif|codeql-action|semgrep login|--config[ =](?:p\/|auto|r\/)|SEMGREP_APP_TOKEN|continue-on-error/.test(secCode),
     'SEC-1: security.yml has contents:read only, no write permission, no artifact/SARIF upload, no Semgrep login or registry rules, no continue-on-error');
   check(/--metrics=off/.test(sec) && /--disable-version-check/.test(sec) && /--oss-only/.test(sec) && /--require-hashes --only-binary=:all:/.test(sec)
-    && (sec.match(/sha256sum -c -/g) || []).length >= 2 && /--redact=100/.test(sec) && /exit 3/.test(sec) && /semgrep-gate\.js/.test(sec) && /--config \.semgrep\/rules/.test(sec),
-    'SEC-1: security.yml verifies Gitleaks (archive + executable SHA-256) and installs Semgrep hash-locked; metrics and version checks off; local rules only; redacted output; an incomplete scan exits 3');
+    && (sec.match(/sha256sum -c -/g) || []).length >= 2 && /--redact=100/.test(sec) && /exit 3/.test(sec) && /semgrep-gate\.js/.test(sec)
+    && sec.indexOf('run: node tools/security/fetch-semgrep-rules.js --dest "$RUNNER_TEMP/semgrep/rules"') > 0
+    && sec.indexOf('run: node tools/security/fetch-semgrep-rules.js --dest "$RUNNER_TEMP/semgrep/rules"') < sec.indexOf('--config "$RUNNER_TEMP/semgrep/rules"')
+    && (secCode.match(/--config/g) || []).length === 3,
+    'SEC-1: security.yml verifies Gitleaks (archive + executable SHA-256) and installs Semgrep hash-locked; metrics and version checks off; Semgrep runs only on the pinned rules the fetcher verified (no other --config); redacted output; an incomplete scan exits 3');
   // (4) The SAST gate fails closed and never calls a triaged or partially covered result clean (its selftest runs).
   const gate = read(path.join(root, 'tools', 'security', 'semgrep-gate.js'));
   const gateSelf = require('child_process').spawnSync(process.execPath, [path.join(root, 'tools', 'security', 'semgrep-gate.js'), '--selftest'], { encoding: 'utf8' });
@@ -954,13 +957,13 @@ check(/`fanoryu\/TAMOS`\*\*[^.]{0,80}\*\*PRIVATE\*\*/.test(aiContextSrcForPostur
   // (6b) Interim control for the open SheetJS advisories: SECURITY.md warns v2.11.0 users (Owner R-1: no permanent acceptance).
   check(/GHSA-4r6h-8v6p-xvw6/.test(securitySrc) && /GHSA-5pgg-2g8v-p4x9/.test(securitySrc) && /import only\s+spreadsheets you created yourself/.test(securitySrc),
     'SEC-1: SECURITY.md carries the interim SheetJS warning (both advisories; import only trusted spreadsheets) while the advisories are open');
-  // (6c) No workflow names a repository secret or passes secrets on (also covered by the vendored semgrep rules
-  // gha-workflow-env-secret and secrets-inherit, tracked through exact .gitignore exceptions, D-GI-1).
+  // (6c) No workflow names a repository secret or passes secrets on (also covered by the pinned Semgrep rules
+  // gha-workflow-env-secret and secrets-inherit). The rules are no longer tracked (G-H1), so the *secret* ignore
+  // rule needs no exception at all (the D-GI-1 exceptions were removed with them).
   const ignoreSrc = read(path.join(root, '.gitignore'));
   const secretExceptions = ignoreSrc.split(/\r?\n/).filter((l) => /^!/.test(l) && /secret|\.semgrep/i.test(l));
-  check(/^\*secret\*$/m.test(ignoreSrc) && secretExceptions.join('\n') === ['!/.semgrep/rules/yaml/github-actions/security/gha-workflow-env-secret.yaml',
-    '!/.semgrep/rules/yaml/github-actions/security/secrets-inherit.yaml'].join('\n'),
-    'SEC-1: the *secret* ignore rule stays; only the two vendored semgrep rule files are excepted, by exact path (no wildcard exception)');
+  check(/^\*secret\*$/m.test(ignoreSrc) && secretExceptions.length === 0,
+    'SEC-1: the *secret* ignore rule stays, with no exception (no secret- or .semgrep-named file is un-ignored)');
   const secretUsers = fs.readdirSync(wfDir).filter((f) => /\.ya?ml$/.test(f) && /\bsecrets\.|secrets:\s*inherit/.test(wfText(f).replace(/^\s*#.*$/gm, '')));
   check(secretUsers.length === 0, 'SEC-1: no workflow references a repository secret (secrets.*) or uses secrets: inherit; workflows use only the job token' + (secretUsers.length ? ' >> ' + secretUsers.join(', ') : ''));
   // (6d) Dependabot: the github-actions entry is kept; pip in /tools/security is security-updates only
@@ -982,6 +985,47 @@ check(/`fanoryu\/TAMOS`\*\*[^.]{0,80}\*\*PRIVATE\*\*/.test(aiContextSrcForPostur
     && (beJobs.match(/^\s+- check: backend-db/gm) || []).length === 2 && !/matrix\.[a-z_]+ ==|if: \$\{\{ matrix/.test(beJobs)
     && /- name: Tested tree \$\{\{ needs\.changes\.outputs\.tree \|\| 'unrecorded' \}\}/.test(beJobs) && /tree: \$\{\{ steps\.tree\.outputs\.tree \}\}/.test(be),
     'SEC-1: backend-db runs (both MariaDB jobs together) unless tools/ci-select.js answers exactly false; selftest passes; a failed selector runs the suite; each job records the tree it tested; the selector job is read-only');
+  // (8) G-H1 (Owner GO 2026-12-11): the Semgrep rules (Semgrep Rules License v1.0, internal use only) are not stored
+  // in this public repository. Only the lock is: one approved upstream commit and the exact 83-file inventory with
+  // per-file git blob id, size and SHA-256. The fetcher acquires them at run time outside the working tree, without
+  // checkout, and fails closed (exit 3) on any mismatch; its offline selftest runs here.
+  {
+    const lockPath = path.join(root, 'tools', 'security', 'semgrep-rules.lock.json');
+    const fetchPath = path.join(root, 'tools', 'security', 'fetch-semgrep-rules.js');
+    const fetcher = require('./security/fetch-semgrep-rules.js');
+    const fetchSrc = read(fetchPath);
+    let lockOk = false;
+    try {
+      const lock = JSON.parse(read(lockPath));
+      const counts = fetcher.validateLock(lock, fetcher.APPROVED_REPOSITORY);
+      lockOk = fetcher.APPROVED_REPOSITORY === 'https://github.com/semgrep/semgrep-rules.git' && /^[0-9a-f]{40}$/.test(lock.commit)
+        && lock.files.length === 83 && counts.php === 36 && counts.javascript === 35 && counts.yaml === 12
+        && JSON.stringify(lock.expect) === JSON.stringify({ total: 83, php: 36, javascript: 35, yaml: 12 })
+        && JSON.parse(read(path.join(root, 'tools', 'security', 'tool-pins.json'))).semgrep.rules.lock === 'tools/security/semgrep-rules.lock.json';
+    } catch (e) { lockOk = false; }
+    check(lockOk, 'SEC-1: semgrep-rules.lock.json pins the approved repository, one 40-hex commit and exactly 83 rule files (php 36, javascript 35, yaml 12) with blob id, size and SHA-256; tool-pins.json points to it');
+    check(!fs.existsSync(path.join(root, '.semgrep', 'rules')) && /rules are therefore NOT stored in, or redistributed from, this repository/.test(read(path.join(root, '.semgrep', 'NOTICE'))),
+      'SEC-1: no Semgrep rule file is stored in the repository (.semgrep/rules absent); .semgrep/NOTICE states the rules are fetched, not redistributed');
+    const fetchSelf = require('child_process').spawnSync(process.execPath, [fetchPath, '--selftest'], { encoding: 'utf8', timeout: 240000 });
+    check(fetchSelf.status === 0 && /core\.autocrlf=false/.test(fetchSrc) && /GIT_CONFIG_NOSYSTEM/.test(fetchSrc) && /'--bare'/.test(fetchSrc)
+      && /t\.mode !== '100644'/.test(fetchSrc) && /renameSync\(staging, dest\)/.test(fetchSrc) && /return 3;/.test(fetchSrc) && !/checkout|sparse-checkout|clone/.test(fetchSrc.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')),
+      'SEC-1: fetch-semgrep-rules.js selftest passes (unavailable source, wrong commit, missing/extra rule, one-byte change, unsafe path, symlink, executable, line endings, interrupted/incomplete download, reused destination => refused, exit 3); bare fetch, isolated config, no checkout');
+    // G-H1R IR-01: the destination is checked physically (through symlinks and junctions, by whole path components)
+    // and again before publication; on Linux every link case must actually run (none BLOCKED).
+    const fetchCode = fetchSrc.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+    check(/realpathSync\.native/.test(fetchCode) && (fetchCode.match(/assertOutside\(/g) || []).length >= 5 && !/path\.relative\(/.test(fetchCode)
+      && /\.\.fixture/.test(fetchSrc) && /junction parent into the repository/.test(fetchSrc) && /symlink parent into the repository/.test(fetchSrc)
+      && (process.platform === 'win32' || !/BLOCKED/.test(fetchSelf.stdout || '')),
+      'SEC-1: fetch-semgrep-rules.js keeps the rules physically outside the repository (realpath through symlinks and junctions, whole-component containment, re-checked before publication; <repo>/..x, link-parent cases tested, none blocked on Linux)');
+    // G-H1R IR-03: no raw diagnostics reach public output — Git stderr and exception text never printed; the gate prints
+    // no parser message or free text from a result; Semgrep's stdout/stderr go to a private temp file that is deleted.
+    const gateCode = gate.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+    check(!/r\.stderr\)?\.slice|firstLine|e\.message\)?\.slice|r\.error\.message/.test(fetchCode) && /gitFailureClass\(r\.stderr\)/.test(fetchCode)
+      && !/\+ e\.message \+ '\)'/.test(gateCode) && /instanceof SyntaxError/.test(gateCode) && /class Malformed/.test(gateCode) && /SEVERITIES\.includes/.test(gateCode)
+      && /--quiet \. >"\$diag\/stdout" 2>"\$diag\/stderr" \|\| rc=\$\?/.test(sec) && /trap 'rm -rf "\$diag" "\$RUNNER_TEMP\/semgrep" "\$RUNNER_TEMP\/semgrep\.json"' EXIT/.test(sec)
+      && !/(cat|head|tail|less|tee)[^\n]*\$diag|actions\/cache/.test(secCode) && /ZQX-MARKER/.test(fetchSrc) && /ZQX-MARKER/.test(gate),
+      'SEC-1: Semgrep failure output is sanitized: fixed Git classifications (no stderr), no parser or result free text from semgrep-gate.js, raw scanner output kept in a deleted private temp file; marker tests in both selftests');
+  }
 }
 // RELEASE-0B — CANONICAL RE-PUBLICATION OF v2.10.0.
 //

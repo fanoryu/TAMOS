@@ -2083,6 +2083,15 @@
    "occurrences": 1
   },
   {
+   "fingerprint": "08fb3c7c3fbf88a32faccf52407fcfc9653282fb9604c2990f7ef3a0735adbec",
+   "rule": "javascript.lang.security.detect-child-process",
+   "path": "tools/security/fetch-semgrep-rules.js",
+   "status": "reviewed",
+   "verdict": "not-shipped-tooling",
+   "reason": "CI/security tooling; never deployed. Runs git (default \"git\"; an alternative binary is injectable only by the offline selftest) with a fixed argument array and no shell; the URL, commit and blob ids come from the validated lock, never from user input.",
+   "occurrences": 1
+  },
+  {
    "fingerprint": "a126e95fe2d2a2974c0281dd7b68e86653d3e5a52ef5fdb30d446631779a1626",
    "rule": "javascript.lang.security.audit.unsafe-dynamic-method",
    "path": "tools/verify-auth-boot-runtime.js",

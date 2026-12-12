@@ -1,19 +1,22 @@
-Vendored Semgrep rules — provenance and terms
-=============================================
+Semgrep rules — provenance and terms
+====================================
 
-The YAML files under .semgrep/rules/ are copied UNMODIFIED from the official repository
-https://github.com/semgrep/semgrep-rules at commit a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2
-(also recorded in tools/security/tool-pins.json). Their files' original paths are preserved.
+The Semgrep rules used by the security scan come from the official repository
+https://github.com/semgrep/semgrep-rules at one pinned commit, recorded with the exact inventory (83 files:
+path, git blob id, size and SHA-256 of each) in tools/security/semgrep-rules.lock.json.
 
 They are licensed under the Semgrep Rules License v1.0 (see LICENSE in this folder and
-https://semgrep.dev/legal/rules-license). They are used here only internally, to scan this private
-repository's own code, and are not redistributed, sold or offered as a service. Keep this NOTICE and the
-LICENSE file with the rules. Do not edit a rule in place: a changed rule must come from a newer upstream
-commit, recorded in tool-pins.json and reviewed.
+https://semgrep.dev/legal/rules-license), which permits use only for internal business purposes and does not
+allow distributing the rules. The rules are therefore NOT stored in, or redistributed from, this repository
+(G-H1, Owner GO 2026-12-11). tools/security/fetch-semgrep-rules.js downloads them at run time, outside the
+working tree, verifies every file against the lock and fails closed on any mismatch; the security workflow
+never uploads them, and its output names only rule ids, paths, lines and fingerprints.
+
+This folder keeps only the scan scope (scope.json), the reviewed findings (reviewed-findings.json) and these
+terms. A changed rule set must come from a newer upstream commit, recorded in the lock and reviewed.
+
+Earlier commits of this repository (4–11 December 2026) contained copies of the rule files under
+.semgrep/rules/. Their removal from the current tree does not remove them from that history.
 
 The scanner itself (Semgrep CE 1.188.0, LGPL-2.1) is not vendored; CI installs it hash-locked from PyPI
 (tools/security/semgrep-requirements.txt).
-
-Two rule files, yaml/github-actions/security/gha-workflow-env-secret.yaml and secrets-inherit.yaml, have
-names that match the repository's `*secret*` ignore rule. By Owner decision D-GI-1 (2026-12-04) they are
-tracked through two exact-path `.gitignore` exceptions; the `*secret*` rule itself is unchanged.
