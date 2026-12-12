@@ -42,6 +42,14 @@ function ruleId(checkId) {
   return i >= 0 ? checkId.slice(i + 'rules.'.length) : checkId;
 }
 
+// Everything printed comes from the repository or from a closed vocabulary — never free text from the Semgrep
+// result, whose messages can quote rule definitions. A value that fails these checks is replaced by a placeholder.
+const SAFE_ID = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,199}$/;
+const SAFE_TYPE = /^[A-Za-z][A-Za-z0-9 _-]{0,59}$/;
+const SEVERITIES = ['INFO', 'WARNING', 'ERROR', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'EXPERIMENT', 'INVENTORY'];
+const isLine = (n) => Number.isInteger(n) && n > 0 && n < 1e7;
+class Malformed extends Error {}
+
 function fingerprintOf(rule, file, lines, startLine, endLine) {
   const text = lines.slice(startLine - 1, endLine).join('\n').replace(/\s+/g, ' ').trim();
   return crypto.createHash('sha256').update(rule + '\0' + file + '\0' + text).digest('hex');
@@ -51,23 +59,38 @@ function fingerprintOf(rule, file, lines, startLine, endLine) {
 // linesOf: (path) => array of source lines or null }.
 function evaluate(input) {
   const { tracked, data, reviewed, linesOf } = input;
-  const scanned = new Set((data.paths && data.paths.scanned || []).map(slash));
+  const scanned = new Set((data && data.paths && Array.isArray(data.paths.scanned) ? data.paths.scanned : []).filter((p) => typeof p === 'string').map(slash));
   const notScanned = tracked.filter((p) => !scanned.has(p));
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Malformed('result is not an object');
+  if (data.results !== undefined && !Array.isArray(data.results)) throw new Malformed('results is not a list');
+  if (data.errors !== undefined && !Array.isArray(data.errors)) throw new Malformed('errors is not a list');
+  const trackedSet = new Set(input.repoFiles || tracked);
+  // Only a path of a file in this working tree is printed; anything else (a rule file, free text) is withheld.
+  const shown = (p) => (typeof p === 'string' && p !== '' && !path.isAbsolute(p) && !/^[A-Za-z]:/.test(p) && !p.split('/').includes('..')
+    && (trackedSet.has(p) || linesOf(p) !== null) ? p : '(path outside the working tree)');
   const allErrors = (data.errors || []).map((e) => {
-    const type = Array.isArray(e.type) ? e.type[0] : e.type;
-    const file = slash(e.path || '-');
-    const m = /in rule '([^']+)'/.exec(e.message || '');
-    const lineNos = Array.isArray(e.type) && Array.isArray(e.type[1]) ? [...new Set(e.type[1].map((s) => s.start.line))].sort((a, b) => a - b) : [];
+    if (!e || typeof e !== 'object') throw new Malformed('an error entry is not an object');
+    const rawType = Array.isArray(e.type) ? e.type[0] : e.type;
+    const type = typeof rawType === 'string' && SAFE_TYPE.test(rawType) ? rawType : '(unrecognised error type)';
+    const rawFile = typeof e.path === 'string' ? slash(e.path) : '-';
+    const file = rawFile === '-' ? rawFile : shown(rawFile);
+    const m = /in rule '([^']+)'/.exec(typeof e.message === 'string' ? e.message : '');
+    const rid = m ? ruleId(m[1]) : null;
+    const spans = Array.isArray(e.type) && Array.isArray(e.type[1]) ? e.type[1] : [];
+    const lineNos = [...new Set(spans.map((s) => s && s.start && s.start.line).filter(isLine))].sort((a, b) => a - b);
     let snippet = null;
     const src = file !== '-' ? linesOf(file) : null;
     if (lineNos.length && src) snippet = crypto.createHash('sha256').update(lineNos.map((n) => (src[n - 1] || '').trim()).join('\n')).digest('hex');
-    return { type, path: file, rule: m ? ruleId(m[1]) : null, lines: lineNos, snippet };
+    return { type, path: file, rule: rid && SAFE_ID.test(rid) ? rid : (rid ? '(unrecognised rule id)' : null), lines: lineNos, snippet };
   });
   const results = (data.results || []).map((r) => {
+    if (!r || typeof r !== 'object' || typeof r.check_id !== 'string' || typeof r.path !== 'string' || !r.start || !r.end || !isLine(r.start.line) || !isLine(r.end.line)) throw new Malformed('a result entry has an unexpected shape');
     const file = slash(r.path);
     const rule = ruleId(r.check_id);
+    if (!SAFE_ID.test(rule)) throw new Malformed('a result entry has an unexpected rule id');
     const src = linesOf(file);
-    return { rule, path: file, line: r.start.line, severity: r.extra && r.extra.severity,
+    const sev = r.extra && r.extra.severity;
+    return { rule, path: shown(file), line: r.start.line, severity: SEVERITIES.includes(sev) ? sev : '?',
       fp: src ? fingerprintOf(rule, file, src, r.start.line, r.end.line) : null };
   });
   const unreadable = results.filter((r) => !r.fp);
@@ -137,22 +160,27 @@ function main(argv) {
   if (argv.includes('--selftest')) return selftest();
   let data;
   try { data = JSON.parse(fs.readFileSync(argv[0], 'utf8')); } catch (e) {
-    console.error('semgrep-gate: INCOMPLETE — no usable Semgrep result (' + e.message + ')');
+    // Fixed text only: a parser message can quote the content it failed on.
+    const why = e instanceof SyntaxError ? 'not valid JSON' : e && e.code === 'ENOENT' ? 'file missing' : 'unreadable';
+    console.error('semgrep-gate: INCOMPLETE — no usable Semgrep result (' + why + ')');
     if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Semgrep: INCOMPLETE\n\nNo usable Semgrep result.\n');
     return 3;
   }
   const scope = JSON.parse(fs.readFileSync(path.join(ROOT, '.semgrep', 'scope.json'), 'utf8'));
-  const tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).filter((p) => inScope(scope, p));
+  const repoFiles = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const tracked = repoFiles.filter((p) => inScope(scope, p));
   const linesOf = (p) => { try { return fs.readFileSync(path.join(ROOT, p), 'utf8').split(/\r?\n/); } catch (e) { return null; } };
   if (argv.includes('--list')) {
-    const v = evaluate({ tracked, data, reviewed: { findings: [] }, linesOf });
+    const v = evaluate({ tracked, repoFiles, data, reviewed: { findings: [] }, linesOf });
     for (const r of v.results) console.log(JSON.stringify({ fingerprint: r.fp, rule: r.rule, path: r.path, line: r.line }));
     return 0;
   }
   const reviewed = JSON.parse(fs.readFileSync(path.join(ROOT, '.semgrep', 'reviewed-findings.json'), 'utf8'));
   let v;
-  try { v = evaluate({ tracked, data, reviewed, linesOf }); } catch (e) {
-    console.error('semgrep-gate: INCOMPLETE — ' + e.message);
+  try { v = evaluate({ tracked, repoFiles, data, reviewed, linesOf }); } catch (e) {
+    const why = e instanceof Malformed ? 'malformed Semgrep result: ' + e.message : /twice$/.test(e.message) ? e.message : 'malformed Semgrep result';
+    console.error('semgrep-gate: INCOMPLETE — ' + why);
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Semgrep: INCOMPLETE\n\nMalformed Semgrep result.\n');
     return 3;
   }
   console.log(report(v).join('\n'));
@@ -202,7 +230,28 @@ function selftest() {
   let dupThrows = false;
   try { evaluate({ tracked: [file], data: { ...base, results: [] }, reviewed: { findings: [rec(fpX, 'reviewed', 1), rec(fpX, 'reviewed', 1)] }, linesOf }); } catch (e) { dupThrows = true; }
   if (!dupThrows) { bad++; console.error('SELFTEST FAIL: duplicate record must be refused'); }
-  console.log('semgrep-gate selftest: ' + (cases.length + 1 - bad) + '/' + (cases.length + 1) + ' passed');
+  // Output safety: free text from a Semgrep result (which can quote rule definitions) is never printed.
+  const MARK = 'ZQX-MARKER-' + crypto.randomBytes(4).toString('hex');
+  const extraCases = [];
+  { const v = evaluate({ tracked: [file], linesOf, reviewed: { findings: [] }, data: { ...base, results: [{ ...res(1), extra: { severity: MARK, lines: MARK, message: MARK } }],
+      errors: [{ type: 'Rule parse error: ' + MARK, path: '/runner/temp/semgrep/rules/' + MARK + '.yaml', message: "in rule 'rules." + MARK + " x' " + MARK, rule_id: MARK }] } });
+    const text = report(v).join('\n') + summaryLines(v).join('\n');
+    extraCases.push(['scanner error and finding free text (marker) withheld from report and summary', v.exit === 3 && !/zqx-marker/i.test(text)]); }
+  for (const [name, data] of [['result that is not an object', 'x' + MARK], ['results not a list', { results: MARK }],
+    ['result entry with free-text rule id', { ...base, results: [{ ...res(1), check_id: 'rules.' + MARK + ' pattern: x' }] }], ['result entry without lines', { ...base, results: [{ check_id: 'rules.r1', path: MARK }] }]]) {
+    let ok = false; try { evaluate({ tracked: [file], linesOf, reviewed: { findings: [] }, data }); } catch (e) { ok = e instanceof Malformed && !e.message.includes(MARK); }
+    extraCases.push(['malformed result (' + name + ') => refused with fixed text', ok]); }
+  // The command path: unparsable or malformed result files exit 3 and print no part of the content.
+  { const os = require('os'); const { spawnSync } = require('child_process'); const t = fs.mkdtempSync(path.join(os.tmpdir(), 'tamos-gate-selftest-'));
+    for (const [name, body] of [['invalid JSON', '{"results": [ ' + MARK + ' rules: - id: x'], ['valid JSON, malformed entry', JSON.stringify({ results: [{ check_id: 'rules.' + MARK + ' x', path: 'a', start: { line: 1 }, end: { line: 1 } }], errors: [], paths: { scanned: [] } })]]) {
+      const f = path.join(t, 'r.json'); fs.writeFileSync(f, body); const sum = path.join(t, 'summary.md'); fs.writeFileSync(sum, '');
+      const r = spawnSync(process.execPath, [__filename, f], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: sum } });
+      extraCases.push(['command path: ' + name + ' => exit 3 INCOMPLETE, marker absent from stdout, stderr and summary',
+        r.status === 3 && /INCOMPLETE/.test(r.stderr) && ![r.stdout, r.stderr, fs.readFileSync(sum, 'utf8')].some((x) => /zqx-marker/i.test(x))]); }
+    fs.rmSync(t, { recursive: true, force: true }); }
+  for (const [name, ok] of extraCases) if (!ok) { bad++; console.error('SELFTEST FAIL: ' + name); }
+  const total = cases.length + 1 + extraCases.length;
+  console.log('semgrep-gate selftest: ' + (total - bad) + '/' + total + ' passed');
   return bad ? 1 : 0;
 }
 

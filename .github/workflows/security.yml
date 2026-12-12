@@ -115,13 +115,19 @@ jobs:
 
       - name: SAST scan (Semgrep CE, pinned verified rules, complete-or-fail)
         if: steps.sast.outputs.run == 'true'
+        # Semgrep's own stdout and stderr can quote rule definitions (parser and configuration diagnostics), so they
+        # go to a private file under $RUNNER_TEMP that is never printed and is deleted, with the rules and the raw
+        # result, on every exit path. Only the exit code and semgrep-gate.js's redacted verdict are published.
         run: |
           set -uo pipefail
+          diag="$RUNNER_TEMP/semgrep-diag"
+          trap 'rm -rf "$diag" "$RUNNER_TEMP/semgrep" "$RUNNER_TEMP/semgrep.json"' EXIT
+          mkdir -p "$diag"
           rc=0
           "$RUNNER_TEMP/semgrep-venv/bin/semgrep" scan --metrics=off --disable-version-check --oss-only \
             --timeout 0 --timeout-threshold 0 --max-target-bytes 0 \
-            --config "$RUNNER_TEMP/semgrep/rules" --json --output "$RUNNER_TEMP/semgrep.json" --quiet . || rc=$?
-          if [ "$rc" -ne 0 ]; then echo "::error::Semgrep exited $rc — scan INCOMPLETE"; echo "### Semgrep: INCOMPLETE (exit $rc)" >> "$GITHUB_STEP_SUMMARY"; exit 3; fi
+            --config "$RUNNER_TEMP/semgrep/rules" --json --output "$RUNNER_TEMP/semgrep.json" --quiet . >"$diag/stdout" 2>"$diag/stderr" || rc=$?
+          if [ "$rc" -ne 0 ]; then echo "::error::Semgrep exited $rc — scan INCOMPLETE (scanner diagnostics withheld)"; echo "### Semgrep: INCOMPLETE (exit $rc)" >> "$GITHUB_STEP_SUMMARY"; exit 3; fi
           node tools/security/semgrep-gate.js "$RUNNER_TEMP/semgrep.json"
 
       - name: Vendored dependency inventory and advisory watchlist

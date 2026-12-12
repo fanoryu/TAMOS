@@ -1010,6 +1010,21 @@ check(/`fanoryu\/TAMOS`\*\*[^.]{0,80}\*\*PRIVATE\*\*/.test(aiContextSrcForPostur
     check(fetchSelf.status === 0 && /core\.autocrlf=false/.test(fetchSrc) && /GIT_CONFIG_NOSYSTEM/.test(fetchSrc) && /'--bare'/.test(fetchSrc)
       && /t\.mode !== '100644'/.test(fetchSrc) && /renameSync\(staging, dest\)/.test(fetchSrc) && /return 3;/.test(fetchSrc) && !/checkout|sparse-checkout|clone/.test(fetchSrc.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')),
       'SEC-1: fetch-semgrep-rules.js selftest passes (unavailable source, wrong commit, missing/extra rule, one-byte change, unsafe path, symlink, executable, line endings, interrupted/incomplete download, reused destination => refused, exit 3); bare fetch, isolated config, no checkout');
+    // G-H1R IR-01: the destination is checked physically (through symlinks and junctions, by whole path components)
+    // and again before publication; on Linux every link case must actually run (none BLOCKED).
+    const fetchCode = fetchSrc.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+    check(/realpathSync\.native/.test(fetchCode) && (fetchCode.match(/assertOutside\(/g) || []).length >= 5 && !/path\.relative\(/.test(fetchCode)
+      && /\.\.fixture/.test(fetchSrc) && /junction parent into the repository/.test(fetchSrc) && /symlink parent into the repository/.test(fetchSrc)
+      && (process.platform === 'win32' || !/BLOCKED/.test(fetchSelf.stdout || '')),
+      'SEC-1: fetch-semgrep-rules.js keeps the rules physically outside the repository (realpath through symlinks and junctions, whole-component containment, re-checked before publication; <repo>/..x, link-parent cases tested, none blocked on Linux)');
+    // G-H1R IR-03: no raw diagnostics reach public output — Git stderr and exception text never printed; the gate prints
+    // no parser message or free text from a result; Semgrep's stdout/stderr go to a private temp file that is deleted.
+    const gateCode = gate.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+    check(!/r\.stderr\)?\.slice|firstLine|e\.message\)?\.slice|r\.error\.message/.test(fetchCode) && /gitFailureClass\(r\.stderr\)/.test(fetchCode)
+      && !/\+ e\.message \+ '\)'/.test(gateCode) && /instanceof SyntaxError/.test(gateCode) && /class Malformed/.test(gateCode) && /SEVERITIES\.includes/.test(gateCode)
+      && /--quiet \. >"\$diag\/stdout" 2>"\$diag\/stderr" \|\| rc=\$\?/.test(sec) && /trap 'rm -rf "\$diag" "\$RUNNER_TEMP\/semgrep" "\$RUNNER_TEMP\/semgrep\.json"' EXIT/.test(sec)
+      && !/(cat|head|tail|less|tee)[^\n]*\$diag|actions\/cache/.test(secCode) && /ZQX-MARKER/.test(fetchSrc) && /ZQX-MARKER/.test(gate),
+      'SEC-1: Semgrep failure output is sanitized: fixed Git classifications (no stderr), no parser or result free text from semgrep-gate.js, raw scanner output kept in a deleted private temp file; marker tests in both selftests');
   }
 }
 // RELEASE-0B — CANONICAL RE-PUBLICATION OF v2.10.0.
